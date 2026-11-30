@@ -1,12 +1,333 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ShopOps · product-edit</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/pages/product-edit.ts"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商品编辑 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="products">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">商品档案 · 三级页</div>
+      <h1 class="page-title">商品编辑</h1>
+      <p class="page-desc" id="edit-desc">
+        <span class="tbd" title="平台未提供">待补</span><br>
+        <span class="dim" style="font-size:11.5px">本地建档 · 跨店共用 · 本页只改本地档案，不上传 TikTok。</span>
+      </p>
+    </div>
+    <div class="page-actions">
+      <a class="btn sm ghost" href="products.html">返回列表</a>
+      <button class="btn sm" onclick="C88.preview()">刷新预览</button>
+      <button class="btn primary" onclick="C88.save()">保存</button>
+    </div>
+  </div>
+
+  <div class="tabs" style="margin-bottom:14px">
+    <button class="tab active" data-sec="sec-basic" onclick="C88.jump('sec-basic',this)">基本信息</button>
+    <button class="tab" data-sec="sec-detail" onclick="C88.jump('sec-detail',this)">商品详情</button>
+    <button class="tab" data-sec="sec-sales" onclick="C88.jump('sec-sales',this)">销售信息</button>
+    <button class="tab" data-sec="sec-compliance" onclick="C88.jump('sec-compliance',this)">商品合规</button>
+    <button class="tab" data-sec="sec-logistics" onclick="C88.jump('sec-logistics',this)">物流信息</button>
+  </div>
+
+  <div class="notice info" style="margin-bottom:14px">
+    <span class="n-title">保存口径</span>保存后写入字段记录，来源记为手填、置信度 1.00；被锁定的字段不会被覆盖。
+  </div>
+
+  <div class="grid" style="grid-template-columns:316px minmax(0,1fr);gap:14px;align-items:start">
+
+    <div>
+      <div class="card" style="margin-top:0;position:sticky;top:76px">
+        <div class="card-hd">
+          <div class="card-title">手机预览</div>
+          <span class="badge muted" style="margin-left:auto">本地预览</span>
+        </div>
+        <div class="card-bd">
+          <div style="max-width:252px;margin:0 auto;border:6px solid #2A2A31;border-radius:22px;overflow:hidden;background:#0B0B0D">
+            <div style="height:20px;background:#141418;display:flex;align-items:center;justify-content:space-between;padding:0 10px">
+              <span class="mono dim" style="font-size:8px">9:41</span>
+              <span class="dim" style="font-size:8px">LOCAL</span>
+            </div>
+            <div style="aspect-ratio:1/1;background:linear-gradient(135deg,#25252C,#17171B);display:grid;place-items:center;border-bottom:1px solid var(--line-soft)">
+              <span class="mono" style="font-size:10px;color:var(--warn)">主图待补</span>
+            </div>
+            <div style="padding:10px 11px">
+              <div class="mono" style="color:var(--pink);font-weight:700;font-size:17px" id="pv-price">—</div>
+              <div style="font-size:11.5px;line-height:1.5;margin-top:3px" id="pv-title">—</div>
+              <div class="row tight" style="margin-top:7px;gap:4px">
+                <span style="width:16px;height:16px;border-radius:50%;background:#1A1A1E;border:2px solid #6E6E79;display:inline-block"></span>
+                <span style="width:16px;height:16px;border-radius:50%;background:#8A7A5C;border:2px solid transparent;display:inline-block"></span>
+                <span style="width:16px;height:16px;border-radius:50%;background:#3E4A38;border:2px solid transparent;display:inline-block"></span>
+                <span class="dim" style="font-size:9.5px;margin-left:2px" id="pv-colors">—</span>
+              </div>
+              <div style="height:1px;background:#242429;margin:9px 0"></div>
+              <div class="dim" style="font-size:9.5px;line-height:1.6" id="pv-desc">—</div>
+              <div class="row tight" style="margin-top:7px;gap:4px">
+                <span class="tag" style="font-size:9px;padding:0 4px">48h 发货</span>
+                <span class="tag" style="font-size:9px;padding:0 4px">一件代发</span>
+              </div>
+            </div>
+            <div style="padding:0 11px 12px">
+              <div style="background:var(--pink);color:#fff;text-align:center;border-radius:5px;padding:7px;font-size:10.5px;font-weight:700">加入购物车</div>
+            </div>
+          </div>
+          <div class="hint" style="margin-top:11px;line-height:1.65">这是本地预览，不是 TikTok 线上页面；沙箱商品 ID 在同步后才生成。</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-hd"><div class="card-title">档案状态</div><span class="badge warn" style="margin-left:auto" id="stat-missing">缺失 待补</span></div>
+        <div class="card-bd">
+          <div class="kv" style="grid-template-columns:82px minmax(0,1fr)">
+            <dt>档案编号</dt><dd class="mono" id="stat-id">待补</dd>
+            <dt>来源</dt><dd id="stat-origin">待补</dd>
+            <dt>完整度</dt><dd id="stat-completeness">待补</dd>
+            <dt>档案状态</dt><dd id="stat-status"><span class="badge muted">待补</span></dd>
+            <dt>沙箱 ID</dt><dd><span class="tbd" title="同步后才生成">待补</span></dd>
+            <dt>更新时间</dt><dd class="mono" id="stat-updated">待补</dd>
+          </div>
+          <div class="hr"></div>
+          <div class="row tight">
+            <a class="btn sm ghost" style="flex:1" href="products.html">返回列表</a>
+            <button class="btn sm" style="flex:1" onclick="C88.evidence()">字段证据</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+
+      <div class="card" id="sec-basic" style="margin-top:0">
+        <div class="card-hd">
+          <div class="card-title">基本信息<span class="sub">商品属性并入本区</span></div>
+          <div class="row tight" style="margin-left:auto">
+            <span class="badge warn" id="basic-missing">缺 待补 项</span>
+            <span class="badge muted">锁定 4 个字段</span>
+          </div>
+        </div>
+        <div class="card-bd">
+          <div class="field">
+            <label class="label" style="display:flex;align-items:center">商品标题<span class="req">*</span><span style="margin-left:auto;font-weight:400;font-size:10.5px;color:var(--ink-3)">来源 · 1688 搜索结果</span></label>
+            <input class="input" id="f-title" placeholder="待补">
+          </div>
+          <div class="field">
+            <label class="label" style="display:flex;align-items:center">英文标题<span style="margin-left:auto;font-weight:400;font-size:10.5px;color:var(--ink-3)">来源 · 手填</span></label>
+            <input class="input" id="f-en-title" placeholder="待补">
+          </div>
+          <div class="field">
+            <label class="label" style="display:flex;align-items:center">类目<span class="req">*</span><span style="margin-left:auto;font-weight:400;font-size:10.5px;color:var(--ink-3)">来源 · 1688 类目映射</span></label>
+            <input class="input" id="f-category" placeholder="待补">
+            <div class="hint">类目编号：<span class="mono" id="f-category-code">待补</span></div>
+          </div>
+          <div class="grid g2" style="gap:0 14px">
+            <div class="field">
+              <label class="label" style="display:flex;align-items:center">品牌<span style="margin-left:auto;font-weight:400;font-size:10.5px;color:var(--ink-3)">来源 · 待补</span></label>
+              <input class="input" id="f-brand" placeholder="货源未提供，留空">
+            </div>
+            <div class="field">
+              <label class="label" style="display:flex;align-items:center">材质<span style="margin-left:auto;font-weight:400;font-size:10.5px;color:var(--ink-3)">来源 · 手填</span></label>
+              <input class="input" id="f-material" placeholder="待补">
+            </div>
+            <div class="field">
+              <label class="label" style="display:flex;align-items:center">颜色<span style="margin-left:auto;font-weight:400;font-size:10.5px;color:var(--ink-3)">来源 · 1688 规格</span></label>
+              <input class="input" id="f-color" placeholder="待补">
+            </div>
+            <div class="field">
+              <label class="label" style="display:flex;align-items:center">重量 g<span class="req">*</span><span style="margin-left:auto;font-weight:400;font-size:10.5px;color:var(--ink-3)">来源 · 待补</span></label>
+              <input class="input" id="f-weight" placeholder="待补：货源详情未给重量">
+              <div class="hint warn">缺就留空，不要用 0 或行业均值补。</div>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label class="label" style="display:flex;align-items:center">长宽高 mm<span style="margin-left:auto;font-weight:400;font-size:10.5px;color:var(--ink-3)">来源 · 1688 商品详情</span></label>
+            <div class="row tight">
+              <input class="input" style="flex:1" id="f-length" placeholder="长">
+              <input class="input" style="flex:1" id="f-width" placeholder="宽">
+              <input class="input" style="flex:1" id="f-height" placeholder="高">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="sec-detail">
+        <div class="card-hd">
+          <div class="card-title">商品详情<span class="sub">描述、卖点与素材图</span></div>
+          <span class="badge danger" style="margin-left:auto" id="detail-mainimage">缺主图</span>
+        </div>
+        <div class="card-bd">
+          <div class="field">
+            <label class="label" style="display:flex;align-items:center">商品描述<span class="req">*</span><span style="margin-left:auto;font-weight:400;font-size:10.5px;color:var(--ink-3)">来源 · 1688 商品详情（改写）</span></label>
+            <textarea class="textarea" style="min-height:104px" id="f-description" placeholder="待补"></textarea>
+            <div class="hint">英文描述单独维护；保存不触发 AI 改写。</div>
+          </div>
+          <div class="field">
+            <label class="label" style="display:flex;align-items:center">英文描述<span style="margin-left:auto;font-weight:400;font-size:10.5px;color:var(--ink-3)">来源 · 手填</span></label>
+            <textarea class="textarea" id="f-en-description" placeholder="待补"></textarea>
+          </div>
+          <div class="field" style="margin-bottom:8px">
+            <label class="label" style="display:flex;align-items:center">素材图<span class="req">*</span><span style="margin-left:auto;font-weight:400;font-size:10.5px;color:var(--ink-3)">来源 · 1688 商品详情</span></label>
+            <div class="grid g4" style="gap:8px" id="f-assets">
+              <div style="aspect-ratio:1/1;border:1px dashed rgba(242,179,61,.5);border-radius:7px;display:grid;place-items:center;background:#17171B">
+                <div style="text-align:center"><div class="mono" style="font-size:10.5px;color:var(--warn)">主图待补</div><div class="dim" style="font-size:10px;margin-top:2px">800×800</div></div>
+              </div>
+              <div style="aspect-ratio:1/1;border:1px dashed var(--line);border-radius:7px;display:grid;place-items:center;background:#17171B;cursor:pointer" onclick="Shell.toast('已打开素材挂接：需上传本地图片并填授权说明','ok')"><span class="dim" style="font-size:11px">+ 挂接图片</span></div>
+            </div>
+            <div class="hint">图片会复制进本地素材目录并算指纹；同商品同图只留一份。</div>
+          </div>
+          <div class="hr"></div>
+          <div class="row">
+            <button class="btn sm ghost" onclick="Shell.toast('已从 1688 详情拉取图片，主图仍待补','ok')">从货源详情取图</button>
+            <button class="btn sm ghost" onclick="Shell.toast('已去美图工作室：原图待补','ok')">去美图工作室</button>
+            <span class="dim" style="font-size:11px;margin-left:auto" id="asset-count">素材 待补 · 主图候选 待补</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="sec-sales">
+        <div class="card-hd">
+          <div class="card-title">销售信息<span class="sub">站点与货币随店铺带出，本页不可改</span></div>
+          <span class="badge info" style="margin-left:auto">一店一国</span>
+        </div>
+        <div class="card-bd">
+          <div class="grid g2" style="gap:12px 14px">
+            <div class="field">
+              <label class="label">目标站点</label>
+              <div class="input" style="display:flex;align-items:center;gap:8px"><span data-store="country">待补</span><span class="badge muted" style="margin-left:auto">随店铺带出</span></div>
+              <div class="hint">随店铺带出，本页不可改；要换站点就切店铺。</div>
+            </div>
+            <div class="field">
+              <label class="label">目标市场 / 语言</label>
+              <div class="row">
+                <input class="input" readonly value="" placeholder="随店铺带出" style="flex:1" id="f-market">
+                <span class="badge muted">只读</span>
+              </div>
+              <div class="hint">目标站点：<span data-store="country">待补</span>（随店铺带出，本页不可改）</div>
+            </div>
+            <div class="field">
+              <label class="label">售价（USD）<span class="req">*</span></label>
+              <input class="input mono" id="f-price" placeholder="待补">
+            </div>
+            <div class="field">
+              <label class="label">促销价（USD）</label>
+              <input class="input mono" id="f-promo" placeholder="待补">
+            </div>
+            <div class="field">
+              <label class="label">总库存</label>
+              <input class="input mono" id="f-stock" placeholder="待补">
+            </div>
+            <div class="field">
+              <label class="label">成本（CNY）</label>
+              <input class="input mono" id="f-cost" placeholder="待补">
+              <div class="hint">来自 1688 首档阶梯价；缺就留空。</div>
+            </div>
+          </div>
+          <div class="hr"></div>
+          <div class="row" style="margin-bottom:8px">
+            <div class="label">SKU 变体</div>
+            <div class="row tight" style="margin-left:auto">
+              <button class="btn sm ghost" onclick="Shell.toast('已新增一行 SKU，请填变体、SKU 与价格','ok')">新增 SKU</button>
+              <button class="btn sm" onclick="Shell.toast('已保存 SKU 变体','ok')">保存变体</button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>变体</th><th>商家 SKU</th><th class="num">库存</th><th class="num">价格</th><th class="num">促销价</th></tr></thead>
+              <tbody id="edit-variants">
+                <tr><td colspan="5" class="tbl-empty">还没有 SKU 变体</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="sec-compliance">
+        <div class="card-hd">
+          <div class="card-title">商品合规<span class="sub">本项目自有分区，TikTok 上架前必看</span></div>
+          <span class="badge warn" style="margin-left:auto">2 项待确认</span>
+        </div>
+        <div class="card-bd">
+          <div class="grid g2" style="gap:12px 14px">
+            <div class="field">
+              <label class="label">原产国<span class="req">*</span></label>
+              <select class="select"><option>中国</option><option>美国</option><option>越南</option></select>
+            </div>
+            <div class="field">
+              <label class="label">HS 编码</label>
+              <input class="input mono" placeholder="待补">
+            </div>
+          </div>
+          <div class="field">
+            <label class="label">合规声明</label>
+            <textarea class="textarea" placeholder="按目标市场要求填写；不确定就留空待补"></textarea>
+          </div>
+          <div class="field" style="margin-bottom:8px">
+            <label class="label">安全与警示</label>
+            <label class="check"><input type="checkbox">含电池 / 磁性材料，需要额外申报</label>
+            <label class="check"><input type="checkbox">含纺织品，需要材质与洗护标签</label>
+            <label class="check"><input type="checkbox">儿童用品，需要 CPC 证书</label>
+          </div>
+          <div class="row">
+            <span class="dim" style="font-size:11.5px">认证文件：<span class="tbd" title="平台未提供">待补</span></span>
+            <button class="btn sm ghost" style="margin-left:auto" onclick="Shell.toast('当前页面还不能选文件；请到档案「源文件」里挂接后重试','warn')">上传认证文件</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="sec-logistics">
+        <div class="card-hd">
+          <div class="card-title">物流信息</div>
+          <span class="badge muted" style="margin-left:auto">仅本地记录</span>
+        </div>
+        <div class="card-bd">
+          <div class="grid g2" style="gap:12px 14px">
+            <div class="field">
+              <label class="label">包裹重量 g<span class="req">*</span><span style="margin-left:auto;font-weight:400;font-size:10.5px;color:var(--ink-3)">同基本信息重量</span></label>
+              <input class="input" id="f-package-weight" placeholder="待补">
+            </div>
+            <div class="field">
+              <label class="label">包裹尺寸 mm</label>
+              <div class="row tight">
+                <input class="input" style="flex:1" id="f-box-length" placeholder="长">
+                <input class="input" style="flex:1" id="f-box-width" placeholder="宽">
+                <input class="input" style="flex:1" id="f-box-height" placeholder="高">
+              </div>
+            </div>
+            <div class="field">
+              <label class="label">发货地</label>
+              <input class="input" id="f-ship-from" placeholder="待补">
+            </div>
+            <div class="field">
+              <label class="label">处理时长</label>
+              <select class="select"><option>1–3 个工作日</option><option>3–5 个工作日</option><option>5–7 个工作日</option></select>
+            </div>
+            <div class="field">
+              <label class="label">运费模板</label>
+              <select class="select"><option>标准运费（$4.99）</option><option>包邮</option><option>按重量计费</option></select>
+            </div>
+            <div class="field">
+              <label class="label">仓库编码</label>
+              <input class="input mono" placeholder="待补">
+            </div>
+          </div>
+          <div class="hint">物流信息只用于本地核算与上架预检，不会推到 TikTok。</div>
+        </div>
+        <div class="card-ft">
+          <span class="dim" style="font-size:11.5px">最后保存：<span class="mono" id="last-saved">待补</span> · 保存后写入字段记录</span>
+          <div class="row tight" style="margin-left:auto">
+            <a class="btn sm ghost" href="products.html">取消</a>
+            <button class="btn sm primary" onclick="C88.save()">保存修改</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+<script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/product-edit.ts"></script>
+</body>
 </html>

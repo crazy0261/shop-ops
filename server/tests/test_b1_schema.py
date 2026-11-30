@@ -26,6 +26,39 @@ B1_TABLES = {
     "prd_variants",
 }
 
+# 教程 01 附录 A：字段白名单，多一列少一列都不许。
+APPENDIX_A_COLUMNS = {
+    "src_suppliers": {
+        "id", "name", "channel", "rebuy_rate", "rating", "ship_48h",
+        "dropship", "cross_border", "score", "created_at", "updated_at",
+    },
+    "src_candidates": {
+        "id", "workspace_id", "source_type", "external_id", "title",
+        "supplier_id", "decision", "raw_payload", "created_at", "updated_at",
+    },
+    "src_import_batches": {
+        "id", "workspace_id", "filename", "fingerprint", "status", "counts",
+        "created_at",
+    },
+    "src_categories": {"id", "platform", "path", "required_fields", "created_at"},
+    "prd_products": {
+        "id", "workspace_id", "title", "status", "category_id", "origin",
+        "created_at", "updated_at",
+    },
+    "prd_field_evidence": {
+        "id", "product_id", "field_key", "source_type", "confidence",
+        "value_path", "value_raw", "collected_at", "is_missing",
+    },
+    "prd_assets": {
+        "id", "product_id", "file_id", "role", "sort_no", "license_note",
+        "fingerprint", "created_at",
+    },
+    "prd_variants": {
+        "id", "product_id", "variant_name", "merchant_sku", "stock",
+        "price_cents", "promo_price_cents", "created_at",
+    },
+}
+
 EXPECTED_INDEXES = {
     "ux_src_suppliers_name_lower",
     "ux_src_categories_platform_path",
@@ -87,6 +120,21 @@ def test_eight_tables_exist(conn: psycopg.Connection) -> None:
     ).fetchall()
     names = {row[0] for row in rows}
     assert B1_TABLES <= names
+
+
+def test_columns_match_appendix_a(conn: psycopg.Connection) -> None:
+    rows = conn.execute(
+        """
+        SELECT table_name, column_name
+        FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = ANY(%s)
+        """,
+        (list(APPENDIX_A_COLUMNS),),
+    ).fetchall()
+    actual: dict[str, set[str]] = {table: set() for table in APPENDIX_A_COLUMNS}
+    for table, column in rows:
+        actual[table].add(column)
+    assert actual == APPENDIX_A_COLUMNS
 
 
 def test_category_templates_seeded_and_idempotent(conn: psycopg.Connection) -> None:

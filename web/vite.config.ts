@@ -42,7 +42,6 @@ export default defineConfig({
         collect1688: 'collect-1688.html',
         products: 'products.html',
         productEdit: 'product-edit.html',
-        productDetail: 'product-detail.html',
       },
     },
   },

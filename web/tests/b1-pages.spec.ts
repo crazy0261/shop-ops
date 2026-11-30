@@ -65,7 +65,7 @@ async function goto(page: Page, path: string): Promise<void> {
   await expect(page.locator('h1')).toBeVisible()
 }
 
-test('四个页面都能打开', async ({ page }) => {
+test('三个页面都能打开', async ({ page }) => {
   await goto(page, '/collect-1688.html')
   await expect(page.locator('h1')).toContainText('1688 选品台')
 
@@ -73,17 +73,14 @@ test('四个页面都能打开', async ({ page }) => {
   await expect(page.locator('h1')).toContainText('商品档案')
 
   await goto(page, `/product-edit.html?id=${ids.full}`)
-  await expect(page.locator('.preview-card')).toBeVisible()
-
-  await goto(page, `/product-detail.html?id=${ids.full}`)
-  await expect(page.locator('.panel')).toHaveCount(6)
+  await expect(page.locator('#sec-basic')).toBeVisible()
 })
 
 test('档案页：七页签、八列、真实分页', async ({ page }) => {
   await goto(page, '/products.html')
   await expect(page.locator('#product-tabs .tab')).toHaveCount(7)
   await expect(page.locator('#product-table th')).toHaveCount(8)
-  await expect(page.locator('#pagination-summary')).toContainText(/共 \d+ 行 · 第 1 页 · 每页 20 条/)
+  await expect(page.locator('#pager-summary')).toContainText(/总行数: \d+ · 第 1\/\d+ 页/)
 
   await page.locator('#product-tabs .tab[data-tab="attention"]').click()
   await expect(page.locator('#product-table')).toContainText('缺主图商品')
@@ -92,29 +89,32 @@ test('档案页：七页签、八列、真实分页', async ({ page }) => {
 
 test('选品台：四页签可点，未连接显示引导', async ({ page }) => {
   await goto(page, '/collect-1688.html')
-  await expect(page.locator('#tabs .tab')).toHaveCount(4)
+  await expect(page.locator('.tabs .tab[data-panel]')).toHaveCount(4)
 
-  await page.locator('#tabs .tab[data-tab="purchase"]').click()
-  await expect(page.locator('#tab-content')).toContainText('未接入')
+  await page.locator('.tab[data-panel="ops"]').click()
+  await expect(page.locator('#p-ops')).toContainText('采购的事，在这里一步步办')
 
-  await page.locator('#tabs .tab[data-tab="search"]').click()
-  await page.locator('#search-button').click()
+  await page.locator('.tab[data-panel="find"]').click()
+  await page.locator('button', { hasText: '搜索' }).first().click()
   await expect(page.locator('#guide')).toContainText('先连接 1688')
 })
 
-test('详情页：六面板，证据有来源、路径、采集时间', async ({ page }) => {
-  await goto(page, `/product-detail.html?id=${ids.full}`)
-  await expect(page.locator('.panel')).toHaveCount(6)
-  const evidence = page.locator('.evidence-row').first()
+test('商品详情：右侧抽屉，证据有来源、路径、采集时间', async ({ page }) => {
+  await goto(page, '/products.html')
+  await page.locator('#product-table-body tr').first().locator('[data-action="detail"]').first().click()
+  await expect(page.locator('#dEvidence.open')).toBeVisible()
+  const evidence = page.locator('#dEvidence .evidence-row').first()
   await expect(evidence).toContainText('来源')
   await expect(evidence).toContainText('取值路径')
   await expect(evidence).toContainText('采集时间')
 })
 
-test('编辑页：五分区 + 左侧预览卡', async ({ page }) => {
+test('编辑页：五分区 + 左侧手机预览', async ({ page }) => {
   await goto(page, `/product-edit.html?id=${ids.full}`)
-  await expect(page.locator('#edit-sections .section')).toHaveCount(5)
-  await expect(page.locator('.preview-card')).toContainText('完整度')
+  await expect(
+    page.locator('#sec-basic, #sec-detail, #sec-sales, #sec-compliance, #sec-logistics'),
+  ).toHaveCount(5)
+  await expect(page.locator('#stat-completeness')).toContainText('%')
 })
 
 test('缺失值统一显示待补', async ({ page }) => {
@@ -132,7 +132,7 @@ test('导出 CSV：文件名正确、行数与总行数一致', async ({ page, r
     page.waitForEvent('download'),
     page.locator('#export-csv').click(),
   ])
-  expect(download.suggestedFilename()).toMatch(/^商品档案_.+_\d{14}\.csv$/)
+  expect(download.suggestedFilename()).toMatch(/^商品档案_本地_\d{8}_\d{6}\.csv$/)
   const path = await download.path()
   expect(path).not.toBeNull()
   const lines = readFileSync(path as string, 'utf8').trim().split('\n')

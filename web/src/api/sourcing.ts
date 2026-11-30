@@ -55,8 +55,10 @@ export function listProducts(
   tab: string,
   page: number,
   pageSize = 20,
+  keyword = '',
 ): Promise<ProductList> {
-  return request(`/api/v1/products?tab=${tab}&page=${page}&page_size=${pageSize}`)
+  const q = keyword === '' ? '' : `&q=${encodeURIComponent(keyword)}`
+  return request(`/api/v1/products?tab=${tab}&page=${page}&page_size=${pageSize}${q}`)
 }
 
 export function getProduct(id: string): Promise<ProductDetail> {
@@ -68,6 +70,31 @@ export function searchOffers(keyword: string): Promise<{
   message: string | null
 }> {
   return request(`/api/v1/sourcing/offers/search?keyword=${encodeURIComponent(keyword)}`)
+}
+
+export interface ProductCreateBody {
+  title: string
+  category_id?: string | null
+  origin?: string | null
+  status?: string
+  fields?: Record<string, string>
+}
+
+export function createProduct(body: ProductCreateBody): Promise<ProductDetail> {
+  return request('/api/v1/products', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+}
+
+export function changeProductStatus(
+  id: string,
+  status: string,
+): Promise<{ id: string; status: string; status_label: string }> {
+  return request(`/api/v1/products/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  })
 }
 
 export function addOffers(items: Array<Record<string, unknown>>): Promise<{

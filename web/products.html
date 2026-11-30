@@ -1,12 +1,364 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ShopOps · products</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/pages/products.ts"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商品档案 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="products">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Product Archive · 跨店共用</div>
+      <h1 class="page-title">商品档案</h1>
+      <p class="page-desc">本地商品档案；TikTok 店铺未接入时，不伪造同步数据。<br>
+        <span class="dim" style="font-size:11.5px">同步于 <span class="tbd" title="TikTok 店铺未接入">待补</span> · 档案跨店共用，切店后列表不变是设计预期。</span>
+      </p>
+    </div>
+    <div class="page-actions">
+      <button class="btn sm ghost" id="export-csv" onclick="C88.exportCsv()">导出 CSV</button>
+      <button class="btn sm ghost" onclick="C88.refresh()">刷新页面</button>
+      <button class="btn sm" onclick="C88.syncTikTok()">同步 TikTok 商品</button>
+      <button class="btn sm" onclick="Shell.openModal('mPack')">导入商品资料包</button>
+      <button class="btn sm ghost" onclick="Shell.openModal('mImportTt')">从 TikTok 商城导入</button>
+      <button class="btn sm primary" onclick="Shell.openModal('mNew')">新建商品</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="tabs" style="padding:0 8px" id="product-tabs">
+      <button class="tab active" data-tab="all" onclick="C88.status(this)">全部<span class="n" data-count="all">—</span></button>
+      <button class="tab" data-tab="listed" onclick="C88.status(this)">在售<span class="n" data-count="listed">—</span></button>
+      <button class="tab" data-tab="reviewing" onclick="C88.status(this)">审核中<span class="n" data-count="reviewing">—</span></button>
+      <button class="tab" data-tab="attention" onclick="C88.status(this)">需要关注<span class="n" data-count="attention">—</span></button>
+      <button class="tab" data-tab="archived" onclick="C88.status(this)">已下架<span class="n" data-count="archived">—</span></button>
+      <button class="tab" data-tab="draft" onclick="C88.status(this)">草稿<span class="n" data-count="draft">—</span></button>
+      <button class="tab" data-tab="rejected" onclick="C88.status(this)">已删除<span class="n" data-count="rejected">—</span></button>
+    </div>
+
+    <div class="card-bd" style="padding:11px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line-soft)">
+      <input class="input" id="product-search" style="flex:1;min-width:260px" placeholder="搜索商品名称、ID 或 SKU">
+      <select class="select" style="width:140px" onchange="Shell.toast('已按类目「' + this.value + '」过滤','ok')">
+        <option>全部类目</option><option>家居收纳</option><option>户外家具</option><option>厨房用品</option><option>美妆个护</option>
+      </select>
+      <button class="chip" onclick="C88.chip(this,'缺图')">缺图<span class="n">12</span></button>
+      <button class="chip" onclick="C88.chip(this,'待补')">待补<span class="n">23</span></button>
+      <select class="select" style="width:136px" onchange="Shell.toast('已按「' + this.value + '」过滤','ok')">
+        <option>完整度：全部</option><option>完整度 ≥ 90</option><option>完整度 60–89</option><option>完整度 &lt; 60</option>
+      </select>
+      <select class="select" style="width:140px" onchange="Shell.toast('已按「' + this.value + '」排序','ok')">
+        <option>最近更新</option><option>完整度低优先</option><option>标题 A–Z</option>
+      </select>
+      <div class="row tight" style="margin-left:auto">
+        <button class="chip" id="vCard" onclick="C88.view('card')">卡片</button>
+        <button class="chip active" id="vList" onclick="C88.view('list')">列表</button>
+      </div>
+    </div>
+
+    <div class="tbl-wrap" id="c88List">
+      <table class="tbl" id="product-table">
+        <thead><tr>
+          <th style="width:32px"><input type="checkbox" style="accent-color:var(--pink)" onclick="C88.checkAll(this)"></th>
+          <th style="min-width:260px">商品</th>
+          <th style="min-width:190px">表现</th>
+          <th>状态</th>
+          <th style="min-width:150px">库存</th>
+          <th style="min-width:160px">价格</th>
+          <th style="min-width:190px">商品成长状态</th>
+          <th style="width:104px">操作</th>
+        </tr></thead>
+        <tbody id="product-table-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card-bd" id="c88CardView" style="display:none;padding:14px 16px">
+      <div class="grid g4" style="gap:12px" id="product-card-view"></div>
+    </div>
+
+    <div style="padding:10px 16px;border-top:1px solid var(--line-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="muted" style="font-size:12.5px">已选中 <b class="mono" id="c88Sel">0</b> 项</span>
+      <span class="dim" style="font-size:11.5px">批量改为</span>
+      <select class="select" id="c88BulkStatus" style="width:112px">
+        <option>草稿</option><option>已补全</option><option>可上架</option><option>已归档</option>
+      </select>
+      <button class="btn sm" onclick="C88.bulkApply()">应用</button>
+      <button class="btn sm ghost" onclick="C88.bulkExport()">导出选中</button>
+      <button class="linkbtn" onclick="C88.clearCk()">取消</button>
+      <span class="dim" style="font-size:11px;margin-left:auto">批量只改本地档案状态；不写 TikTok 店铺。</span>
+    </div>
+
+    <div class="pager" style="border-top:1px solid var(--line-soft)" id="product-pager">
+      <span style="margin-right:auto" id="pager-summary">总行数: 0 · 第 1/1 页</span>
+      <span class="row tight" style="gap:6px" id="pager-pages"></span>
+      <span class="dim" style="margin-left:6px">每页</span>
+      <select class="select" id="page-size" style="width:70px;height:26px;padding:2px 6px;font-size:11.5px">
+        <option>20</option><option>50</option><option>100</option>
+      </select>
+    </div>
+  </div>
+
+</main>
+
+<!-- ================= 字段证据抽屉（商品详情） ================= -->
+<div class="drawer-mask" id="dEvidenceMask" onclick="Shell.closeDrawer('dEvidence')"></div>
+<div class="drawer" id="dEvidence">
+  <div class="drawer-hd">
+    <h3 id="evTitle">商品档案</h3>
+    <span class="badge muted" id="evBadgeTitle">—</span>
+    <span class="badge warn" id="evMissingBadge">缺失 待补</span>
+    <button class="x-close" onclick="Shell.closeDrawer('dEvidence')">×</button>
+  </div>
+  <div class="drawer-bd">
+
+    <div class="grid g4" style="gap:10px;margin-bottom:14px">
+      <div class="stat" style="padding:10px 12px"><div class="stat-k">档案完整度</div><div class="stat-v" style="font-size:19px" id="evCompleteness">—</div></div>
+      <div class="stat" style="padding:10px 12px"><div class="stat-k">已填字段</div><div class="stat-v" style="font-size:19px" id="evFields">—</div></div>
+      <div class="stat" style="padding:10px 12px"><div class="stat-k">素材图</div><div class="stat-v" style="font-size:19px" id="evAssets">—</div></div>
+      <div class="stat" style="padding:10px 12px"><div class="stat-k">SKU 变体</div><div class="stat-v" style="font-size:19px" id="evVariants">—</div></div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">档案完整度</div><span class="dim" style="margin-left:auto;font-size:11px">按必填项算 · 不补默认值</span></div>
+      <div class="card-bd">
+        <div style="height:6px;background:#2A2A31;border-radius:3px;overflow:hidden"><div id="evBar" style="width:0;height:100%;background:var(--pink)"></div></div>
+        <div class="row" style="margin-top:8px">
+          <span class="dim" style="font-size:11.5px" id="evCoverage">覆盖 待补 / 应填 待补</span>
+          <span class="badge warn" id="evMissingList">缺失 待补</span>
+          <button class="linkbtn" style="margin-left:auto;font-size:11px" onclick="C88.jumpMissing()">去补</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">官方事实</div>
+        <span class="badge warn" style="margin-left:auto">锁定后 AI 不许改</span>
+      </div>
+      <div class="card-bd flush">
+        <table class="tbl">
+          <thead><tr><th>字段</th><th>值</th><th style="width:64px">锁定</th></tr></thead>
+          <tbody id="evFacts"></tbody>
+        </table>
+        <div class="hint" style="padding:9px 14px">保存后写入字段记录，来源记为手填、置信度 1.00；被锁定的字段不会被覆盖。</div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="gap:14px">
+      <div class="card" style="margin-top:0">
+        <div class="card-hd"><div class="card-title">字段级证据</div><button class="linkbtn" style="margin-left:auto;font-size:11px" onclick="Shell.toast('已打开补录：来源记为手填，置信度 1.00','ok')">补录</button></div>
+        <div class="card-bd" id="evEvidenceList">
+          <div class="empty" style="text-align:left">待补：没有字段级证据。先导入供应商文件或手工补录，不在页面上编参数。</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="card-hd"><div class="card-title">素材图</div>
+          <div class="row tight" style="margin-left:auto"><span class="badge info">主图候选</span><span class="badge muted">图 1</span></div>
+        </div>
+        <div class="card-bd" id="evAssetsBox">
+          <div class="empty" style="text-align:left">没有素材图。上架前必须有主图；缺图会标「不能上架」。</div>
+          <button class="btn sm ghost" style="margin-top:9px" onclick="Shell.toast('已打开素材挂接：需上传本地图片并填授权说明','ok')">挂接图片</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">SKU 变体</div>
+        <div class="row tight" style="margin-left:auto">
+          <button class="btn sm ghost" onclick="Shell.toast('已新增一行 SKU，请填变体、SKU 与价格','ok')">新增</button>
+          <button class="btn sm" onclick="Shell.toast('已保存 SKU 变体','ok')">保存</button>
+        </div>
+      </div>
+      <div class="card-bd flush">
+        <table class="tbl">
+          <thead><tr><th>编号</th><th>变体</th><th>SKU</th><th class="num">库存</th><th class="num">价格</th><th class="num">活动价</th></tr></thead>
+          <tbody id="evVariantRows"></tbody>
+        </table>
+        <div class="hint" style="padding:9px 14px">货源文件未带变体时保持空，不编造。</div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="gap:14px">
+      <div class="card" style="margin-top:0">
+        <div class="card-hd"><div class="card-title">近 28 天表现</div><span class="badge muted" style="margin-left:auto">本地无数据</span></div>
+        <div class="card-bd">
+          <div class="grid g3" style="gap:10px;margin-bottom:10px">
+            <div class="stat" style="padding:9px"><div class="stat-k">浏览</div><div class="stat-v" style="font-size:17px"><span class="tbd" title="平台未提供">待补</span></div></div>
+            <div class="stat" style="padding:9px"><div class="stat-k">订单</div><div class="stat-v" style="font-size:17px"><span class="tbd" title="平台未提供">待补</span></div></div>
+            <div class="stat" style="padding:9px"><div class="stat-k">GMV（美元）</div><div class="stat-v" style="font-size:17px"><span class="tbd" title="平台未提供">待补</span></div></div>
+          </div>
+          <div class="empty" style="padding:18px">待补：没有近 28 天数据</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="card-hd"><div class="card-title">TikTok 商品镜像</div><span class="badge muted" style="margin-left:auto">只读</span></div>
+        <div class="card-bd">
+          <div class="empty" style="text-align:left">待补：本机未接入 TikTok，未拉取平台镜像。</div>
+          <div class="row" style="margin-top:9px">
+            <button class="btn sm ghost" onclick="Shell.toast('已跳转系统诊断 → 连接器（原型演示）','ok')">去连接器</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">源文件</div><span class="dim" style="margin-left:auto;font-size:11px">只复制归档，不解析内容</span></div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:96px minmax(0,1fr)">
+          <dt>供应商文件</dt><dd class="mono"><span class="tbd" title="平台未提供">待补</span></dd>
+          <dt>图片目录</dt><dd class="mono"><span class="tbd" title="平台未提供">待补</span></dd>
+          <dt>导入时间</dt><dd class="mono"><span class="tbd" title="平台未提供">待补</span></dd>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="drawer-ft">
+    <button class="btn ghost" onclick="C88.reloadDetail()">刷新</button>
+    <a class="btn ghost" id="evEditLink" href="product-edit.html">商品编辑</a>
+    <button class="btn" onclick="Shell.toast('已保存修改：来源记为手填、置信度 1.00','ok')">保存修改</button>
+    <button class="btn primary" onclick="Shell.openModal('mQueueBlock')">确认并加入发布队列</button>
+  </div>
+</div>
+
+<!-- ================= 新建商品档案 ================= -->
+<div class="mask" id="mNew">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd"><h3>新建商品档案</h3><span class="badge muted">草稿</span><button class="x-close" onclick="Shell.closeModal('mNew')">×</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label class="label">标题<span class="req">*</span></label>
+        <input class="input" id="new-title" placeholder="中文标题；英文另填">
+      </div>
+      <div class="grid g2" style="gap:12px">
+        <div class="field">
+          <label class="label">来源</label>
+          <select class="select" id="new-origin"><option value="manual">手工</option><option value="ali1688">1688</option><option value="own">自有</option><option value="erp">ERP</option></select>
+        </div>
+        <div class="field">
+          <label class="label">来源编号</label>
+          <input class="input mono" placeholder="如 6620341888">
+        </div>
+        <div class="field">
+          <label class="label">成本 CNY</label>
+          <input class="input" id="new-cost" placeholder="不填就留空">
+        </div>
+        <div class="field">
+          <label class="label">重量 g</label>
+          <input class="input" id="new-weight" placeholder="不填就留空">
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">类目</label>
+        <input class="input" id="new-category" placeholder="如 家居与户外 / 户外家具 / 折叠椅">
+      </div>
+      <div class="hint">缺的字段先留空，后面在档案里补；不拿行业均值填。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mNew')">取消</button>
+      <button class="btn primary" onclick="C88.createProduct()">创建草稿</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 从 TikTok 商城导入 ================= -->
+<div class="mask" id="mImportTt">
+  <div class="modal" style="width:580px">
+    <div class="modal-hd"><h3>从 TikTok 商城导入 <span class="dim" style="font-size:12px;font-weight:400">公开商品页</span></h3><button class="x-close" onclick="Shell.closeModal('mImportTt')">×</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label class="label">公开商品详情链接</label>
+        <input class="input mono" placeholder="https://shop.tiktok.com/view/product/...">
+        <div class="hint">页面没给的字段留空，不猜值；同 ID 重复导入不会建第二条。</div>
+      </div>
+      <div class="row tight" style="margin-bottom:12px">
+        <span class="badge info">1 读取商品页</span>
+        <span class="badge muted">2 解析字段</span>
+        <span class="badge muted">3 下载图片写入档案</span>
+      </div>
+      <div class="hr"></div>
+      <div class="kv" style="grid-template-columns:88px minmax(0,1fr)">
+        <dt>图片</dt><dd><span class="tbd" title="平台未提供">待补</span></dd>
+        <dt>SKU</dt><dd><span class="tbd" title="平台未提供">待补</span></dd>
+        <dt>字段</dt><dd><span class="tbd" title="平台未提供">待补</span></dd>
+        <dt>销量</dt><dd><span class="tbd" title="平台未提供">待补</span></dd>
+        <dt>评分</dt><dd><span class="tbd" title="平台未提供">待补</span></dd>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mImportTt')">关闭</button>
+      <button class="btn" onclick="Shell.toast('已读取页面，正在解析；结果出来后到「草稿」里核对','ok')">开始导入</button>
+      <button class="btn primary" onclick="Shell.closeModal('mImportTt');Shell.toast('已导入 1 条草稿：图片 6、SKU 2、字段 18；其余待补','ok')">导入到档案</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 导入商品资料包 ================= -->
+<div class="mask" id="mPack">
+  <div class="modal" style="width:540px">
+    <div class="modal-hd"><h3>导入资料包</h3><button class="x-close" onclick="Shell.closeModal('mPack')">×</button></div>
+    <div class="modal-bd">
+      <div class="hint" style="line-height:1.8">
+        扫描本机资料目录，同目录同文件名主干配对（图 + 表格/文档）；只复制归档，不解析内容。建档后状态为草稿，字段仍需人工核对。
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label class="label">资料目录</label>
+        <input class="input mono" value="data/import/2026-11-30">
+      </div>
+      <div class="kv" style="grid-template-columns:92px minmax(0,1fr)">
+        <dt>扫描到</dt><dd>12 组 · 图片 31 张 · 表格 8 个</dd>
+        <dt>可配对</dt><dd>9 组 <span class="badge warn">3 组缺图</span></dd>
+        <dt>将建档</dt><dd>9 条草稿</dd>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mPack')">取消</button>
+      <button class="btn primary" onclick="Shell.closeModal('mPack');Shell.toast('已导入 9 条草稿；3 组缺图已标「缺图」，请人工核对','ok')">开始导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 行菜单 ================= -->
+<div class="mask" id="mRow">
+  <div class="modal" style="width:420px">
+    <div class="modal-hd"><h3>更多操作</h3><button class="x-close" onclick="Shell.closeModal('mRow')">×</button></div>
+    <div class="modal-bd">
+      <div class="dim" style="font-size:12px;margin-bottom:10px" id="mRowName">—</div>
+      <div class="row" style="gap:8px;flex-direction:column;align-items:stretch">
+        <button class="btn ghost" style="justify-content:flex-start" onclick="Shell.closeModal('mRow');C88.openDetail(C88.currentId())">打开档案</button>
+        <button class="btn ghost" style="justify-content:flex-start" onclick="Shell.closeModal('mRow');Shell.openModal('mQueueBlock')">确认并加入发布队列</button>
+        <button class="btn ghost" style="justify-content:flex-start" onclick="Shell.closeModal('mRow');C88.exportOne()">导出这条档案</button>
+        <button class="btn danger" style="justify-content:flex-start" onclick="Shell.closeModal('mRow');C88.archive()">归档这条档案</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 还不能进队列 ================= -->
+<div class="mask" id="mQueueBlock">
+  <div class="modal" style="width:520px">
+    <div class="modal-hd"><h3>还不能进队列</h3><span class="badge danger">硬项未过</span><button class="x-close" onclick="Shell.closeModal('mQueueBlock')">×</button></div>
+    <div class="modal-bd">
+      <div class="muted" style="font-size:12.5px;margin-bottom:10px">这些硬项先补齐（缺的字段不补默认值）：</div>
+      <div class="kv" style="grid-template-columns:96px minmax(0,1fr)">
+        <dt>主图</dt><dd><span class="badge danger">缺失</span> 上架前必须有主图</dd>
+        <dt>重量 g</dt><dd><span class="tbd" title="平台未提供">待补</span></dd>
+        <dt>发布店铺</dt><dd><span class="badge warn">未选择</span> 需要当前店铺才能建 Listing</dd>
+      </div>
+      <div class="notice warn" style="margin:12px 0 0">
+        <span class="n-title">兜底</span>预检没通过，但没返回明细；重试一次看日志。
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mQueueBlock')">取消</button>
+      <button class="btn" onclick="Shell.toast('已重试预检：仍缺主图、重量 g，详见任务中心日志','warn')">重试预检</button>
+      <a class="btn primary" href="product-edit.html">去补字段</a>
+    </div>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/products.ts"></script>
+</body>
 </html>

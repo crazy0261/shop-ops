@@ -1,66 +1,52 @@
 # Tasks
 
-## 1. 八张表 + 约束 + 索引
+## 1. 八张表、约束与索引
 
-- [x] 1.1 新增迁移 `0002_b1_sourcing`，按 供应商 → 类目 → 候选 → 导入批次 → 档案 → 证据 → 素材 → 变体 顺序建 8 张表，字段不超出教程 01 附录 A；验证 `psql -d shopops -c "\dt"` 出现 `src_*` 四张与 `prd_*` 四张，且 `alembic downgrade -1` 可整套回滚
-- [x] 1.2 落库层约束：候选 `(workspace_id, source_type, external_id)` 部分唯一、外部编号 5–20 位或空、档案状态七值白名单、证据只追加触发器、素材 `(product_id, fingerprint)` 唯一、变体 ≤20 触发器；验证 `make test-b1-schema` 逐条拒绝非法写入
-- [x] 1.3 建查询索引：档案（状态, 更新时间倒序）/（类目, 完整度）/ 标题三元组、证据（档案, 字段键, 采集时间倒序）、候选（决策, 更新时间倒序）；验证 `make test-b1-schema` 断言索引存在
-- [x] 1.4 迁移内幂等插入五类必填项模板；验证重复 `alembic upgrade head` 后模板条数不变
+- [ ] 1.1 按教程 01 附录 A 逐列核对 `src_suppliers` / `src_candidates` / `src_import_batches` / `src_categories` / `prd_products` / `prd_field_evidence` / `prd_assets` / `prd_variants`，不增列；验证：`make test-b1-schema`
+- [ ] 1.2 补齐 D1 §8.2 约束（候选唯一键、外部编号格式、七态白名单、证据只追加、素材指纹唯一、变体 ≤20）；验证：`make test-db-constraints`
+- [ ] 1.3 补齐 D1 §8.3 索引（状态+更新时间、类目+完整度、标题三元组、证据取最新、候选决策、素材指纹）；验证：迁移后 `psql -d shopops -c "\di"` 可见对应索引
+- [ ] 1.4 正向迁移与回滚各跑一次；验证：`make db-migrate && cd server && ../.venv/bin/python -m alembic downgrade -1 && ../.venv/bin/python -m alembic upgrade head`
 
 ## 2. 规则内核 R-01~R-12
 
-- [x] 2.1 在 `domain/` 实现入池必填、单批上限、编号唯一归一、缺失不补值四条纯函数；验证 `make test-b1-rules` 覆盖正例与反例
-- [x] 2.2 实现供应商总分（五项齐全、权重 0.30/0.25/0.15/0.15/0.15、保留 1 位、缺项「待补」）与置信度（来源基准、手填/锁定 1.00）；验证 `make test-b1-rules`
-- [x] 2.3 实现保护字段、完整度（只数类目必填项、无类目「待补」）、就绪度（差/警告/正常）三条纯函数；验证 `make test-b1-rules` 覆盖状态与就绪度冲突组合
-- [x] 2.4 实现素材判重、变体上限、证据完整性三条纯函数；验证 `make test-b1-rules`；并确认 domain 层无 fastapi/sqlalchemy import（`make test-arch`）
+- [ ] 2.1 在 `domains/sourcing/domain/rules.py` 实现 R-01 入池必填、R-02 单批上限、R-03 编号幂等键；验证：`make test-b1-rules`
+- [ ] 2.2 实现 R-04 缺失不补值、R-05 供应商五项总分、R-06 置信度基准；验证：`make test-b1-rules`
+- [ ] 2.3 实现 R-07 保护字段、R-08 完整度、R-09 就绪度；验证：`make test-b1-rules`
+- [ ] 2.4 实现 R-10 素材判重、R-11 变体上限、R-12 证据可回查；验证：`make test-b1-rules`
+- [ ] 2.5 确认领域层无框架依赖；验证：`make test-arch`
 
 ## 3. 候选池：搜索 / 入池 / 决策
 
-- [x] 3.1 实现 `GET /api/v1/sourcing/offers/search`：只读、不落库、未连接返回「未连接」；验证 `make test-b1-candidates` 断言搜索前后候选数不变
-- [x] 3.2 实现 `POST /api/v1/sourcing/offers`：逐条校验、逐条原因、≤50、重复编号幂等更新；验证 `make test-b1-candidates` 覆盖 51 条整批拒与同批连提两次
-- [x] 3.3 实现 `GET /api/v1/sourcing/offers/{id}` 与 `PATCH /api/v1/sourcing/offers/{id}`：详情能力缺项、五态白名单、已建档终态；验证 `make test-b1-candidates`
-- [x] 3.4 实现选品台页四页签、批量选择条、详情抽屉与未连接引导卡，判定全部取后端；验证 `make test-b1-pages` 打开四个页签并看到缺失字段显示「待补」
+- [ ] 3.1 `GET /sourcing/offers/search` 只读不落库，未连接返回错误而非空列表；验证：搜索前后候选数不变（AC-01）
+- [ ] 3.2 `POST /sourcing/offers` ≤50 条、逐条结果、批内去重、跨批幂等；验证：`make test-b1-candidates`
+- [ ] 3.3 `PATCH /sourcing/offers/{id}` 五态白名单，已建档不可退回；验证：`make test-b1-candidates`
+- [ ] 3.4 `GET /sourcing/offers/{id}` 详情能力缺项显式返回；验证：`make test-b1-candidates`
 
-## 4. 建档 + 证据 + 素材 + 变体
+## 4. 建档：证据 / 素材 / 变体
 
-- [x] 4.1 实现 `POST /api/v1/sourcing/offers/{id}/archive`：单事务生成档案、证据、素材、变体，返回档案标识、缺口与草稿标识，候选转已建档；验证 `make test-b1-archive` 四样同时存在
-- [x] 4.2 用强制失败用例证明中途失败整体回滚、候选状态不变；验证 `make test-b1-archive`
-- [x] 4.3 实现档案列表、详情、新建、字段更新、状态变更五条接口：七页签查询、总行数、完整度/就绪度、保护字段 409、状态只校验取值；验证 `make test-b1-archive`
-- [x] 4.4 实现证据、素材、变体四条接口：证据只追加、素材授权说明必填与「已判重」、变体全量替换 ≤20；验证 `make test-b1-archive`
-- [x] 4.5 实现档案页八列 + 七页签 + 真实分页、编辑页五分区 + 左侧预览卡、详情页六面板，页面不自算判定；验证 `make test-b1-pages`
+- [ ] 4.1 `POST /sourcing/offers/{id}/archive` 单事务写档案 + 证据 + 素材 + 变体，返回档案标识与草稿标识；验证：`make test-b1-archive`（AC-05）
+- [ ] 4.2 证据只追加，同字段多条取最新；验证：`make test-b1-archive`（AC-06）
+- [ ] 4.3 素材挂接授权说明必填、同指纹判重；验证：`make test-b1-archive`（AC-10）
+- [ ] 4.4 变体全量替换且超 20 由规则层拒收；验证：`make test-b1-archive`（R-11）
 
 ## 5. 导入（允许部分成功）
 
-- [x] 5.1 实现 `POST /api/v1/sourcing/imports` 预览：解析字段映射与冲突、不落库；验证 `make test-b1-imports` 断言预览后条数不变
-- [x] 5.2 实现 `POST /api/v1/sourcing/imports/{id}/commit`：逐行校验、SAVEPOINT 隔离坏行、返回新增/更新/跳过/失败四项且和等于提交行数；验证 `make test-b1-imports` 用 10 行混 1 行坏
-- [x] 5.3 实现保护字段默认不覆盖、显式覆盖生效并写事件；验证 `make test-b1-imports`
-- [x] 5.4 保存原始报文快照与文件指纹，支持从快照复核；验证 `make test-b1-imports`
+- [ ] 5.1 `POST /sourcing/imports` 预览只解析不落库；验证：`make test-b1-imports`
+- [ ] 5.2 `POST /sourcing/imports/{id}/commit` 部分成功并返回新增/更新/跳过/失败计数；验证：`make test-b1-imports`（AC-11）
+- [ ] 5.3 保护字段默认不被覆盖，显式覆盖写事件；验证：`make test-b1-imports`（AC-09）
+- [ ] 5.4 原始报文与文件指纹留底；验证：`make test-b1-imports`
 
 ## 6. 1688 适配器
 
-- [x] 6.1 实现适配器端口与未配置分支：不返回假商品，返回中文「先连接 1688」与稳定错误码；验证 `make test-b1-adapter`
-- [x] 6.2 实现鉴权失败、限流、空结果三种翻译：空结果是正常提示，其余为可读错误；验证 `make test-b1-adapter` 断言四种情况四种中文提示且无英文异常
-- [x] 6.3 实现详情能力不可用时的「已有字段 + 能力缺项」响应；验证 `make test-b1-adapter`
+- [ ] 6.1 未配置、鉴权失败、限流、空结果四类失败翻译为中文并可区分；验证：`make test-b1-adapter`
+- [ ] 6.2 未连接时搜索/详情接口返回 503 与「先连接 1688」提示，不返回假商品；验证：`make test-b1-adapter`
 
-## 7. 四页面收口
+## 7. 三页 1:1、抽屉与验收
 
-- [x] 7.1 接入本域接口客户端（一域一文件），四页统一走它，页面不自行拼地址；验证 `make test-b1-pages`
-- [x] 7.2 实现切页签列表刷新、缺值「待补」、禁用带原因、导出 CSV（行数一致、文件名正确、不含凭据）；验证 `make test-b1-pages`
-- [x] 7.3 四个地址可达、共用壳、页头无店铺归属，切店后档案条数不变；验证 `make test-b1-pages`
-
-## 8. 验收 AC-01~AC-14（D1 §12）
-
-- [x] AC-01 搜索只读：搜完刷新候选池条数不变，库内无新增候选
-- [x] AC-02 入池必填：缺编号或缺标题的条目被拒并返回逐条原因，其余条正常入池
-- [x] AC-03 单批上限：提交 51 条被整批拒绝并提示上限，不静默截断为 50
-- [x] AC-04 幂等：同一批连续提交两次，候选数不变，`updated_at` 变化
-- [x] AC-05 建档闭环：档案、证据、素材、变体四者同时存在；任一步失败则全无
-- [x] AC-06 证据可回查：任一字段能显示来源、取值路径、采集时间；1688 来源能回指原始报文
-- [x] AC-07 完整度口径：换类目后完整度变化；未选类目显示「待补」而非 0
-- [x] AC-08 就绪度冲突：手工把状态改为可上架但缺主图，列表显示「需要关注」且原因正确
-- [x] AC-09 保护字段：重新导入不覆盖人工字段；勾选覆盖后生效且写事件
-- [x] AC-10 素材判重：同图重复挂接返回「已判重」，素材目录只有一份文件
-- [x] AC-11 导入部分成功：一批含 1 条坏行时其余行入库，返回「新增/更新/跳过/失败」计数
-- [x] AC-12 导出：CSV 行数与页面总行数一致，文件不含凭据，文件名格式正确
-- [x] AC-13 跨店共用：切店后档案列表条数不变，页头无店铺归属
-- [x] AC-14 缺口呈现：所有缺值位置显示「待补」，全站搜索不到用 0 冒充缺失的位置
+- [ ] 7.1 三页引用 `assets/shell.css` / `assets/shell.js` 原型副本，`cmp` 与 `app/ui-v0.2` 一致；验证：`cmp app/ui-v0.2/assets/shell.css web/public/assets/shell.css`
+- [ ] 7.2 `products.html` 详情由 `#dEvidence` 右侧抽屉承载，全仓无 `product-detail.html`；验证：`! test -e web/product-detail.html && grep -r product-detail web/src web/vite.config.ts` 无结果
+- [ ] 7.3 档案页七页签、八列、底部分页「总行数 + 页码 + 每页条数」；验证：`make test-b1-pages`
+- [ ] 7.4 选品台未连接显示引导、不显示假商品；编辑页五分区 + 左侧预览卡；验证：`make test-b1-pages`
+- [ ] 7.5 文案与区块顺序按原型逐块核对，色值只来自 `:root`；验证：三页截图与 `app/ui-v0.2` 对应文件逐块比对
+- [ ] 7.6 按 D1 §12 逐条跑 AC-01~AC-14 并记录通过/不通过与证据；验证：`make test-b1-schema test-b1-rules test-b1-candidates test-b1-archive test-b1-imports test-b1-adapter test-b1-pages`
+- [ ] 7.7 `openspec validate b1-sourcing --strict` 通过；验证：命令输出 `Change 'b1-sourcing' is valid`
