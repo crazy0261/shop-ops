@@ -95,6 +95,81 @@ def test_event_rejects_empty_name(conn: psycopg.Connection) -> None:
         )
 
 
+def test_event_trims_name_and_rejects_non_mapping_payload(
+    conn: psycopg.Connection,
+) -> None:
+    event_id = events.record(
+        conn,
+        name="  store.updated  ",
+        aggregate_type=" store ",
+        aggregate_id=uuid.uuid4(),
+    )
+    row = conn.execute(
+        "SELECT name, aggregate_type FROM core_events WHERE id = %s", (event_id,)
+    ).fetchone()
+    assert row == ("store.updated", "store")
+    with pytest.raises(ValueError):
+        events.record(
+            conn,
+            name="x",
+            aggregate_type="y",
+            aggregate_id=uuid.uuid4(),
+            payload=["a", "b"],
+        )
+    with pytest.raises(TypeError):
+        events.record(
+            conn,
+            name="x",
+            aggregate_type="y",
+            aggregate_id=uuid.uuid4(),
+            payload={"bad": {1, 2}},
+        )
+
+
+def test_store_with_events_can_still_be_deleted(conn: psycopg.Connection) -> None:
+    store_id = _store(conn)
+    aggregate_id = uuid.uuid4()
+    events.record(
+        conn,
+        name="store.created",
+        aggregate_type="store",
+        aggregate_id=aggregate_id,
+        store_id=store_id,
+    )
+    conn.execute("DELETE FROM cfg_stores WHERE id = %s", (store_id,))
+    assert (
+        conn.execute(
+            "SELECT count(*) FROM core_events WHERE aggregate_id = %s", (aggregate_id,)
+        ).fetchone()[0]
+        == 1
+    )
+
+
+def test_event_works_with_dict_row_connection() -> None:
+    from psycopg.rows import dict_row
+
+    connection = psycopg.connect(load_settings().app_db_dsn, row_factory=dict_row)
+    try:
+        event_id = events.record(
+            connection,
+            name="store.updated",
+            aggregate_type="store",
+            aggregate_id=uuid.uuid4(),
+        )
+        assert isinstance(event_id, uuid.UUID)
+        audit_id = audit.record(
+            connection,
+            actor_kind="admin",
+            action="store.update",
+            object_type="store",
+            fields={"alias": "A"},
+        )
+        assert isinstance(audit_id, uuid.UUID)
+    finally:
+        connection.rollback()
+        connection.close()
+
+
 def test_audit_stores_digest_not_values(conn: psycopg.Connection) -> None:
     object_id = uuid.uuid4()
     audit_id = audit.record(
@@ -118,14 +193,19 @@ def test_audit_stores_digest_not_values(conn: psycopg.Connection) -> None:
     )
 
 
-def test_audit_rejects_raw_values(conn: psycopg.Connection) -> None:
+def test_audit_digest_is_type_sensitive() -> None:
+    assert audit.field_digest({"n": 1}) != audit.field_digest({"n": "1"})
+    assert audit.field_digest({"a": ["x"]}) != audit.field_digest({"a": "['x']"})
+
+
+def test_audit_rejects_blank_fields(conn: psycopg.Connection) -> None:
     with pytest.raises(ValueError):
         audit.record(
             conn,
-            actor_kind="admin",
-            action="credential.read",
-            object_type="store_credential",
-            digest="sk-live-secret",
+            actor_kind="  ",
+            action="",
+            object_type=" ",
+            fields={"x": "y"},
         )
 
 
