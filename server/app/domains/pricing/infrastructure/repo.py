@@ -87,6 +87,7 @@ def insert_run(
             INSERT INTO prc_runs
                 (workspace_id, fingerprint, weights, product_count, missing_count, has_demo)
             VALUES (%s, %s, %s::jsonb, %s, %s, %s)
+            ON CONFLICT (workspace_id, fingerprint) DO NOTHING
             RETURNING id
             """,
             (
@@ -97,6 +98,13 @@ def insert_run(
                 missing_count,
                 has_demo,
             ),
+        )
+        row = cur.fetchone()
+        if row is not None:
+            return row["id"]
+        cur.execute(
+            "SELECT id FROM prc_runs WHERE workspace_id = %s AND fingerprint = %s",
+            (workspace_id, fingerprint),
         )
         return cur.fetchone()["id"]
 
@@ -154,27 +162,6 @@ def upsert_cost_card(
     values: Mapping,
     breakeven,
 ) -> uuid.UUID:
-    existing = get_cost_card(conn, product_id, store_id)
-    if existing is not None and existing["store_id"] == store_id:
-        with _cursor(conn) as cur:
-            cur.execute(
-                """
-                UPDATE prc_cost_cards SET
-                    purchase = %s, first_leg = %s, last_leg = %s,
-                    commission = %s, ads = %s, return_loss = %s,
-                    billable_weight = %s, breakeven = %s, weight_basis = %s,
-                    updated_at = now()
-                WHERE id = %s
-                RETURNING id
-                """,
-                (
-                    values["purchase"], values["first_leg"], values["last_leg"],
-                    values["commission"], values["ads"], values["return_loss"],
-                    values["billable_weight"], breakeven, values["weight_basis"],
-                    existing["id"],
-                ),
-            )
-            return cur.fetchone()["id"]
     with _cursor(conn) as cur:
         cur.execute(
             """
@@ -182,6 +169,17 @@ def upsert_cost_card(
                 (product_id, store_id, purchase, first_leg, last_leg,
                  commission, ads, return_loss, billable_weight, breakeven, weight_basis)
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (product_id, store_id) DO UPDATE SET
+                purchase = EXCLUDED.purchase,
+                first_leg = EXCLUDED.first_leg,
+                last_leg = EXCLUDED.last_leg,
+                commission = EXCLUDED.commission,
+                ads = EXCLUDED.ads,
+                return_loss = EXCLUDED.return_loss,
+                billable_weight = EXCLUDED.billable_weight,
+                breakeven = EXCLUDED.breakeven,
+                weight_basis = EXCLUDED.weight_basis,
+                updated_at = now()
             RETURNING id
             """,
             (

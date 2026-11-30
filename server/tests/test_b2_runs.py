@@ -101,7 +101,10 @@ def test_same_input_returns_same_run(conn: psycopg.Connection) -> None:
     assert second["reused"] is True
     assert second["run_id"] == first["run_id"]
     assert second["fingerprint"] == first["fingerprint"]
-    count = conn.execute("SELECT count(*) FROM prc_runs").fetchone()[0]
+    count = conn.execute(
+        "SELECT count(*) FROM prc_runs WHERE workspace_id = %s AND fingerprint = %s",
+        (runs.DEFAULT_WORKSPACE, first["fingerprint"]),
+    ).fetchone()[0]
     assert count == 1
 
 
@@ -130,6 +133,25 @@ def test_missing_purchase_has_no_score(conn: psycopg.Connection) -> None:
     assert decision["product_id"] == product_id
     assert decision["total_score"] is None
     assert decision["verdict"] is None
+    assert "缺采购价" in decision["detail"]["no_score_reason"]
+
+
+def test_demo_and_estimate_flags_change_fingerprint_and_cap(
+    conn: psycopg.Connection,
+) -> None:
+    _fixture_product(conn)
+    real = runs.generate_run(conn, fx_rate="7.2")
+    demo = runs.generate_run(conn, fx_rate="7.2", has_demo=True)
+    assert demo["fingerprint"] != real["fingerprint"]
+    decision = repo.list_decisions(conn, uuid.UUID(demo["run_id"]))[0]
+    assert decision["verdict"] == "watch"
+    assert "demo" in (decision["capped_reason"] or "")
+
+    estimate = runs.generate_run(conn, fx_rate="7.2", has_estimate=True)
+    assert estimate["fingerprint"] != real["fingerprint"]
+    capped = repo.list_decisions(conn, uuid.UUID(estimate["run_id"]))[0]
+    assert capped["verdict"] == "watch"
+    assert "estimate" in (capped["capped_reason"] or "")
 
 
 def test_batch_is_read_only(conn: psycopg.Connection) -> None:
@@ -157,11 +179,17 @@ def test_single_product_failure_does_not_abort_batch(
     _fixture_product(conn)
     calls = {"count": 0}
 
-    def flaky(card, market, *, fx_rate, has_demo):  # noqa: ANN001
+    def flaky(card, market, *, fx_rate, has_demo, has_estimate):  # noqa: ANN001
         calls["count"] += 1
         if calls["count"] == 1:
             raise RuntimeError("模拟单商品失败")
-        return original(card, market, fx_rate=fx_rate, has_demo=has_demo)
+        return original(
+            card,
+            market,
+            fx_rate=fx_rate,
+            has_demo=has_demo,
+            has_estimate=has_estimate,
+        )
 
     original = runs._decide
     monkeypatch.setattr(runs, "_decide", flaky)

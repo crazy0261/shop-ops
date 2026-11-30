@@ -85,6 +85,7 @@ class MarketInputIn(BaseModel):
 class RunIn(BaseModel):
     store_id: str | None = None
     has_demo: bool = False
+    has_estimate: bool = False
 
 
 def _ensure_product(conn: psycopg.Connection, product_id: uuid.UUID) -> None:
@@ -202,7 +203,11 @@ def create_run(body: RunIn, conn: psycopg.Connection = Depends(get_db)) -> dict:
     fx = _fx_rate()
     store = _uuid(body.store_id, "store_id") if body.store_id else None
     result = run_service.generate_run(
-        conn, fx_rate=fx, store_id=store, has_demo=body.has_demo
+        conn,
+        fx_rate=fx,
+        store_id=store,
+        has_demo=body.has_demo,
+        has_estimate=body.has_estimate,
     )
     conn.commit()
     return result
