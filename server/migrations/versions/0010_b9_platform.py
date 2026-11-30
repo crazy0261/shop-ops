@@ -80,19 +80,27 @@ def upgrade() -> None:
             name="plt_model_calls_switch_reason_required",
         ),
         sa.CheckConstraint(_in_list("status", CALL_STATUSES), name="plt_model_calls_status_values"),
-        # R-03：MOCK 记录的 model 必须标 mock 且费用为 0。
+        # R-03：MOCK 记录的 model 必须标 mock；只要 model=mock 就不得计费。
         sa.CheckConstraint(
-            "status <> 'mock' OR (model = 'mock' AND cost_cents = 0)",
+            "status <> 'mock' OR model = 'mock'",
             name="plt_model_calls_mock_model",
+        ),
+        sa.CheckConstraint(
+            "model <> 'mock' OR cost_cents = 0",
+            name="plt_model_calls_mock_free",
         ),
         sa.CheckConstraint(
             "btrim(model) <> ''",
             name="plt_model_calls_model_nonempty",
         ),
-        sa.CheckConstraint("btrim(request_digest) <> ''", name="plt_model_calls_request_digest_nonempty"),
+        # R-06：摘要必须是 64 位十六进制哈希，禁止把完整提示词塞进摘要列。
         sa.CheckConstraint(
-            "response_digest IS NULL OR btrim(response_digest) <> ''",
-            name="plt_model_calls_response_digest_nonempty",
+            "request_digest ~ '^[0-9a-f]{64}$'",
+            name="plt_model_calls_request_digest_sha256",
+        ),
+        sa.CheckConstraint(
+            "response_digest IS NULL OR response_digest ~ '^[0-9a-f]{64}$'",
+            name="plt_model_calls_response_digest_sha256",
         ),
         sa.CheckConstraint(
             "latency_ms IS NULL OR latency_ms >= 0",
@@ -156,7 +164,7 @@ def upgrade() -> None:
     op.create_index(
         "ix_plt_health_snapshots_captured",
         "plt_health_snapshots",
-        [sa.text("captured_at DESC")],
+        ["dimension", sa.text("captured_at DESC")],
     )
     op.execute(
         """

@@ -33,6 +33,7 @@ CONNECTOR_STATUSES = ("configured", "not_configured", "auth_failed")
 HEALTH_DIMENSIONS = ("db", "queue", "external", "model", "disk")
 SLOTS = ("api", "web", "worker", "scheduler", "schema", "model", "content")
 CALL_STATUSES = ("success", "failed", "mock", "manual")
+DIGEST = "a" * 64
 
 EXPECTED_INDEXES = {
     "ix_plt_model_calls_store_created",
@@ -77,10 +78,13 @@ def _call(
         INSERT INTO plt_model_calls
             (store_id, capability, model, is_primary, switch_reason,
              request_digest, response_digest, status, latency_ms, cost_cents)
-        VALUES (%s, %s, %s, %s, %s, 'req-hash', 'resp-hash', %s, 120, %s)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 120, %s)
         RETURNING id
         """,
-        (store_id, capability, model, is_primary, switch_reason, status, cost_cents),
+        (
+            store_id, capability, model, is_primary, switch_reason,
+            DIGEST, DIGEST, status, cost_cents,
+        ),
     ).fetchone()[0]
 
 
@@ -137,13 +141,37 @@ def test_mock_status_requires_mock_model_and_zero_cost(conn: psycopg.Connection)
             """
             INSERT INTO plt_model_calls
                 (store_id, capability, model, request_digest, status, cost_cents)
-            VALUES (%s, '文本文案', 'mock', 'h', 'mock', 100)
+            VALUES (%s, '文本文案', 'mock', %s, 'mock', 100)
             """,
-            (store_id,),
+            (store_id, DIGEST),
+        )
+    conn.rollback()
+    store_id = _store(conn)
+    # model=mock 不得计费，即使 status 记成 success。
+    with pytest.raises(psycopg.errors.CheckViolation):
+        _call(
+            conn,
+            store_id=store_id,
+            status="success",
+            model="mock",
+            cost_cents=100,
         )
     conn.rollback()
     store_id = _store(conn)
     _call(conn, store_id=store_id, status="mock", model="mock", cost_cents=0)
+
+
+def test_digest_must_be_sha256_hex(conn: psycopg.Connection) -> None:
+    store_id = _store(conn)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(
+            """
+            INSERT INTO plt_model_calls
+                (store_id, capability, model, request_digest, status)
+            VALUES (%s, '文本文案', 'gpt-4o', '完整提示词不能落库', 'success')
+            """,
+            (store_id,),
+        )
 
 
 def test_model_and_digests_are_not_blank(conn: psycopg.Connection) -> None:
@@ -168,9 +196,9 @@ def test_model_and_digests_are_not_blank(conn: psycopg.Connection) -> None:
             """
             INSERT INTO plt_model_calls
                 (store_id, capability, model, request_digest, status, latency_ms)
-            VALUES (%s, '文本文案', 'gpt-4o', 'h', 'success', -1)
+            VALUES (%s, '文本文案', 'gpt-4o', %s, 'success', -1)
             """,
-            (store_id,),
+            (store_id, DIGEST),
         )
 
 
@@ -196,9 +224,9 @@ def test_call_status_and_cost_bounds(conn: psycopg.Connection) -> None:
             """
             INSERT INTO plt_model_calls
                 (store_id, capability, model, request_digest, status, cost_cents)
-            VALUES (%s, '文本文案', 'gpt-4o', 'h', 'success', -1)
+            VALUES (%s, '文本文案', 'gpt-4o', %s, 'success', -1)
             """,
-            (store_id,),
+            (store_id, DIGEST),
         )
 
 
