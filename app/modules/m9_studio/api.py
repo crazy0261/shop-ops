@@ -322,7 +322,7 @@ def studio_status():
     return ok(production.status(ws), {"workspace_id": ws, "mode": "sandbox", "is_test": 1})
 
 
-@bp.post("/api/v1/m6/seed_demo")
+@bp.post("/api/v1/m6/studio_seed_demo")
 def studio_seed_demo():
     ws = _ws()
     return ok(production.seed_demo(ws, actor="api"), {"workspace_id": ws, "mode": "sandbox"})

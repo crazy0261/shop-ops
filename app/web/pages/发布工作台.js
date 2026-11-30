@@ -225,7 +225,7 @@ $('new-platform').addEventListener('change', fillAccountSelect);
 
 $('export').addEventListener('click', () => {
   const platform = $('filter-platform').value;
-  window.open(`/api/v1/m7/export${platform ? '?platform=' + encodeURIComponent(platform) : ''}`, '_blank');
+  window.open(`/api/v1/m7/plans_export${platform ? '?platform=' + encodeURIComponent(platform) : ''}`, '_blank');
 });
 
 $('plan-table').addEventListener('click', async (e) => {

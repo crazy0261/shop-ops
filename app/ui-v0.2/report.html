@@ -74,13 +74,14 @@
     <div class="card-hd"><div class="card-title">诊断与溯源<span class="sub">每条建议都带「哪个数、对比哪个基线、变化多少、源数据行 id」</span></div></div>
     <div class="card-bd flush">
       <table class="tbl">
-        <thead><tr><th style="width:52px">级别</th><th>诊断</th><th>说明</th><th>指标依据</th><th>操作</th></tr></thead>
+        <thead><tr><th style="width:52px">级别</th><th>诊断</th><th>说明</th><th>指标依据</th><th>源数据</th><th>操作</th></tr></thead>
         <tbody>
           <tr>
             <td><span class="badge danger">高</span></td>
             <td>折叠收纳箱 42L 转化下滑</td>
             <td>浏览持平、订单连续 3 天下降，先查库存与价格</td>
             <td class="mono" style="font-size:11px">订单 当前 18 / 基线 26 / 变化 -8</td>
+            <td class="mono" style="font-size:11px">md#90211 ／ 基线 7 行</td>
             <td><button class="linkbtn" onclick="Shell.toast('已展开溯源：3 行原始指标（11-29 / 基线均值）','ok')">看源数据</button></td>
           </tr>
           <tr>
@@ -88,6 +89,7 @@
             <td>曝光缺失影响日报结论</td>
             <td>3 个商品无 T-1 曝光，环比不可比</td>
             <td class="mono" style="font-size:11px">曝光 当前 缺失 / 基线 201,400</td>
+            <td class="mono" style="font-size:11px">m8_data_gaps ／ 平台未返回</td>
             <td><button class="linkbtn" onclick="Shell.toast('已展开溯源：缺失来源为平台未返回','ok')">看源数据</button></td>
           </tr>
           <tr>
@@ -95,6 +97,7 @@
             <td>广告花费涨、订单不涨</td>
             <td>AD-11-W4 组花费 +24.6，订单贡献 0</td>
             <td class="mono" style="font-size:11px">广告花费 当前 412.80 / 基线 388.20 / 变化 +24.60</td>
+            <td class="mono" style="font-size:11px">AD-11-W4 账单</td>
             <td><button class="linkbtn" onclick="Shell.toast('已展开溯源：广告账单 AD-11-W4','ok')">看源数据</button></td>
           </tr>
         </tbody>
@@ -102,11 +105,11 @@
       <div style="padding:12px 16px;border-top:1px solid var(--line-soft)">
         <div class="hint" style="margin-bottom:7px">溯源展开（3 行）</div>
         <table class="tbl">
-          <thead><tr><th>角色</th><th>日期</th><th>商品</th><th class="num">曝光</th><th class="num">订单</th><th class="num">GMV</th><th class="num">广告花费</th><th>源行</th></tr></thead>
+          <thead><tr><th>角色</th><th>日期</th><th>商品</th><th class="num">曝光</th><th class="num">订单</th><th class="num">GMV</th><th class="num">广告花费</th><th class="num">归因 GMV<br><span class="dim" style="font-weight:400">含自然单</span></th><th>源行</th></tr></thead>
           <tbody>
-            <tr><td>当前 T-1</td><td class="mono">11-29</td><td>折叠收纳箱 42L</td><td class="num">1,204</td><td class="num">18</td><td class="num">448.20</td><td class="num">62.40</td><td class="mono">md#90211</td></tr>
-            <tr><td>基线</td><td class="mono">11-28</td><td>折叠收纳箱 42L</td><td class="num">1,318</td><td class="num">26</td><td class="num">648.70</td><td class="num">58.10</td><td class="mono">md#90187</td></tr>
-            <tr><td>基线</td><td class="mono">11-27</td><td>折叠收纳箱 42L</td><td class="num">1,266</td><td class="num">25</td><td class="num">622.90</td><td class="num">57.30</td><td class="mono">md#90162</td></tr>
+            <tr><td>当前 T-1</td><td class="mono">11-29</td><td>折叠收纳箱 42L</td><td class="num">1,204</td><td class="num">18</td><td class="num">448.20</td><td class="num">62.40</td><td class="num">246.51</td><td class="mono">md#90211</td></tr>
+            <tr><td>基线</td><td class="mono">11-28</td><td>折叠收纳箱 42L</td><td class="num">1,318</td><td class="num">26</td><td class="num">648.70</td><td class="num">58.10</td><td class="num">356.79</td><td class="mono">md#90187</td></tr>
+            <tr><td>基线</td><td class="mono">11-27</td><td>折叠收纳箱 42L</td><td class="num">1,266</td><td class="num">25</td><td class="num">622.90</td><td class="num">57.30</td><td class="num">342.60</td><td class="mono">md#90162</td></tr>
           </tbody>
         </table>
       </div>
@@ -154,20 +157,21 @@
       </div>
     </div>
     <div class="card" style="margin-top:0">
-      <div class="card-hd"><div class="card-title">指标明细<span class="sub">最近 7 天</span></div>
+      <div class="card-hd"><div class="card-title">指标明细<span class="sub">最近 7 天 · 按商品×天逐行</span></div>
         <div class="row end" style="margin-left:auto"><button class="btn sm ghost" onclick="Shell.export('W11_指标明细')">导出指标 CSV</button></div>
       </div>
       <div class="card-bd flush">
+        <div class="tbl-wrap">
         <table class="tbl">
-          <thead><tr><th>日期</th><th class="num">曝光</th><th class="num">订单</th><th class="num">GMV</th><th class="num">广告花费</th><th class="num">退款</th><th>来源</th></tr></thead>
+          <thead><tr><th>日期</th><th>商品</th><th class="num">曝光</th><th class="num">订单</th><th class="num">GMV</th><th class="num">广告花费</th><th class="num">归因 GMV<br><span class="dim" style="font-weight:400">含自然单</span></th><th class="num">退款</th><th>来源</th></tr></thead>
           <tbody>
-            <tr><td class="mono">11-29</td><td class="num">184,320</td><td class="num">126</td><td class="num">2,846.30</td><td class="num">412.80</td><td class="num">136.40</td><td>平台</td></tr>
-            <tr><td class="mono">11-28</td><td class="num">201,400</td><td class="num">120</td><td class="num">2,625.80</td><td class="num">388.20</td><td class="num">141.10</td><td>平台</td></tr>
-            <tr><td class="mono">11-27</td><td class="num">缺失</td><td class="num">118</td><td class="num">2,510.40</td><td class="num">381.60</td><td class="num">128.90</td><td>平台</td></tr>
-            <tr><td class="mono">11-26</td><td class="num">192,880</td><td class="num">121</td><td class="num">2,704.10</td><td class="num">376.10</td><td class="num">132.20</td><td>平台</td></tr>
-            <tr><td class="mono">11-25</td><td class="num">188,640</td><td class="num">115</td><td class="num">2,468.90</td><td class="num">369.40</td><td class="num">119.60</td><td>平台</td></tr>
+            <tr><td class="mono">11-29</td><td>折叠收纳箱 42L</td><td class="num">1,204</td><td class="num">18</td><td class="num">448.20</td><td class="num">80.00</td><td class="num">246.51</td><td class="num">0.00</td><td>平台</td></tr>
+            <tr><td class="mono">11-29</td><td>免钉壁挂置物架</td><td class="num">缺失</td><td class="num">17</td><td class="num">312.60</td><td class="num">80.00</td><td class="num">171.93</td><td class="num">0.00</td><td>平台</td></tr>
+            <tr><td class="mono">11-29</td><td>可折叠衣物整理盒</td><td class="num">1,102</td><td class="num">15</td><td class="num">268.40</td><td class="num">80.00</td><td class="num">147.62</td><td class="num">0.00</td><td>平台</td></tr>
           </tbody>
         </table>
+        </div>
+        <div class="hint" style="margin:8px 16px 12px">按商品×天逐行列出，此处只展示 T-1 三个商品；曝光缺失的格子留空标「缺失」，不补 0。</div>
       </div>
     </div>
   </div>

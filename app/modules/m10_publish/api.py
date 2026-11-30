@@ -52,7 +52,7 @@ def publish_status():
     return ok(plans.status(ws), {"workspace_id": ws, "mode": "sandbox"})
 
 
-@bp.post("/api/v1/m7/seed_demo")
+@bp.post("/api/v1/m7/plans_seed_demo")
 def seed_demo():
     ws = _ws()
     return ok(plans.seed_demo(ws, actor="api"), {"workspace_id": ws, "mode": "sandbox"})
@@ -196,7 +196,7 @@ def evidence():
               {"workspace_id": ws})
 
 
-@bp.get("/api/v1/m7/export")
+@bp.get("/api/v1/m7/plans_export")
 def export():
     ws = _ws()
     platform = request.args.get("platform")
