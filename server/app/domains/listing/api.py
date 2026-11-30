@@ -9,6 +9,7 @@ import uuid
 import psycopg
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
+from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
 
 from app.api.deps import get_db
@@ -94,7 +95,7 @@ def queue(
     conn: psycopg.Connection = Depends(get_db),
 ) -> dict:
     store = _uuid(store_id, "store_id")
-    with conn.cursor() as cur:
+    with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             """
             SELECT q.*, l.title AS listing_title, l.product_id
@@ -105,8 +106,7 @@ def queue(
             """,
             (store,),
         )
-        columns = [desc.name for desc in cur.description]
-        rows = [dict(zip(columns, row)) for row in cur.fetchall()]
+        rows = cur.fetchall()
     return {
         "items": [
             {
