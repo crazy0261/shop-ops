@@ -20,7 +20,7 @@ UUID_PK = sa.text("gen_random_uuid()")
 
 AUTH_STATUSES = ("authorized", "expired", "not_authorized")
 PLUGIN_KINDS = ("ali1688", "daren", "designkit")
-HOLDER_TYPES = ("store", "creator")
+HOLDER_TYPES = ("store", "creator", "plugin")
 
 
 def _in_list(column: str, values: tuple[str, ...]) -> str:
@@ -37,7 +37,8 @@ def upgrade() -> None:
         sa.Column(
             "store_id",
             sa.Uuid(),
-            sa.ForeignKey("cfg_stores.id", ondelete="RESTRICT"),
+            # 空店可删：账号随店铺删除；有业务数据的店在接口层被 409 拦住。
+            sa.ForeignKey("cfg_stores.id", ondelete="CASCADE"),
             nullable=False,
         ),
         sa.Column("platform_handle", sa.Text(), nullable=False),
@@ -60,11 +61,10 @@ def upgrade() -> None:
             name="cfg_accounts_auth_status_values",
         ),
     )
-    op.create_index(
-        "ux_cfg_accounts_store_handle",
-        "cfg_accounts",
-        ["store_id", "platform_handle"],
-        unique=True,
+    # R-11：同店同平台号唯一，忽略大小写。
+    op.execute(
+        "CREATE UNIQUE INDEX ux_cfg_accounts_store_handle "
+        "ON cfg_accounts (store_id, lower(platform_handle))"
     )
     op.create_index(
         "ix_cfg_accounts_store_auth",

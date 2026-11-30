@@ -142,6 +142,8 @@ def test_account_handle_and_uniqueness(conn: psycopg.Connection) -> None:
     second = _store(conn)
     _account(conn, first, handle="@same")
     _account(conn, second, handle="@same")
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        _account(conn, first, handle="@Same")
 
 
 def test_account_auth_status_is_three_valued(conn: psycopg.Connection) -> None:
@@ -183,6 +185,7 @@ def test_credentials_store_no_plaintext_and_allow_multiple_fields(
     }
     assert "plain_text" not in columns
     holder_id = uuid.uuid4()
+    _credential(conn, holder_type="plugin", holder_id=holder_id, field_key="app_secret")
     _credential(conn, holder_id=holder_id, field_key="app_key")
     _credential(conn, holder_id=holder_id, field_key="app_secret")
     with pytest.raises(psycopg.errors.UniqueViolation):
@@ -206,16 +209,22 @@ def test_expected_indexes_exist(conn: psycopg.Connection) -> None:
     assert EXPECTED_INDEXES <= names
 
 
-def test_crypto_roundtrip_and_mask(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_crypto_envelope_roundtrip_and_mask(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(crypto.MASTER_KEY_ENV, Fernet.generate_key().decode())
     cipher_text, masked = crypto.encrypt("sk-live-1234567890")
     assert cipher_text != "sk-live-1234567890"
     assert "1234567890" not in masked
+    assert "wrapped_key" in cipher_text
     assert crypto.decrypt(cipher_text) == "sk-live-1234567890"
 
 
+def test_short_secret_is_fully_masked() -> None:
+    assert crypto.mask("Abc123!Xy") == "****"
+    assert crypto.mask("short") == "****"
+
+
 def test_master_key_missing_refuses(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv(crypto.MASTER_KEY_ENV, raising=False)
+    monkeypatch.setattr(crypto, "_raw_master_key", lambda: None)
     with pytest.raises(crypto.CryptoUnavailable):
         crypto.require_ready()
     with pytest.raises(crypto.CryptoUnavailable):
