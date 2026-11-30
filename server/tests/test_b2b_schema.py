@@ -307,7 +307,7 @@ def test_queue_attempts_are_capped(conn: psycopg.Connection) -> None:
         conn.execute(
             """
             INSERT INTO lst_queue_items (store_id, listing_id, seq, status, attempts)
-            VALUES (%s, %s, 1, 'queued', 3)
+            VALUES (%s, %s, 1, 'queued', 4)
             """,
             (store_id, listing_id),
         )
