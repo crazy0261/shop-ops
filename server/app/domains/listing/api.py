@@ -5,6 +5,8 @@ from __future__ import annotations
 import csv
 import io
 import uuid
+from datetime import datetime, timezone
+from urllib.parse import quote
 
 import psycopg
 from fastapi import APIRouter, Depends, Query
@@ -41,8 +43,8 @@ def _guard(call):
 
 
 class ListingCreateIn(BaseModel):
-    store_id: str
-    product_id: str
+    store_id: str | None = None
+    product_id: str | None = None
 
 
 class ListingPatchIn(BaseModel):
@@ -288,12 +290,35 @@ def export(
     rows = repo.list_listings(conn, store, None)
     buffer = io.StringIO()
     writer = csv.writer(buffer)
-    writer.writerow(["计划号", "商品", "标题", "状态", "版本", "店铺", "更新时间"])
+    writer.writerow(["ID", "商品", "标题", "状态", "Readiness", "图", "版本", "店铺"])
     for row in rows:
-        writer.writerow([row["id"], row["product_id"], row["title"], row["status"], row["version"], store, ""])
+        payload = row["source_snapshot"] or {}
+        precheck = payload.get("last_precheck") or {}
+        if precheck.get("version") != row["version"]:
+            readiness = "未跑"
+        elif precheck.get("passed"):
+            readiness = f"通过（硬错 0 · 提醒 {precheck.get('reminders', 0)}）"
+        else:
+            readiness = f"拦住（硬错 {precheck.get('hard_fail', '待补')}）"
+        writer.writerow(
+            [
+                str(row["id"]),
+                str(row["product_id"]),
+                row["title"],
+                row["status"],
+                readiness,
+                len(payload.get("images") or []),
+                row["version"],
+                store,
+            ]
+        )
     buffer.seek(0)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+    filename = f"W6v2_TikTok上架_默认_{stamp}.csv"
     return StreamingResponse(
         iter([buffer.getvalue()]),
         media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": "attachment; filename=W6v2_TikTok上架.csv"},
+        headers={
+            "Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename)}"
+        },
     )

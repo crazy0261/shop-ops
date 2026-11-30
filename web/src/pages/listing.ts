@@ -311,11 +311,11 @@ async function batch(action: string): Promise<void> {
 }
 
 function exportCsv(): void {
-  const header = ['ID', '商品', '标题', '状态', '版本', '店铺']
+  const header = ['ID', '商品', '标题', '状态', 'Readiness', '图', '版本', '店铺']
   const lines = [header.join(',')]
   for (const item of state.listings) {
     lines.push(
-      [item.id, item.product_id, item.title, item.status, item.version, state.storeId]
+      [item.id, item.product_id, item.title, item.status, readiness(item).label, item.payload.images?.length ?? 0, item.version, state.storeId]
         .map((value) => `"${String(value).replaceAll('"', '""')}"`)
         .join(','),
     )

@@ -173,3 +173,48 @@ def test_submit_rejects_non_ready(api_client: TestClient, store: str) -> None:
     ).json()
     response = api_client.post(f"/api/v1/listings/{listing['id']}/submit")
     assert response.status_code == 409
+
+
+def test_create_requires_store_and_product(api_client: TestClient) -> None:
+    assert api_client.post("/api/v1/listings", json={}).status_code == 400
+    assert api_client.post("/api/v1/listings", json={"store_id": "x"}).status_code == 400
+
+
+def test_second_gate_blocks_manual_copy_edit(api_client: TestClient, store: str) -> None:
+    product = _product(api_client)
+    listing = api_client.post(
+        "/api/v1/listings", json={"store_id": store, "product_id": product}
+    ).json()
+    api_client.patch(
+        f"/api/v1/listings/{listing['id']}",
+        json={"version": 1, "changes": _valid_changes(listing["payload"])},
+    )
+    first = api_client.post(f"/api/v1/listings/{listing['id']}/precheck")
+    assert first.json()["passed"] is True
+    api_client.patch(
+        f"/api/v1/listings/{listing['id']}",
+        json={"version": 2, "changes": {"title": "Best 100% Foldable Camping Chair Portable"}},
+    )
+    second = api_client.post(f"/api/v1/listings/{listing['id']}/precheck")
+    assert second.status_code == 200
+    assert second.json()["hard_fail"] == 0
+    assert second.json()["gate_violations"]
+    assert second.json()["passed"] is False
+    ready = api_client.post(
+        f"/api/v1/listings/{listing['id']}/ready", json={"version": 3}
+    )
+    assert ready.status_code == 422
+
+
+def test_export_has_agreed_filename_and_columns(
+    api_client: TestClient, store: str
+) -> None:
+    product = _product(api_client)
+    api_client.post("/api/v1/listings", json={"store_id": store, "product_id": product})
+    response = api_client.post(f"/api/v1/listings/export?store_id={store}")
+    assert response.status_code == 200
+    disposition = response.headers["content-disposition"]
+    assert "W6v2_TikTok" in disposition
+    assert "%E4%B8%8A%E6%9E%B6" in disposition  # “上架”
+    header = response.text.splitlines()[0]
+    assert header.count(",") == 7

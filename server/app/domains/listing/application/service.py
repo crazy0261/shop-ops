@@ -251,20 +251,34 @@ def run_precheck(conn: psycopg.Connection, listing_id: uuid.UUID) -> dict:
         "scheduled_at": _parse_time(payload.get("scheduled_at")),
     }
     result = prechecks.run_prechecks(ctx)
+    gate_violations = rules.copy_gate(
+        " ".join(
+            [
+                str(ctx.get("title") or ""),
+                str(ctx.get("description") or ""),
+                *[str(item) for item in (ctx.get("bullets") or [])],
+            ]
+        ),
+        ctx.get("language"),
+    ) + rules.attribute_gate(ctx.get("attributes") or {})
+    passed = result.ready_allowed and not gate_violations
     repo.upsert_precheck(
         conn,
         target_id=listing_id,
         version=listing["version"],
         items=[item.__dict__ for item in result.items],
-        passed=result.ready_allowed,
+        passed=passed,
     )
     summary = result.as_dict()
+    summary["gate_violations"] = gate_violations
+    summary["passed"] = passed
     payload["last_precheck"] = {
         "version": listing["version"],
         "total": summary["total"],
         "hard_fail": summary["hard_fail"],
         "reminders": summary["reminders"],
-        "passed": summary["ready_allowed"],
+        "passed": passed,
+        "gate_violations": gate_violations,
         "items": summary["items"],
     }
     with conn.cursor() as cur:
@@ -280,7 +294,7 @@ def run_precheck(conn: psycopg.Connection, listing_id: uuid.UUID) -> dict:
         store_id=listing["store_id"],
         payload={"version": listing["version"], "hard_fail": result.hard_fail},
     )
-    return {**result.as_dict(), "version": listing["version"]}
+    return {**summary, "version": listing["version"]}
 
 
 def _parse_time(value):
@@ -304,6 +318,8 @@ def ready_listing(conn: psycopg.Connection, listing_id: uuid.UUID, version: int)
         hard_fail = sum(1 for item in summary if item.get("hard") and not item.get("passed"))
     if hard_fail > 0:
         raise ListingInvalid(f"预检仍有 {hard_fail} 项硬错，不能放行")
+    if not precheck["passed"]:
+        raise ListingInvalid("预检未通过（含二次文案/属性闸门），不能放行")
     with conn.cursor() as cur:
         cur.execute(
             "UPDATE lst_listings SET status = 'ready' WHERE id = %s", (listing_id,)
