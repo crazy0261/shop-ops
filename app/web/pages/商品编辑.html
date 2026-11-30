@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- 演示数据：前端写死，不依赖后端；加 ?live=1 可关闭 -->
+  <script src="/mock-data.js"></script>
+  <script src="/mock.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>编辑商品 · 电商工作台</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/v3.css" />
+  <link rel="stylesheet" href="/product-edit.css?v=20261126a6" />
+  <link rel="stylesheet" href="/premium.css" />
+  <link rel="stylesheet" href="/soft.css" />
+</head>
+<body class="pe-body" data-nav-active="products">
+  <main class="pe-page">
+    <header class="pe-topbar">
+      <a class="pe-back" href="/pages/商品档案.html">
+        <span class="pe-back-dot" aria-hidden="true"></span>
+        <span>编辑商品</span>
+      </a>
+      <div class="pe-quick" id="pe-quick">
+        <span class="pe-quick-chip is-solid">本地档案</span>
+        <span class="pe-quick-chip" id="pe-quick-mode">本地资料</span>
+        <span class="pe-quick-chip">店铺未接入</span>
+      </div>
+      <div class="pe-top-actions">
+        <a class="pe-top-link" href="/pages/商品档案.html">商品档案 <span aria-hidden="true">↗</span></a>
+        <span class="pe-top-link is-disabled" title="TikTok 店铺未接入">店铺编辑 <span aria-hidden="true">↗</span></span>
+      </div>
+    </header>
+
+    <div class="pe-layout">
+      <aside class="pe-preview-card" aria-label="商品预览">
+        <div class="pe-preview-head">
+          <h2>预览</h2>
+          <button class="pe-help-dot" id="pe-preview-help" type="button" title="说明">?</button>
+        </div>
+        <p class="pe-preview-kicker">商品详情</p>
+        <div class="pe-preview-media" id="pe-preview-media">
+          <div class="pe-preview-placeholder">正在读取商品图…</div>
+          <button class="pe-media-arrow prev" id="pe-prev-image" type="button" aria-label="上一张">‹</button>
+          <button class="pe-media-arrow next" id="pe-next-image" type="button" aria-label="下一张">›</button>
+          <span class="pe-media-count" id="pe-media-count">0/0</span>
+        </div>
+        <h3 class="pe-preview-title" id="pe-preview-title">正在读取…</h3>
+        <div class="pe-preview-meta">
+          <div class="pe-kv"><span>Specifications：</span><b id="pe-preview-spec">待补</b></div>
+          <div class="pe-kv pe-kv-inline"><span>商家 SKU：</span><b id="pe-preview-sku">待补</b><span class="pe-kv-sep">·</span><span>库存：</span><b id="pe-preview-stock">待补</b></div>
+        </div>
+        <div class="pe-preview-buy">
+          <button type="button" disabled title="本地预览，不进入真实购物车">加入购物车</button>
+          <button type="button" disabled title="本地预览，不进入真实下单">立即购买</button>
+        </div>
+      </aside>
+
+      <section class="pe-editor">
+        <header class="pe-product-head">
+          <a class="pe-round-back" href="/pages/商品档案.html" aria-label="返回商品档案">←</a>
+          <h1 id="pe-head-title">编辑商品</h1>
+          <span class="pe-status-pill" id="pe-status-pill">草稿</span>
+          <span class="pe-status-pill is-muted" id="pe-source-pill">本地</span>
+          <button class="pe-help-dot" id="pe-help" type="button" title="这一页能做什么">?</button>
+        </header>
+
+        <section class="pe-local-notice">
+          <div class="pe-notice-head">
+            <strong>本地商品档案</strong>
+            <span class="pe-notice-badge" id="pe-notice-badge">本地</span>
+            <span class="pe-notice-time">本地更新 <b id="pe-updated-at">待补</b></span>
+          </div>
+          <p id="pe-notice-text">这是本地商品档案；当前未连接 TikTok 店铺，因此没有线上同步时间、销量或平台状态。</p>
+          <div class="pe-notice-links">
+            <a href="/pages/商品档案.html">回到商品档案 <span aria-hidden="true">↗</span></a>
+            <button id="pe-evidence-link" type="button">查看字段来源 <span aria-hidden="true">↗</span></button>
+          </div>
+        </section>
+
+        <section class="pe-translate-bar">
+          <strong>自动翻译输入内容</strong>
+          <span class="pe-translate-note">当前未接入翻译通道</span>
+          <select class="pe-language" disabled aria-label="输入语言">
+            <option>输入语言：中文（简体）</option>
+          </select>
+        </section>
+
+        <nav class="pe-tabs" id="pe-tabs" aria-label="快速跳到商品编辑分区">
+          <button class="on" type="button" data-tab="basic">基本信息</button>
+          <button type="button" data-tab="detail">商品详情</button>
+          <button type="button" data-tab="sales">销售信息</button>
+          <button type="button" data-tab="compliance">商品合规</button>
+          <button type="button" data-tab="logistics">物流信息</button>
+        </nav>
+
+        <div class="pe-panel-card">
+          <section class="pe-pane on" data-pane="basic">
+            <h3 class="pe-section-title">基本信息</h3>
+            <div class="pe-field">
+              <label class="pe-label"><span class="req">*</span> 图片</label>
+              <div class="pe-media-row">
+                <button class="pe-upload-box" id="pe-upload-box" type="button" title="图片由本地资料包写入；当前未接入浏览器上传">
+                  <span class="pe-plus">＋</span>
+                  <span>添加图片</span>
+                  <small>待接入</small>
+                </button>
+                <div class="pe-thumb-strip" id="pe-thumb-strip"></div>
+              </div>
+              <p class="pe-help-text">第一张作为主图候选。图片来自本地资料或导入素材，不对应参考图里的商品；正式发布前请写明授权来源。</p>
+            </div>
+
+            <div class="pe-field">
+              <label class="pe-label" for="pe-title-input"><span class="req">*</span> 商品名称</label>
+              <div class="pe-input-wrap">
+                <input class="pe-input" id="pe-title-input" maxlength="255" autocomplete="off" placeholder="填写商品名称，可直接使用平台原文" />
+                <span class="pe-counter" id="pe-title-count">0/255</span>
+              </div>
+              <p class="pe-help-text">中文名称用于本地档案；英文名称放在「商品详情」里，避免在主表单里混排。</p>
+            </div>
+
+            <div class="pe-form-grid two">
+              <div class="pe-field">
+                <label class="pe-label" for="pe-category">类目</label>
+                <div class="pe-inline-control">
+                  <input class="pe-input" id="pe-category" placeholder="例如 家居收纳 / 收纳箱" />
+                  <span class="pe-mini-tag">本地</span>
+                </div>
+                <p class="pe-help-text">这里的类目路径来自本地档案，不是 TikTok 类目树，也不写平台后台。</p>
+              </div>
+              <div class="pe-field">
+                <label class="pe-label" for="pe-brand">品牌</label>
+                <input class="pe-input" id="pe-brand" placeholder="待补" />
+              </div>
+            </div>
+
+            <div class="pe-form-grid two">
+              <div class="pe-field">
+                <label class="pe-label" for="pe-model">型号</label>
+                <input class="pe-input" id="pe-model" placeholder="待补" />
+              </div>
+              <div class="pe-field">
+                <label class="pe-label" for="pe-search-terms">搜索关键词</label>
+                <input class="pe-input" id="pe-search-terms" placeholder="本地检索词，不冒充平台搜索词" />
+              </div>
+            </div>
+
+            <div class="pe-field">
+              <label class="pe-label">属性</label>
+              <div class="pe-attribute-box">
+                <div class="pe-form-grid three">
+                  <div class="pe-field compact">
+                    <label for="pe-material">材质</label>
+                    <input class="pe-input" id="pe-material" placeholder="待补" />
+                  </div>
+                  <div class="pe-field compact">
+                    <label for="pe-color">颜色</label>
+                    <input class="pe-input" id="pe-color" placeholder="待补" />
+                  </div>
+                  <div class="pe-field compact">
+                    <label for="pe-style">风格</label>
+                    <input class="pe-input" id="pe-style" placeholder="待补" />
+                  </div>
+                </div>
+                <p class="pe-help-text">属性为空就显示「待补」，不自动填行业均值，也不从参考图推断商品参数。</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="pe-pane" data-pane="detail">
+            <h3 class="pe-section-title">商品详情</h3>
+            <div class="pe-form-grid two">
+              <div class="pe-field">
+                <label class="pe-label" for="pe-title-en">英文名称</label>
+                <input class="pe-input" id="pe-title-en" placeholder="待补" />
+              </div>
+              <div class="pe-field">
+                <label class="pe-label" for="pe-source-ref">本地来源编号</label>
+                <input class="pe-input" id="pe-source-ref" readonly />
+              </div>
+            </div>
+            <div class="pe-field">
+              <label class="pe-label" for="pe-description">描述</label>
+              <textarea class="pe-textarea" id="pe-description" rows="7" placeholder="只写本地档案描述；缺信息保留「待补」。"></textarea>
+              <p class="pe-help-text">描述保存在本地商品档案；当前不会写回 TikTok 店铺。</p>
+            </div>
+            <div class="pe-field">
+              <label class="pe-label" for="pe-sellpoints">商品亮点</label>
+              <textarea class="pe-textarea" id="pe-sellpoints" rows="5" placeholder="待补：没有真实卖点就不要编造。"></textarea>
+              <p class="pe-help-text">每行一条；没有真实信息可以留空，缺值显示「待补」。</p>
+            </div>
+            <div class="pe-field">
+              <label class="pe-label">详情配图</label>
+              <div class="pe-detail-strip" id="pe-detail-strip"></div>
+              <p class="pe-help-text">与基本信息共用同一组本地素材，不做重复文件。</p>
+            </div>
+          </section>
+
+          <section class="pe-pane" data-pane="sales">
+            <h3 class="pe-section-title">销售信息</h3>
+            <div class="pe-inline-note">
+              <strong>只改本地档案。</strong>
+              <span>当前没有连接 TikTok 店铺，库存、价格和商家 SKU 不会上传到平台；空值保留「待补」。</span>
+            </div>
+            <div class="pe-field">
+              <label class="pe-label">销售形式</label>
+              <div class="pe-segmented" role="group" aria-label="销售形式">
+                <button type="button" class="on" disabled>一口价</button>
+                <button type="button" disabled>一口价和直播拍卖</button>
+              </div>
+              <p class="pe-help-text">编辑页固定展示为一口价结构；没有真实店铺时不允许切换平台销售形式。</p>
+            </div>
+            <div class="pe-field">
+              <div class="pe-section-line">
+                <label class="pe-label">价格和库存</label>
+                <button class="pe-inline-button" id="pe-add-variant" type="button">＋ 新增规格</button>
+              </div>
+              <div class="pe-table-scroll">
+                <table class="pe-variant-table" id="pe-variant-table">
+                  <thead>
+                    <tr><th>规格</th><th>商家 SKU</th><th>库存</th><th>零售价</th><th>促销价</th><th>标价</th><th>GTIN</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="pe-table-actions">
+                <span id="pe-variant-hint">读取中…</span>
+                <button class="pe-inline-button" id="pe-save-variants" type="button">保存规格</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="pe-pane" data-pane="compliance">
+            <h3 class="pe-section-title">商品合规</h3>
+            <div class="pe-inline-note is-warn">
+              <strong>编辑页不替你勾选合规结论。</strong>
+              <span>没有真实来源就保持「待补」；这里只写本地档案，不提交 TikTok。</span>
+            </div>
+            <div class="pe-form-grid two">
+              <div class="pe-field">
+                <label class="pe-label">是否含有化学物质</label>
+                <div class="pe-radio-line" data-field="contains_chemical">
+                  <label><input type="radio" name="pe-chemical" value="" checked /> 待补</label>
+                  <label><input type="radio" name="pe-chemical" value="no" /> 否</label>
+                  <label><input type="radio" name="pe-chemical" value="yes" /> 是</label>
+                </div>
+              </div>
+              <div class="pe-field">
+                <label class="pe-label">是否含有致癌物质</label>
+                <div class="pe-radio-line" data-field="contains_carcinogen">
+                  <label><input type="radio" name="pe-carcinogen" value="" checked /> 待补</label>
+                  <label><input type="radio" name="pe-carcinogen" value="no" /> 否</label>
+                  <label><input type="radio" name="pe-carcinogen" value="yes" /> 是</label>
+                </div>
+              </div>
+            </div>
+            <div class="pe-form-grid two">
+              <div class="pe-field">
+                <label class="pe-label">该商品是否含电池</label>
+                <div class="pe-radio-line" data-field="battery_type">
+                  <label><input type="radio" name="pe-battery" value="" checked /> 待补</label>
+                  <label><input type="radio" name="pe-battery" value="none" /> 无</label>
+                  <label><input type="radio" name="pe-battery" value="pack" /> 电池组</label>
+                  <label><input type="radio" name="pe-battery" value="battery" /> 电池</label>
+                </div>
+              </div>
+              <div class="pe-field">
+                <label class="pe-label">是否属于危险品 / 有害材料</label>
+                <div class="pe-radio-line" data-field="dangerous_flag">
+                  <label><input type="radio" name="pe-dangerous" value="" checked /> 待补</label>
+                  <label><input type="radio" name="pe-dangerous" value="no" /> 否</label>
+                  <label><input type="radio" name="pe-dangerous" value="yes" /> 是</label>
+                </div>
+              </div>
+            </div>
+            <div class="pe-form-grid two">
+              <div class="pe-field">
+                <label class="pe-label" for="pe-warranty-period">保修期</label>
+                <input class="pe-input" id="pe-warranty-period" placeholder="待补，例如 1 year / 12 months" />
+              </div>
+              <div class="pe-field">
+                <label class="pe-label" for="pe-warranty-policy">保修政策</label>
+                <input class="pe-input" id="pe-warranty-policy" placeholder="待补" />
+              </div>
+            </div>
+            <div class="pe-field">
+              <label class="pe-label">资质</label>
+              <div class="pe-empty-inline">待补：本地档案没有上传资质文件，不伪造审核通过。</div>
+            </div>
+          </section>
+
+          <section class="pe-pane" data-pane="logistics">
+            <h3 class="pe-section-title">物流信息</h3>
+            <div class="pe-field">
+              <label class="pe-label" for="pe-packing-list">包装清单</label>
+              <textarea class="pe-textarea" id="pe-packing-list" rows="3" placeholder="待补，例如 1× 商品、1× 说明书"></textarea>
+            </div>
+            <div class="pe-form-grid two">
+              <div class="pe-field">
+                <label class="pe-label" for="pe-package-weight">包裹重量</label>
+                <div class="pe-unit-input"><input class="pe-input" id="pe-package-weight" inputmode="decimal" placeholder="待补" /><span>g</span></div>
+                <p class="pe-help-text">只用于本地档案完整性；不是物流报价。</p>
+              </div>
+              <div class="pe-field">
+                <label class="pe-label">包裹尺寸</label>
+                <div class="pe-dims-row">
+                  <div class="pe-unit-input"><input class="pe-input" id="pe-dim-length" inputmode="decimal" placeholder="待补" /><span>cm</span></div>
+                  <span class="pe-times">×</span>
+                  <div class="pe-unit-input"><input class="pe-input" id="pe-dim-width" inputmode="decimal" placeholder="待补" /><span>cm</span></div>
+                  <span class="pe-times">×</span>
+                  <div class="pe-unit-input"><input class="pe-input" id="pe-dim-height" inputmode="decimal" placeholder="待补" /><span>cm</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="pe-inline-note">
+              <strong>物流成本未接入。</strong>
+              <span>没有真实承运商和报价来源，不显示 $0.00 之类的假价格。</span>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pe-footer">
+    <div class="pe-footer-inner">
+      <span class="pe-footer-note">本地档案 · 未连接 TikTok 店铺</span>
+      <button class="pe-btn pe-btn-primary" id="pe-save" type="button">保存本地修改</button>
+      <button class="pe-btn" id="pe-precheck" type="button">提交前校验</button>
+      <button class="pe-btn" id="pe-restore" type="button" disabled title="未接入 TikTok 店铺，无法恢复线上原样">恢复 TikTok 原样</button>
+      <button class="pe-btn pe-btn-accent" id="pe-upload" type="button" disabled title="未接入 TikTok 店铺，不会上传">上传到 TikTok</button>
+    </div>
+  </footer>
+
+  <div class="pe-modal-root" id="pe-modal-root"></div>
+  <div class="toast-root"></div>
+  <script type="module" src="/pages/商品编辑.js?v=20261126a6"></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+{
+  "label": "ERP 导出（csv）",
+  "encoding_candidates": [
+    "utf-8-sig",
+    "utf-8",
+    "gbk",
+    "gb18030"
+  ],
+  "dims_unit": "cm",
+  "source_ref_prefix": "erp",
+  "columns": {
+    "source_ref": [
+      "SKU",
+      "sku",
+      "商品编码",
+      "货号",
+      "item_code",
+      "seller_sku"
+    ],
+    "title": [
+      "商品名称",
+      "品名",
+      "标题",
+      "product_name",
+      "title"
+    ],
+    "category_path": [
+      "类目",
+      "分类",
+      "category",
+      "category_path"
+    ],
+    "category_id": [
+      "类目ID",
+      "类目编码",
+      "category_id"
+    ],
+    "cost_cny": [
+      "成本价",
+      "采购成本",
+      "成本",
+      "cost_cny",
+      "purchase_cost"
+    ],
+    "weight_g": [
+      "重量(g)",
+      "重量",
+      "weight_g",
+      "gross_weight_g"
+    ],
+    "dims": [
+      "包装尺寸",
+      "尺寸",
+      "规格",
+      "package_size",
+      "dims"
+    ],
+    "image": [
+      "主图",
+      "图片",
+      "image_url",
+      "main_image"
+    ],
+    "shipping_from": [
+      "发货仓",
+      "发货地",
+      "warehouse",
+      "shipping_from"
+    ],
+    "supplier_id": [
+      "供应商ID",
+      "supplier_id",
+      "供应商编码",
+      "supplier"
+    ],
+    "supplier_name": [
+      "供应商名称",
+      "供应商",
+      "supplier_name",
+      "shop_name"
+    ],
+    "price_ladder": [
+      "阶梯价",
+      "价格阶梯",
+      "price_ladder",
+      "price_range"
+    ],
+    "moq": [
+      "起批量",
+      "MOQ",
+      "最小起订量",
+      "moq",
+      "min_order_qty"
+    ],
+    "stock": [
+      "库存",
+      "可用库存",
+      "stock",
+      "inventory"
+    ],
+    "freight": [
+      "运费JSON",
+      "运费模板",
+      "freight_json",
+      "freight"
+    ],
+    "detail_url": [
+      "商品链接",
+      "详情链接",
+      "detail_url",
+      "url"
+    ],
+    "title_en": [
+      "英文标题",
+      "title_en"
+    ],
+    "supplier_rating": [
+      "供应商评分",
+      "rating",
+      "supplier_rating"
+    ],
+    "supplier_repeat_rate": [
+      "回头率",
+      "复购率",
+      "repeat_rate",
+      "supplier_repeat_rate"
+    ],
+    "supplier_ship_48h": [
+      "48小时发货",
+      "48h发货",
+      "ship_48h",
+      "supplier_ship_48h"
+    ],
+    "supplier_dropship": [
+      "一件代发",
+      "dropship",
+      "supplier_dropship"
+    ],
+    "supplier_cross_border": [
+      "跨境",
+      "cross_border",
+      "supplier_cross_border"
+    ]
+  },
+  "attr_columns": {
+    "material": [
+      "材质",
+      "material"
+    ],
+    "color": [
+      "颜色",
+      "color"
+    ],
+    "package_qty": [
+      "装箱数",
+      "包装数量",
+      "pcs_per_carton",
+      "package_qty"
+    ],
+    "max_load_kg": [
+      "承重(kg)",
+      "承重",
+      "max_load_kg"
+    ],
+    "origin_country": [
+      "原产国",
+      "origin_country"
+    ]
+  },
+  "defaults": {
+    "origin": "own",
+    "license_note": "ERP 导出文件，内部档案使用"
+  },
+  "api": {
+    "mode": "file",
+    "providers": [
+      "miaoshou",
+      "dianxiaomi"
+    ],
+    "note": "API 授权信息等主脑提供；当前只实现 CSV 文件模式"
+  }
+}

@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>店铺配置 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="stores">
+<main class="page">
+
+  <section class="page-head">
+    <div>
+      <div class="eyebrow">CONFIGURATION · STORES</div>
+      <h1 class="page-title">店铺配置</h1>
+      <p class="page-desc">一个店铺 = 一个 TikTok Shop 授权主体 + 一个国家。店铺是 Listing、发布计划、资金与日报的归属维度。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn primary" onclick="openStoreDrawer('new')">新增店铺</button>
+      <button class="btn ghost" onclick="Shell.toast('已重新读取店铺列表，共 3 家','ok')">刷新</button>
+      <button class="btn ghost" onclick="Shell.export('店铺配置')">导出 CSV</button>
+    </div>
+  </section>
+
+  <div class="notice info">
+    <span class="n-title">NOTE</span>应用密钥与应用密码加密保存，列表只显示打码值；编辑时不回显旧值，填新值即覆盖。
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">店铺列表<span class="sub">共 3 家 · 启用 2 · 停用 1 · 其中测试店 1</span></div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge info">当前店铺 <span data-store="alias"></span></span>
+      </div>
+    </div>
+
+    <div class="card-bd" style="padding:12px 16px">
+      <div class="filters">
+        <input class="input" id="kw" placeholder="搜索店铺名称、别名或国家" style="width:262px" oninput="applyFilter()">
+        <select class="select" id="st" style="width:120px" onchange="applyFilter()">
+          <option value="all">全部</option>
+          <option value="on" selected>启用</option>
+          <option value="off">停用</option>
+        </select>
+        <span class="hint">筛选结果 <b id="cnt">3</b> 家</span>
+        <span class="hint" style="margin-left:auto">别名全库唯一；重复保存会被拦下并标红</span>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>国家</th>
+            <th>店铺名称</th>
+            <th>店铺别名</th>
+            <th>应用密钥</th>
+            <th>应用密码</th>
+            <th>授权地址</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="storeRows">
+          <tr data-status="on">
+            <td class="nowrap">美国 · <span class="mono">US</span></td>
+            <td>Aurora Home US Official</td>
+            <td><b>US-主力店</b></td>
+            <td class="mono">tk_****9f2a</td>
+            <td class="mono dim">••••••••</td>
+            <td>
+              <div class="row tight nowrap">
+                <span class="mono dim" style="max-width:126px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle" title="https://shop.tiktok.com/authorize?app_key=6f2a9&amp;state=us_main">shop.tiktok.com/authorize…</span>
+                <button class="linkbtn" onclick="Shell.toast('已复制授权地址','ok')">复制</button>
+                <span class="dim">/</span>
+                <button class="linkbtn" onclick="Shell.toast('已在新窗口打开授权页（原型不跳转）','ok')">打开</button>
+              </div>
+            </td>
+            <td><span class="badge ok"><span class="dot"></span>启用</span></td>
+            <td class="nowrap">
+              <button class="linkbtn" onclick="openStoreDrawer('edit','US-主力店')">编辑</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" onclick="location.href='store-accounts.html'">发布账号</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" onclick="stopStore('US-主力店')">停用</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" disabled style="color:var(--ink-3);opacity:.45;cursor:not-allowed" title="这家店已经有业务数据，只能停用，不能删除">删除</button>
+            </td>
+          </tr>
+
+          <tr data-status="on">
+            <td class="nowrap">美国 · <span class="mono">US</span></td>
+            <td>Aurora Test Store</td>
+            <td><b>US-测试店</b> <span class="badge muted">测试</span></td>
+            <td class="mono">tk_****4b8e</td>
+            <td class="mono dim">••••••••</td>
+            <td>
+              <div class="row tight nowrap">
+                <span class="mono dim" style="max-width:126px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle" title="https://shop.tiktok.com/authorize?app_key=6f2a9&amp;state=us_test">shop.tiktok.com/authorize…</span>
+                <button class="linkbtn" onclick="Shell.toast('已复制授权地址','ok')">复制</button>
+                <span class="dim">/</span>
+                <button class="linkbtn" onclick="Shell.toast('已在新窗口打开授权页（原型不跳转）','ok')">打开</button>
+              </div>
+            </td>
+            <td>
+              <div class="row tight"><span class="badge ok"><span class="dot"></span>启用</span><span class="badge muted">测试</span></div>
+              <div class="hint">演示店铺 · 只能停用</div>
+            </td>
+            <td class="nowrap">
+              <button class="linkbtn" onclick="openStoreDrawer('edit','US-测试店')">编辑</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" onclick="location.href='store-accounts.html'">发布账号</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" onclick="stopStore('US-测试店')">停用</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" disabled style="color:var(--ink-3);opacity:.45;cursor:not-allowed" title="演示店铺（测试店）不可删除，只能停用">删除</button>
+            </td>
+          </tr>
+
+          <tr data-status="off" id="rowUK">
+            <td class="nowrap">英国 · <span class="mono">UK</span></td>
+            <td>Aurora Home UK</td>
+            <td><b>UK-新店</b></td>
+            <td class="dim">未配置</td>
+            <td class="dim">未配置</td>
+            <td>
+              <div class="row tight nowrap">
+                <span class="mono dim" style="max-width:126px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle" title="https://auth.tiktok-shops.com/oauth/authorize?app_key=6f2a9&amp;state=uk_new">auth.tiktok-shops.com/oauth…</span>
+                <button class="linkbtn" onclick="Shell.toast('已复制授权地址','ok')">复制</button>
+                <span class="dim">/</span>
+                <button class="linkbtn" onclick="Shell.toast('已在新窗口打开授权页（原型不跳转）','ok')">打开</button>
+              </div>
+            </td>
+            <td><span class="badge muted">停用</span></td>
+            <td class="nowrap">
+              <button class="linkbtn" onclick="openStoreDrawer('edit','UK-新店')">编辑</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" onclick="location.href='store-accounts.html'">发布账号</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" onclick="Shell.toast('店铺 UK-新店 已启用，已出现在右上角选择器','ok')">启用</button>
+              <span class="dim">·</span>
+              <button class="linkbtn pink" onclick="delStore('UK-新店')">删除</button>
+            </td>
+          </tr>
+
+          <tr id="emptyRow" style="display:none">
+            <td colspan="8"><div class="tbl-empty">没有匹配的店铺。清空搜索词或把状态切回「全部」。</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-ft">
+      <span class="hint">有 Listing / 发布计划 / 资金记录 / 日报的店铺不能删除，只能停用；删除不级联，不提供「连数据一起删」。</span>
+      <div class="pager" style="margin-left:auto;padding:0">
+        <span class="dim">共 <b>3</b> 家 · 第 1/1 页 · 每页 20</span>
+        <span class="pg on">1</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd">
+        <div class="card-title">删除与停用<span class="sub">规则固定，页面不提供例外</span></div>
+        <span class="badge muted" style="margin-left:auto">不级联</span>
+      </div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:88px minmax(0,1fr);font-size:12px">
+          <dt>停用</dt><dd>不出现在右上角选择器；历史 Listing、发布计划、资金、日报仍可查询</dd>
+          <dt>可删除</dt><dd>名下无 Listing / 发布计划 / 资金记录 / 日报的空店</dd>
+          <dt>不可删除</dt><dd>有业务数据的店；删除按钮置灰，悬停给出原因</dd>
+          <dt>测试店</dt><dd>演示店铺不可删除，只能停用</dd>
+          <dt>级联</dt><dd>不做，不提供「连数据一起删」</dd>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd">
+        <div class="card-title">凭据与授权<span class="sub">两套凭据不混用</span></div>
+        <span class="badge warn" style="margin-left:auto">只写不读</span>
+      </div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:88px minmax(0,1fr);font-size:12px">
+          <dt>应用密钥</dt><dd>加密保存；列表 <span class="mono">tk_****9f2a</span>，导出同样打码</dd>
+          <dt>应用密码</dt><dd>只显示 <span class="mono">••••••••</span>；不提供查看 / 复制明文</dd>
+          <dt>编辑</dt><dd>不回显旧值；留空不改，填新值即覆盖</dd>
+          <dt>授权地址</dt><dd>带 state 可直接授权；授权完成回到本页刷新</dd>
+          <dt>发布账号</dt><dd>创作者授权是另一套凭据 <button class="linkbtn" onclick="location.href='store-accounts.html'">去管理 →</button></dd>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- 新增 / 编辑店铺 -->
+<div class="drawer-mask" id="storeDrawerMask" onclick="Shell.closeDrawer('storeDrawer')"></div>
+<aside class="drawer" id="storeDrawer">
+  <div class="drawer-hd">
+    <div>
+      <h3 id="sdTitle">新增店铺</h3>
+      <div class="hint" id="sdSub" style="margin-top:4px">保存后出现在右上角选择器；密钥只写不读。</div>
+    </div>
+    <button class="x-close" onclick="Shell.closeDrawer('storeDrawer')" title="关闭">×</button>
+  </div>
+  <div class="drawer-bd">
+    <div class="grid g2" style="gap:0 20px">
+      <div class="field">
+        <span class="label">国家<span class="req">*</span></span>
+        <select class="select" id="sdCountry">
+          <option>美国 · US</option>
+          <option>英国 · UK</option>
+          <option>德国 · DE</option>
+          <option>法国 · FR</option>
+          <option>西班牙 · ES</option>
+          <option>意大利 · IT</option>
+          <option>日本 · JP</option>
+          <option>印尼 · ID</option>
+          <option>越南 · VN</option>
+          <option>泰国 · TH</option>
+          <option>马来西亚 · MY</option>
+          <option>菲律宾 · PH</option>
+          <option>新加坡 · SG</option>
+          <option>沙特 · SA</option>
+          <option>阿联酋 · AE</option>
+          <option>巴西 · BR</option>
+          <option>墨西哥 · MX</option>
+        </select>
+        <span class="hint">同一国家可以有多家店，靠别名区分。</span>
+      </div>
+
+      <div class="field">
+        <span class="label">店铺名称<span class="req">*</span></span>
+        <input class="input" id="sdName" placeholder="平台正式店名，如 Aurora Home US Official">
+        <span class="hint">与 TikTok Shop 后台一致，用于核对授权主体。</span>
+      </div>
+
+      <div class="field">
+        <span class="label">店铺别名<span class="req">*</span></span>
+        <input class="input" id="sdAlias" maxlength="24" placeholder="如 US-主力店" oninput="checkAlias()">
+        <span class="hint" id="aliasHint">≤12 字，便于右上角下拉显示；全库唯一。</span>
+      </div>
+
+      <div class="field">
+        <span class="label">授权地址<span class="req">*</span></span>
+        <input class="input mono" id="sdAuth" style="font-size:11.5px" placeholder="https://shop.tiktok.com/authorize?app_key=...&amp;state=...">
+        <div class="row tight">
+          <span class="hint" id="authHint">已包含 state，可直接用于授权</span>
+          <button class="linkbtn" onclick="Shell.toast('已在新窗口打开授权页（原型不跳转）','ok')">一键打开授权</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label">应用密钥<span class="req">*</span></span>
+        <input class="input mono" id="sdKey" type="password" autocomplete="new-password" placeholder="tk_xxxxxxxx">
+        <span class="hint">编辑时留空表示不修改；列表只显示打码值，不提供查看/复制明文。</span>
+      </div>
+
+      <div class="field">
+        <span class="label">应用密码<span class="req">*</span></span>
+        <input class="input mono" id="sdSecret" type="password" autocomplete="new-password" placeholder="••••••••">
+        <span class="hint">加密保存；编辑时留空表示不修改，填新值即覆盖。</span>
+      </div>
+
+      <div class="field" style="grid-column:1/-1">
+        <span class="label">状态</span>
+        <select class="select" id="sdStatus" style="width:180px">
+          <option>启用</option>
+          <option>停用</option>
+        </select>
+        <span class="hint">停用后不出现在右上角选择器，历史数据仍可查询。</span>
+      </div>
+
+      <div class="field" style="grid-column:1/-1">
+        <span class="label">备注</span>
+        <textarea class="textarea" id="sdNote" placeholder="可空。记录这个店对接人、授权有效期、特殊约定等。"></textarea>
+      </div>
+    </div>
+
+    <div id="sdBiz" style="display:none">
+      <div class="hr" style="margin:4px 0 12px"></div>
+      <div class="row" style="margin-bottom:6px">
+        <span class="label">这家店名下的业务数据</span>
+        <span class="badge warn" style="margin-left:auto">有数据只能停用</span>
+      </div>
+      <div class="kv" id="sdBizBody" style="grid-template-columns:88px minmax(0,1fr);font-size:12px"></div>
+    </div>
+
+    <div id="sdNewHelp">
+      <div class="hr" style="margin:4px 0 12px"></div>
+      <div class="label" style="margin-bottom:6px">新增前准备</div>
+      <div class="row tight" style="align-items:flex-start;margin-bottom:4px"><span class="tag">01</span><span class="hint" style="font-size:12px">店铺已在 TikTok Shop 后台完成主体授权。</span></div>
+      <div class="row tight" style="align-items:flex-start;margin-bottom:4px"><span class="tag">02</span><span class="hint" style="font-size:12px">应用密钥与应用密码可从 Partner Center 复制；只填一次，之后只显示打码值。</span></div>
+      <div class="row tight" style="align-items:flex-start"><span class="tag">03</span><span class="hint" style="font-size:12px">授权地址带 state 参数；保存后用行内「打开」走授权，再回来点「刷新」。</span></div>
+    </div>
+
+    <div class="notice warn">
+      <span class="n-title">注意</span>授权完成后回到本页点「刷新」，状态才会更新。删除不做级联，有业务数据的店只能停用。
+    </div>
+    <div class="hint">密钥保存后，页面上只有打码值；本页不提供「查看明文」，也不提供「复制明文」。</div>
+  </div>
+  <div class="drawer-ft">
+    <span class="hint" style="margin-right:auto">保存后提示：店铺 &lt;别名&gt; 已保存</span>
+    <button class="btn ghost" onclick="Shell.closeDrawer('storeDrawer')">取消</button>
+    <button class="btn primary" onclick="saveStore()">保存</button>
+  </div>
+</aside>
+
+<script src="assets/shell.js"></script>
+<script>
+var EXIST_ALIAS = ['US-主力店', 'US-测试店', 'UK-新店'];
+var editingAlias = '';
+var PRESET = {
+  'US-主力店': { country: '美国 · US', name: 'Aurora Home US Official', auth: 'https://shop.tiktok.com/authorize?app_key=6f2a9&state=us_main', status: '启用', note: '主店。资金、日报以这家为准。', key: 'tk_****9f2a' },
+  'US-测试店': { country: '美国 · US', name: 'Aurora Test Store', auth: 'https://shop.tiktok.com/authorize?app_key=6f2a9&state=us_test', status: '启用', note: '演示店铺，只跑沙箱回执，不对外发布。', key: 'tk_****4b8e' },
+  'UK-新店': { country: '英国 · UK', name: 'Aurora Home UK', auth: 'https://auth.tiktok-shops.com/oauth/authorize?app_key=6f2a9&state=uk_new', status: '停用', note: '已完成店铺授权，应用密钥未配置。', key: '' }
+};
+var BIZ = {
+  'US-主力店': '<dt>归属数据</dt><dd>Listing <b>42</b> 件 · 发布计划 <b>7</b> 条 · 资金记录 <b>128</b> 条 · 日报 <b>28</b> 份<br><span class="hint warn">有业务数据：删除按钮置灰，只能停用。</span></dd>',
+  'US-测试店': '<dt>归属数据</dt><dd>Listing <b>3</b> 件 · 发布计划 <b>2</b> 条 · 沙箱回执 <b>2</b> 条<br><span class="hint warn">演示店铺不可删除，只能停用。</span></dd>',
+  'UK-新店': '<dt>归属数据</dt><dd><b>暂无业务数据</b>（无 Listing / 发布计划 / 资金 / 日报）<br><span class="hint">空店可删除；删除后不可恢复，且不做级联。</span></dd>'
+};
+
+function openStoreDrawer(mode, alias) {
+  var isNew = mode === 'new';
+  var p = PRESET[alias] || null;
+  editingAlias = isNew ? '' : (alias || '');
+  document.getElementById('sdTitle').textContent = isNew ? '新增店铺' : '编辑店铺 · ' + alias;
+  document.getElementById('sdSub').textContent = isNew
+    ? '保存后出现在右上角选择器；密钥只写不读。'
+    : '编辑时不回显旧密钥；填新值即覆盖，留空表示不修改。';
+  document.getElementById('sdCountry').value = p ? p.country : '美国 · US';
+  document.getElementById('sdName').value = p ? p.name : '';
+  document.getElementById('sdAlias').value = p ? alias : '';
+  document.getElementById('sdAuth').value = p ? p.auth : '';
+  document.getElementById('sdStatus').value = p ? p.status : '启用';
+  document.getElementById('sdNote').value = p ? p.note : '';
+  document.getElementById('sdKey').value = '';
+  document.getElementById('sdSecret').value = '';
+  document.getElementById('sdKey').placeholder = (p && p.key) ? '已保存 ' + p.key + '，留空不修改' : 'tk_xxxxxxxx';
+  document.getElementById('sdSecret').placeholder = p ? '已保存 ••••••••，留空不修改' : '••••••••';
+  document.getElementById('sdBiz').style.display = isNew ? 'none' : '';
+  document.getElementById('sdBizBody').innerHTML = isNew ? '' : (BIZ[alias] || '');
+  document.getElementById('sdNewHelp').style.display = isNew ? '' : 'none';
+  checkAlias();
+  Shell.openDrawer('storeDrawer');
+}
+
+function checkAlias() {
+  var v = document.getElementById('sdAlias').value.trim();
+  var h = document.getElementById('aliasHint');
+  var i = document.getElementById('sdAlias');
+  if (v && EXIST_ALIAS.indexOf(v) >= 0 && v !== editingAlias) {
+    h.className = 'hint warn';
+    h.textContent = '别名「' + v + '」已被占用：别名全库唯一，这一列会标红并阻止保存。';
+    i.style.borderColor = 'var(--danger)';
+  } else if (v.length > 12) {
+    h.className = 'hint warn';
+    h.textContent = '已 ' + v.length + ' 字，超过 12 字；右下角下拉会被截断。';
+    i.style.borderColor = 'var(--warn)';
+  } else {
+    h.className = 'hint';
+    h.textContent = '≤12 字，便于右上角下拉显示；全库唯一。';
+    i.style.borderColor = '';
+  }
+}
+
+function saveStore() {
+  var alias = document.getElementById('sdAlias').value.trim();
+  var name = document.getElementById('sdName').value.trim();
+  if (!name) { Shell.toast('店铺名称必填','warn'); return; }
+  if (!alias) { Shell.toast('店铺别名必填','warn'); return; }
+  if (EXIST_ALIAS.indexOf(alias) >= 0 && document.getElementById('sdTitle').textContent.indexOf('新增') === 0) {
+    Shell.toast('别名「' + alias + '」已被占用，换一个','danger'); return;
+  }
+  Shell.closeDrawer('storeDrawer');
+  Shell.toast('店铺 ' + alias + ' 已保存', 'ok');
+}
+
+function stopStore(alias) {
+  Shell.confirm({
+    title: '停用店铺 · ' + alias,
+    body: '停用后这家店不出现在右上角选择器，历史数据仍可查询。继续？',
+    okText: '停用',
+    onOk: function () { Shell.toast('店铺 ' + alias + ' 已停用', 'warn'); }
+  });
+}
+
+function delStore(alias) {
+  Shell.confirm({
+    title: '删除店铺 · ' + alias,
+    body: '删除后不可恢复。继续？<br><span class="hint">删除不做级联：本版不提供「连数据一起删」。</span>',
+    okText: '删除',
+    danger: true,
+    onOk: function () {
+      var tr = document.getElementById('rowUK');
+      if (tr) tr.parentNode.removeChild(tr);
+      Shell.toast('已删除店铺 ' + alias, 'ok');
+      applyFilter();
+    }
+  });
+}
+
+function applyFilter() {
+  var q = (document.getElementById('kw').value || '').trim().toLowerCase();
+  var st = document.getElementById('st').value;
+  var rows = document.querySelectorAll('#storeRows tr[data-status]');
+  var shown = 0;
+  Array.prototype.forEach.call(rows, function (tr) {
+    var okSt = st === 'all' || tr.getAttribute('data-status') === st;
+    var okQ = !q || tr.textContent.toLowerCase().indexOf(q) >= 0;
+    var show = okSt && okQ;
+    tr.style.display = show ? '' : 'none';
+    if (show) shown++;
+  });
+  document.getElementById('cnt').textContent = shown;
+  document.getElementById('emptyRow').style.display = shown ? 'none' : '';
+}
+
+// 默认按「启用」筛选（PRD 4.16.1：状态下拉默认启用）
+try { applyFilter(); } catch (e) {}
+</script>
+</body>
+</html>

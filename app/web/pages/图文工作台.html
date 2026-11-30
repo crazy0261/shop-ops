@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- 演示数据：前端写死，不依赖后端；加 ?live=1 可关闭 -->
+  <script src="/mock-data.js"></script>
+  <script src="/mock.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>商品图片工作台 · 电商工作台</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/pages/p3.css" />
+  <link rel="stylesheet" href="/premium.css" />
+  <link rel="stylesheet" href="/soft.css" />
+</head>
+<body data-nav-active="meitu" class="wb-soft">
+  <main class="p3-main">
+    <div style="margin:0 0 14px;padding:10px 14px;border:1px solid #34383d;background:#202225;border-radius:8px;font-size:12px;color:#a9a39a">
+      本页已并入 <a href="/pages/美图工作室.html" style="color:#e6dcc8;text-decoration:none;font-weight:600">美图工作室</a>；这里只保留旧深链与历史入口，新任务请从合并页开始。
+    </div>
+    <header class="v2-head p3-head">
+      <div>
+        <p class="v2-eyebrow">P3 · Image Studio · ch10</p>
+        <h1>商品图片工作台</h1>
+        <p class="v2-sub">商品档案只读；底图一生一次；同商品×账号固定风格线程；图批逐张生成；六项 QA + 复核人过关才可进图组。参考原图只拆结构，不进生成输入、不进图组。</p>
+      </div>
+      <div class="p3-head-actions">
+        <span class="p3-pill ink">接口 /api/v1/m5</span>
+        <span class="p3-pill warn" id="mock-pill">演示模式</span>
+        <span class="p3-pill">AI 披露：所有生成强制标记</span>
+      </div>
+    </header>
+
+    <div class="p3-flow" aria-label="图片工作台五段">
+      <a class="step active" href="#stage-product"><div class="n">01</div><div class="l">商品档案</div><div class="s">只读 + 报缺</div></a>
+      <a class="step" href="#stage-base"><div class="n">02</div><div class="l">底图</div><div class="s">2–3 张 · 一生一次</div></a>
+      <a class="step" href="#stage-style"><div class="n">03</div><div class="l">风格线程</div><div class="s">商品×账号固定</div></a>
+      <a class="step" href="#stage-batch"><div class="n">04</div><div class="l">图批生成</div><div class="s">提示词 / 模型 / 进度</div></a>
+      <a class="step" href="#stage-output"><div class="n">05</div><div class="l">输出</div><div class="s">QA / 图组 / 导出</div></a>
+    </div>
+
+    <div class="p3-error" id="global-error" style="display:none"></div>
+
+    <section class="p3-stage" id="stage-product">
+      <div class="p3-stage-head">
+        <h2>01 商品档案（只读）</h2>
+        <span class="note">值只从 products / product_fields 读；缺字段显式报缺，AI 不许补参数</span>
+        <span class="spacer"></span>
+        <label style="font-size:11px;color:var(--muted)">商品 <select id="product-select" style="font:inherit;border:1px solid var(--line);padding:6px 8px;min-width:240px"></select></label>
+        <button class="p3-btn ghost small" id="reload-products" type="button">刷新</button>
+      </div>
+      <div class="p3-stage-body">
+        <div class="p3-note" id="product-note">选一个商品查看档案完整度。缺失的字段会在这里列出来，不进入提示词。</div>
+        <div id="product-meta" style="margin-top:10px"></div>
+        <div class="p3-field-grid" id="product-fields" style="margin-top:10px"></div>
+        <div id="product-gaps" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section class="p3-stage" id="stage-base">
+      <div class="p3-stage-head">
+        <h2>02 底图</h2>
+        <span class="note">每批 2–3 张；同一底图只能进入一次生成任务，成功失败都算</span>
+        <span class="spacer"></span>
+        <span class="p3-pill" id="base-count">已选 0 / 3</span>
+      </div>
+      <div class="p3-stage-body">
+        <div class="p3-toolbar" style="margin-bottom:10px">
+          <button class="p3-btn small" id="tab-assets" type="button">商品素材</button>
+          <button class="p3-btn ghost small" id="tab-refs" type="button">Instagram 结构参考</button>
+          <span class="p3-pill ref" id="ref-rule">参考图 = structure_only，不把像素送模型</span>
+          <span class="spacer"></span>
+          <span class="note">已用底图只读；换图请改图或新批次</span>
+        </div>
+        <div class="p3-base-grid" id="base-grid"></div>
+        <div class="p3-danger-note" style="margin-top:10px">参考原图不直接发布；进图组前必须重新生成/改图。没有自有实拍时先留空；不生成演示底图冒充商品图。</div>
+      </div>
+    </section>
+
+    <section class="p3-stage" id="stage-style">
+      <div class="p3-stage-head">
+        <h2>03 商品×账号风格线程</h2>
+        <span class="note">同商品同账号固定一套风格参数；换批不换风格；商品档案更新后旧线程 stale</span>
+        <span class="spacer"></span>
+        <label style="font-size:11px;color:var(--muted)">账号 <select id="account-select" style="font:inherit;border:1px solid var(--line);padding:6px 8px;min-width:160px"></select></label>
+        <button class="p3-btn small" id="btn-bind" type="button">绑定对话</button>
+      </div>
+      <div class="p3-stage-body">
+        <div id="thread-state"></div>
+        <div class="p3-thread" id="thread-detail" style="margin-top:10px"></div>
+        <div class="p3-note" style="margin-top:10px">风格线程只固定光线、背景、镜头、配色、负面词；商品参数来自商品档案，不由线程编造。商品 updated_at 变化后必须重新 bind，旧批次保留可查。</div>
+      </div>
+    </section>
+
+    <section class="p3-stage" id="stage-batch">
+      <div class="p3-stage-head">
+        <h2>04 图批生成</h2>
+        <span class="note">每个 batch 一张底图一条 generation；mock 结果只登记 mock://，绝不冒充真实图</span>
+        <span class="spacer"></span>
+        <span class="p3-pill" id="batch-hint">—</span>
+      </div>
+      <div class="p3-stage-body">
+        <div class="p3-toolbar">
+          <label>比例 <select id="batch-ratio"><option value="1:1">1:1 · 1080×1080</option><option value="4:5">4:5 · 864×1080</option><option value="9:16">9:16 · 1080×1920</option></select></label>
+          <label class="grow">补充提示词（可空） <input id="batch-prompt" placeholder="例如：暖白棚拍、主体居中；不许写前后对比/真实买家" style="width:100%" /></label>
+          <button class="p3-btn gold" id="btn-batch" type="button">创建图批并生成</button>
+        </div>
+        <div class="p3-error" id="batch-error" style="display:none"></div>
+        <div class="p3-batch-list" id="batch-list" style="margin-top:10px"></div>
+        <div class="p3-note" style="margin-top:10px">提示词先过 core/guard.py 的 image_prompt；参考底图再额外过 reference_reuse（structure_only=true）。未配 ARK Key 时只生成 mock 占位，不能 QA、不能进 ready。</div>
+      </div>
+    </section>
+
+    <section class="p3-stage" id="stage-output">
+      <div class="p3-stage-head">
+        <h2>05 输出 / QA / 图组</h2>
+        <span class="note">六项 QA：主体正确 / 尺寸比例 / 文字无错 / 材质可信 / 合规无违禁 / 与商品一致</span>
+        <span class="spacer"></span>
+        <button class="p3-btn ghost small" id="reload-assets" type="button">刷新资产</button>
+      </div>
+      <div class="p3-stage-body">
+        <div class="p3-error" id="qa-error" style="display:none"></div>
+        <div class="p3-asset-grid" id="assets"></div>
+        <div id="qa-panel"></div>
+        <div class="p3-edit-box" id="edit-box">
+          <div class="fieldset">
+            <b style="font-size:11px;color:var(--ink)">替换式改图（只改局部）</b>
+            <select id="edit-parent"><option value="">选一张 qa_passed / ready 父图</option></select>
+            <div class="region-grid">
+              <input id="edit-x" type="number" step="0.01" min="0" max="1" placeholder="x 0–1" />
+              <input id="edit-y" type="number" step="0.01" min="0" max="1" placeholder="y 0–1" />
+              <input id="edit-w" type="number" step="0.01" min="0" max="1" placeholder="w 0–1" />
+              <input id="edit-h" type="number" step="0.01" min="0" max="1" placeholder="h 0–1" />
+            </div>
+            <textarea id="edit-prompt" rows="3" placeholder="只改这块区域什么，例如：把边缘纹理改细；禁止整图重绘/换背景"></textarea>
+            <div class="hint">区域面积 ≤ 45%；父图必须是真实文件，mock 父图拒绝。输出写 asset_lineage(op=replace)。</div>
+            <button class="p3-btn" id="btn-edit" type="button">提交局部改图</button>
+            <div class="p3-error" id="edit-error" style="display:none"></div>
+          </div>
+          <div class="fieldset">
+            <b style="font-size:11px;color:var(--ink)">建图组</b>
+            <input id="set-title" placeholder="图组标题，可空" />
+            <select id="set-rights">
+              <option value="">先确认成品版权…</option>
+              <option value="owned">owned · 自有</option>
+              <option value="licensed">licensed · 已授权</option>
+            </select>
+            <div class="hint">至少 2 张 qa_passed；进组前逐张确认版权；参考原图 / mock 拒绝入组。</div>
+            <button class="p3-btn gold" id="btn-set" type="button">把已选成品建成图组</button>
+            <button class="p3-btn ghost" id="btn-export" type="button">导出图组清单 + 提示词书</button>
+            <div class="p3-error" id="set-error" style="display:none"></div>
+            <div id="export-result"></div>
+          </div>
+        </div>
+        <div class="p3-section" style="margin-top:18px">
+          <div class="p3-section-head"><h2>图组</h2><span class="note">首张封面，顺序可调；导出可核对</span></div>
+          <div id="set-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="p3-note">
+      状态流转：source → draft → qa_pending → qa_passed / qa_failed → ready → published → archived。QA 不过不许进 ready；参考原图不进图组；所有生成资产 ai_disclosed=1。
+    </div>
+  </main>
+
+  <script type="module" src="/nav.js"></script>
+  <script type="module" src="/pages/image-studio.js"></script>
+</body>
+</html>

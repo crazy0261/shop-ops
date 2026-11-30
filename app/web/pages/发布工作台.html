@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- 演示数据：前端写死，不依赖后端；加 ?live=1 可关闭 -->
+  <script src="/mock-data.js"></script>
+  <script src="/mock.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>发布工作台 · 电商工作台</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/pages/v2shell.css" />
+  <link rel="stylesheet" href="/pages/p4p5.css" />
+  <link rel="stylesheet" href="/premium.css" />
+  <link rel="stylesheet" href="/soft.css" />
+</head>
+<body data-nav-active="publish" data-rail-active="publish" class="wb-soft">
+  <div class="page-shell">
+    <aside id="rail"></aside>
+    <main class="main">
+      <header class="v2-head">
+        <div>
+          <p class="v2-eyebrow">P5 · Content Publish（图文 / 视频）</p>
+          <h1>发布工作台</h1>
+          <p class="v2-sub">只管图文 / 视频内容发布，不处理商品 Listing（产品上架走「产品发布队列」）。publish_plans + publish_plan_events：12 项发布前检查、TikTok 15/IG 8 日配额、同账号 15 分钟冲突、同素材 24 小时不重复；双平台分开统计，证据回读。</p>
+        </div>
+        <span class="v2-badge">SANDBOX ONLY · simulated=true</span>
+      </header>
+
+      <div class="p4-note warn">
+        <strong>不是真实发布：</strong>API 轨只打 <code>SBX-*</code> 沙箱回执并写 <code>simulated=true</code>；浏览器轨只生成交接单，停在 <code>awaiting_confirm</code>，人工发完回填帖子 URL 才算完成。没有 TikTok/Instagram 真实 token，页面不会显示“已真实发帖”。
+      </div>
+
+      <div class="p4-kpis">
+        <div class="p4-kpi"><div class="k">计划总数</div><div class="v" id="kpi-total">—</div><div class="n">TikTok + Instagram</div></div>
+        <div class="p4-kpi"><div class="k">TikTok 已发布</div><div class="v" id="kpi-tt">—</div><div class="n">全部 sandbox 回执</div></div>
+        <div class="p4-kpi"><div class="k">Instagram 待发</div><div class="v" id="kpi-ig">—</div><div class="n">ready · 商品标签不可用</div></div>
+        <div class="p4-kpi"><div class="k">浏览器待确认</div><div class="v" id="kpi-awaiting">—</div><div class="n">人工点最后一步前</div></div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>7 天发布日历</h2>
+          <div class="toolbar">
+            <input id="cal-start" type="date" value="2026-01-15" style="height:26px;border:1px solid var(--line);padding:0 5px" />
+            <button class="btn ghost small" id="cal-load" type="button">看这 7 天</button>
+            <button class="btn ghost small" id="export" type="button">导出 CSV</button>
+            <span class="hint" id="cal-note">—</span>
+          </div>
+        </div>
+        <div class="panel-body" style="overflow-x:auto">
+          <div class="p4-calendar" id="calendar"></div>
+          <p class="mini" style="margin-top:7px">日历按 <code>scheduled_at</code> 本地日期排；TikTok 与 IG 颜色分开靠标签区分，不把两平台混成一个总数。</p>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:16px">
+        <div class="panel-head">
+          <h2>发布计划</h2>
+          <div class="toolbar">
+            <select id="filter-platform" style="height:26px;border:1px solid var(--line);background:#fff">
+              <option value="">双平台</option><option value="tiktok">TikTok</option><option value="instagram">Instagram</option>
+            </select>
+            <select id="filter-status" style="height:26px;border:1px solid var(--line);background:#fff">
+              <option value="">全部状态</option><option value="draft">draft</option><option value="ready">ready</option>
+              <option value="preparing">preparing</option><option value="published">published</option><option value="failed">failed</option>
+            </select>
+            <button class="btn ghost small" id="plan-refresh" type="button">刷新</button>
+            <span class="hint" id="plan-meta">—</span>
+          </div>
+        </div>
+        <div class="panel-body flush" id="plan-table"></div>
+        <div class="panel-body" id="plan-message"></div>
+      </section>
+
+      <div class="p4-grid-2" style="margin-top:16px">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>计划详情 / 12 项预检</h2>
+            <span class="hint" id="detail-meta">选一条计划</span>
+          </div>
+          <div class="panel-body" id="plan-detail">
+            <p class="mini">点表格里的“查看”查看 12 项检查、配额与证据。预检不过就停在原地。</p>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>账号日配额</h2>
+            <span class="hint" id="quota-date">—</span>
+          </div>
+          <div class="panel-body flush" id="quota-table"></div>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-top:16px">
+        <div class="panel-head">
+          <h2>新建发布草稿</h2>
+          <span class="hint">只建 is_test=1 账号的草稿；不自动发布</span>
+        </div>
+        <div class="panel-body">
+          <form class="p4-form" id="create-form">
+            <div class="field"><label for="new-platform">平台</label><select id="new-platform"><option value="tiktok">TikTok</option><option value="instagram">Instagram</option></select></div>
+            <div class="field"><label for="new-account">测试账号</label><select id="new-account"></select></div>
+            <div class="field"><label for="new-media">媒体路径（项目内相对路径）</label><input id="new-media" placeholder="data/uploads/demo.mp4" /></div>
+            <div class="field"><label for="new-schedule">排期（America/Los_Angeles）</label><input id="new-schedule" type="datetime-local" value="2026-01-15T09:00" /></div>
+            <div class="field full"><label for="new-caption">英文文案</label><input id="new-caption" placeholder="One product, one use case. AI-generated demo." /></div>
+            <div class="field full"><label for="new-tags">话题（3–5 个，逗号分隔）</label><input id="new-tags" value="#TikTokShop,#SandboxDemo,#Storage" /></div>
+            <div class="actions"><button class="btn" type="submit">建草稿（不发布）</button></div>
+          </form>
+          <p class="mini" style="margin-top:7px">媒体路径必须是本机真实文件；不要用占位路径。建完先跑 12 项预检。</p>
+        </div>
+      </section>
+
+      <p class="footer-links">
+        数据源：<code>publish_plans</code> / <code>publish_plan_events</code> / <code>accounts</code> ·
+        <a href="/pages/视频工作台.html">← 视频生产线</a> · <a href="/pages/资金台账.html">资金台账 →</a>
+      </p>
+    </main>
+  </div>
+  <script type="module" src="/nav.js"></script>
+  <script type="module" src="/pages/发布工作台.js"></script>
+</body>
+</html>

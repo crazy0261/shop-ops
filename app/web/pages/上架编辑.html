@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- 演示数据：前端写死，不依赖后端；加 ?live=1 可关闭 -->
+  <script src="/mock-data.js"></script>
+  <script src="/mock.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>编辑 Listing · 电商工作台</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/pages/g2.css" />
+  <link rel="stylesheet" href="/v3.css" />
+  <link rel="stylesheet" href="/premium.css" />
+  <link rel="stylesheet" href="/soft.css" />
+</head>
+<body data-nav-active="listing-queue" data-rail-active="listing-queue" class="wb-soft">
+  <div class="page-shell">
+    <aside id="rail"></aside>
+    <main class="main">
+      <div class="g2-head">
+        <div class="g2-title-block">
+          <p class="g2-eyebrow">W6 · LISTING EDITOR / TIKTOK SHOP</p>
+          <h1>编辑 Listing</h1>
+          <p class="g2-sub">逐字段对齐 TikTok 后台：标题、类目、SKU、价格、库存、图片、属性、合规、物流。类目只能从 <span class="g2-num">tiktok_categories</span> 树选叶子；保存只写本地，提交才进沙箱。</p>
+        </div>
+        <div class="g2-actions">
+          <a class="btn ghost" href="/pages/产品发布队列.html" id="back-link">返回产品发布队列</a>
+          <button class="btn ghost" id="btn-save" type="button">保存草稿</button>
+          <button class="btn" id="btn-save-precheck" type="button">保存并预检</button>
+        </div>
+      </div>
+
+      <div class="g2-note" id="editor-notice">正在读取 Listing…</div>
+
+      <div class="g2-statusline" id="statusline">
+        <span class="step" data-step="draft">01 草稿</span><span class="arr">→</span>
+        <span class="step" data-step="precheck">02 预检</span><span class="arr">→</span>
+        <span class="step" data-step="ready">03 ready</span><span class="arr">→</span>
+        <span class="step" data-step="submitted">04 submitted</span><span class="arr">→</span>
+        <span class="step" data-step="live">05 live</span>
+        <span class="g2-spacer"></span>
+        <span class="g2-status-badge" id="status-badge">—</span>
+        <span class="g2-monospace" id="id-badge">—</span>
+      </div>
+
+      <div class="g2-editor-layout" id="editor-layout">
+        <div class="g2-editor-main" id="editor-main">
+          <div class="g2-empty">加载中…</div>
+        </div>
+
+        <aside class="g2-editor-side">
+          <div class="g2-preview" id="preview">
+            <div class="g2-preview-frame">
+              <div class="g2-preview-screen">
+                <div id="preview-img-wrap"><div class="g2-preview-img"></div></div>
+                <div class="g2-preview-info">
+                  <p class="g2-preview-title" id="pv-title">—</p>
+                  <div class="g2-preview-price" id="pv-price">—</div>
+                  <div class="g2-preview-meta" id="pv-meta">—</div>
+                  <div class="g2-preview-thumbs" id="pv-thumbs"></div>
+                  <div class="g2-preview-actions"><span class="add">Add to cart</span><span class="add" style="background:#16283c;border-color:#16283c">Buy now</span></div>
+                </div>
+              </div>
+            </div>
+            <p class="g2-preview-note">这是本地预览，不是 TikTok 线上页面；沙箱商品 ID 在同步后才生成。</p>
+          </div>
+
+          <section class="panel">
+            <div class="panel-head"><h2>提交前预检</h2><span class="hint" id="readiness-hint">未跑</span></div>
+            <div class="panel-body" id="readiness-body">
+              <p class="g2-empty">保存并预检后，这里列出缺哪些必填项。</p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>操作</h2><span class="hint">state machine</span></div>
+            <div class="g2-side-actions" id="side-actions"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>listing_events</h2><span class="hint" id="event-hint">—</span></div>
+            <div class="panel-body" id="events-body"><p class="g2-empty">暂无事件</p></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/pages/上架编辑.js"></script>
+  <script type="module" src="/nav.js"></script>
+</body>
+</html>

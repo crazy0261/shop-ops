@@ -1,0 +1,136 @@
+/* 通用电商工作台 · 页面级设计层（最后加载）
+ * 只作用于工作台自有页面（总览 / 发布工作台 / P4-P5 / P3 / G1 / G2 / 队列 等）。
+ * 平台页面（1688 / TikTok / Instagram / 美图 / 商品档案商家中心）保留各自原生设计语言，
+ * 本文件不覆盖其 tokens、版式与配色。
+ * 口径：无渐变、无投影、圆角 ≤4px、细线、暖纸与深墨。
+ */
+
+/* ============================================================ 一、全局基调 */
+
+html, body { background: var(--paper, #f4f1ea); }
+
+main { min-height: calc(100vh - var(--nav-h, 60px)); }
+
+/* 工作台页头的衬线标题与等宽眉标 */
+.masthead h1,
+.v2-head h1,
+.p3-head h1,
+.g1-head h1,
+.g2-head h1,
+.pq-head .v3-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: .015em;
+}
+
+.v2-eyebrow,
+.g1-eyebrow,
+.g2-eyebrow,
+.v3-eyebrow,
+.pq-head .v3-eyebrow {
+  font-family: var(--mono, ui-monospace, monospace);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+/* 工作台卡片：细线、浅圆角，不做投影 */
+.panel,
+.v3-panel,
+.v2-card,
+.g1-toolbar,
+.p3-statbar,
+.p4-kpis,
+.status-grid,
+.v3-kpi {
+  border-radius: var(--r, 4px);
+}
+
+/* 表格头：暖纸底 + 等宽小字 */
+.p4-table thead th,
+.p3-table thead th,
+.g1-table thead th,
+.g2-table thead th,
+.pq-table th {
+  background: #f8f4ec;
+  color: var(--ink, #101b28);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: .1em;
+  font-weight: 600;
+}
+
+/* 主按钮按压反馈 */
+.p4-btn, .g1-btn, .g2-btn, .btn, .v3-btn { transition: background .16s, border-color .16s, color .16s; }
+.p4-btn:active, .g1-btn:active, .g2-btn:active, .btn:active, .v3-btn:active { transform: translateY(1px); }
+
+/* ============================================================ 二、发布工作台 / P4-P5 */
+
+.v2-head { padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
+.v2-head h1 { font-size: 31px; }
+.v2-sub { color: var(--muted); font-size: 12.5px; line-height: 1.75; }
+.v2-eyebrow { color: var(--amber); font-size: 9.5px; font-weight: 600; }
+.v2-badge {
+  border-radius: 2px;
+  border-color: #e0cba3;
+  background: var(--amber-soft);
+  color: var(--amber-deep, #8c6a32);
+  font-family: var(--mono);
+  letter-spacing: .12em;
+}
+.p4-kpis { overflow: hidden; border-color: var(--line); }
+.p4-kpi { border-right: 1px solid var(--line-soft); padding: 16px 18px; }
+.p4-kpi .k { font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+.p4-kpi .v { font-size: 26px; font-weight: 500; letter-spacing: -.02em; margin-top: 7px; }
+.p4-kpi .n { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+.p4-note { border-radius: 2px; background: #fbf8f1; }
+.p4-table { font-size: 12.5px; background: transparent; }
+.p4-table th { background: #f8f4ec; border-bottom: 1px solid var(--line); }
+.p4-table td { border-bottom: 1px solid var(--line-soft); }
+
+/* ============================================================ 三、P3 / G1 / G2 */
+
+.p3-head h1 { font-size: 34px; }
+.p3-statbar { overflow: hidden; }
+.p3-stat { border-right: 1px solid var(--line-soft); }
+.p3-stat .k { font-family: var(--mono); letter-spacing: .14em; }
+.p3-stat .v { font-family: var(--mono); font-size: 24px; font-weight: 500; }
+
+.g1-toolbar { padding: 14px 16px; }
+.g1-toolbar .f label { font-family: var(--mono); }
+.g2-head { padding-top: 10px; }
+.g2-head h1 { font-size: 34px; }
+.g2-sub { color: var(--muted); }
+
+/* ============================================================ 四、产品发布队列 */
+
+.pq-head .v3-title { font-size: 31px; }
+.queue-shell { background: var(--paper, #f4f1ea); }
+.pq-bar { padding: 16px 18px; margin-bottom: 10px; }
+.pq-counts { gap: 22px; }
+.pq-num b { font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+.pq-mode { border-radius: 2px; }
+.pq-tip {
+  padding: 12px 16px;
+  border: 1px solid var(--line-soft);
+  border-left: 2px solid var(--amber);
+  border-radius: 0 2px 2px 0;
+  background: #fbf8f1;
+}
+.pq-list { margin-top: 16px; border-radius: 3px; }
+.pq-table th { border-bottom: 1px solid var(--line); }
+.pq-table td { border-bottom: 1px solid var(--line-soft); }
+.pq-empty { padding: 64px 20px; }
+.pq-empty-k { font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--ink); letter-spacing: .03em; }
+.pq-empty-s { color: var(--muted); margin-top: 8px; }
+.pq-foot { color: var(--muted); font-size: 11px; }
+
+/* ============================================================ 五、通用细节 */
+
+.v3-page > .v3-head { position: relative; }
+.v3-head .v3-title { text-wrap: balance; }
+.v3-lede { text-wrap: pretty; }
+
+/* 打印 */
+@media print {
+  .rail, .topnav { display: none !important; }
+}

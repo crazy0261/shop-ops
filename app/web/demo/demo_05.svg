@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+  <rect width="900" height="900" fill="#3a2f28"/>
+  <rect x="60" y="60" width="780" height="780" fill="none" stroke="#f6ece2" stroke-opacity=".28" stroke-width="2"/>
+  <circle cx="450" cy="380" r="150" fill="none" stroke="#f6ece2" stroke-opacity=".45" stroke-width="2"/>
+  <text x="450" y="368" fill="#f6ece2" font-family="Georgia, serif" font-size="42" text-anchor="middle">收纳类参考</text>
+  <text x="450" y="418" fill="#f6ece2" font-opacity=".7" font-family="Helvetica, Arial, sans-serif" font-size="24" text-anchor="middle">构图 / 结构拆解</text>
+  <text x="450" y="760" fill="#f6ece2" font-opacity=".45" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle">DEMO PLACEHOLDER · 非真实商品图</text>
+</svg>

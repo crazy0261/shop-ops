@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- 演示数据：前端写死，不依赖后端；加 ?live=1 可关闭 -->
+  <script src="/mock-data.js"></script>
+  <script src="/mock.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>选品定价 · 电商工作台</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/pages/g2.css" />
+  <link rel="stylesheet" href="/premium.css" />
+  <link rel="stylesheet" href="/soft.css" />
+</head>
+<body data-nav-active="selection" data-rail-active="selection" class="wb-soft">
+  <div class="page-shell">
+    <aside id="rail"></aside>
+    <main class="main">
+      <div class="g2-head g2-hero">
+        <div class="g2-title-block">
+          <p class="g2-eyebrow">W5 · SOURCE SCORING / 选品评分</p>
+          <h1>选品定价</h1>
+          <p class="g2-sub">先算清六项成本与保本价，再谈内容与竞争。权重固定为毛利 45 / 竞争 30 / 内容 25；缺采购价不猜价，缺市场价不判“值得做”。</p>
+        </div>
+        <div class="g2-actions">
+          <label class="g2-ws">工作区
+            <select id="ws">
+              <option value="g2demo">g2demo · 20 条演示夹具</option>
+              <option value="demo">demo · G1 演示货盘</option>
+            </select>
+          </label>
+          <button class="btn" id="btn-batch" type="button">重新生成排名</button>
+          <button class="btn ghost" id="btn-export" type="button">导出 CSV</button>
+        </div>
+      </div>
+
+      <div class="g2-rules" aria-label="选品判定硬规则">
+        <div class="g2-rule">
+          <span class="rule-k">01 / 采购价</span>
+          <b>缺采购价 → 不出分</b>
+          <span>total = null，返回 blocked_reason，不猜价。</span>
+        </div>
+        <div class="g2-rule">
+          <span class="rule-k">02 / 市场价</span>
+          <b>缺市场价 → 最高观察</b>
+          <span>没有对标价，不许判 worth。</span>
+        </div>
+        <div class="g2-rule">
+          <span class="rule-k">03 / 判定</span>
+          <b>worth / watch / pass</b>
+          <span>只出三种结论；硬门槛直接 pass。</span>
+        </div>
+      </div>
+
+      <div class="g2-note" id="notice">正在读取工作区与最近批次…</div>
+
+      <div class="g2-kpis g2-kpis-5">
+        <div class="cell"><div class="k">候选商品</div><div class="v" id="k-products">—</div><div class="n" id="k-products-note">—</div></div>
+        <div class="cell"><div class="k">已评分</div><div class="v" id="k-scored">—</div><div class="n" id="k-scored-note">最近批次</div></div>
+        <div class="cell"><div class="k">值得做</div><div class="v ok" id="k-worth">—</div><div class="n">worth</div></div>
+        <div class="cell"><div class="k">观察</div><div class="v warn" id="k-watch">—</div><div class="n">watch</div></div>
+        <div class="cell"><div class="k">不做</div><div class="v bad" id="k-pass">—</div><div class="n">pass</div></div>
+      </div>
+
+      <div class="g2-runbar" id="runbar">
+        <span class="g2-run-label">当前批次</span>
+        <span class="g2-run-main" id="run-main">—</span>
+        <span class="g2-run-hash" id="run-hash">—</span>
+        <span class="g2-spacer"></span>
+        <span class="g2-weight-chip">毛利 45</span>
+        <span class="g2-weight-chip">竞争 30</span>
+        <span class="g2-weight-chip">内容 25</span>
+      </div>
+
+      <div class="g2-toolbar">
+        <label class="g2-f">结论
+          <select id="f-decision">
+            <option value="">全部</option>
+            <option value="worth">worth · 值得做</option>
+            <option value="watch">watch · 观察</option>
+            <option value="pass">pass · 不做</option>
+          </select>
+        </label>
+        <label class="g2-f">搜索
+          <input id="f-q" type="search" placeholder="商品名 / ID / 类目" />
+        </label>
+        <label class="g2-f">总分下限
+          <select id="f-score">
+            <option value="">不限</option>
+            <option value="60">≥ 60</option>
+            <option value="70">≥ 70</option>
+          </select>
+        </label>
+        <label class="g2-f g2-check-label"><input id="f-gap" type="checkbox" /> 只看缺数据</label>
+        <button class="btn ghost small" id="btn-reset" type="button">重置</button>
+        <span class="g2-spacer"></span>
+        <span class="g2-table-legend"><i class="lg lg-est"></i> est 估算 <i class="lg lg-demo"></i> 演示源</span>
+      </div>
+
+      <div class="g2-split g2-selection-layout">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>候选排名</h2>
+            <span class="hint" id="list-hint">—</span>
+          </div>
+          <div class="panel-body flush">
+            <div class="g2-table-scroll" id="ranking"><div class="g2-empty">加载最近批次…</div></div>
+          </div>
+          <div class="g2-panel-foot">
+            <span id="rank-foot">成本单位 USD；采购价/市场价来自商品档案与录入，演示数据一律标注。</span>
+            <span class="g2-monospace" id="run-stamp">—</span>
+          </div>
+        </section>
+
+        <aside class="panel" id="card-panel">
+          <div class="panel-head">
+            <h2>选品卡</h2>
+            <span class="hint" id="card-hint">点左侧一行</span>
+          </div>
+          <div class="panel-body" id="card-body">
+            <p class="g2-empty">点任一行查看六项成本、三维分数、供应商五项与数据缺口。</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/pages/选品台.js"></script>
+  <script type="module" src="/nav.js"></script>
+</body>
+</html>

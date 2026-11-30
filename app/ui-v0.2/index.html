@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>运营总览 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="index">
+<main class="page">
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">General Commerce Operations · v3.4.0</div>
+      <h1>一条货源，一路做到可发布。</h1>
+      <p>从选品到复盘，一台本机闭环。数字只读本机库，缺项标「待补」。</p>
+      <p style="margin-top:8px;font-size:12px;color:var(--ink-3)">
+        当前店铺：<b style="color:var(--cyan)" data-store="alias"></b> · <span data-store="country"></span>
+        <button class="linkbtn" style="margin-left:8px" onclick="location.href='stores.html'">切换 / 管理店铺 →</button>
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="collect-1688.html">去 1688 选品台</a>
+        <a class="btn" href="products.html">打开商品档案</a>
+        <a class="btn ghost" href="system.html">系统诊断</a>
+      </div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-hd"><span>本地实时台账</span><span class="mono" style="font-size:10.5px">SYNC 17:42:08</span></div>
+      <div class="kv" style="grid-template-columns:96px minmax(0,1fr)">
+        <dt>商品档案</dt><dd><span class="mono">100</span> 件</dd>
+        <dt>素材资产</dt><dd><span class="mono">21</span> 件 · 21 封面</dd>
+        <dt>发布计划</dt><dd><span class="mono">7</span> 条 · 含 4 沙箱回执</dd>
+        <dt>数据表</dt><dd><span class="mono">77</span> 张 · 3.2 MB</dd>
+      </div>
+      <div class="ledger-foot"><span>SQLite · WAL</span><span>127.0.0.1:8790</span></div>
+    </div>
+  </section>
+
+  <div class="stat-grid" style="margin-bottom:14px">
+    <div class="stat"><div class="stat-k">商品档案</div><div class="stat-v">100<small>件</small></div><div class="stat-sub">本机在建 · 跨店共用</div></div>
+    <div class="stat"><div class="stat-k">素材资产</div><div class="stat-v">21<small>件</small></div><div class="stat-sub">封面 21 · 图组 3 · 视频 2</div></div>
+    <div class="stat"><div class="stat-k">发布计划<span class="badge muted">本店</span></div><div class="stat-v">7<small>条</small></div><div class="stat-sub">已发布 3 · 待核对 1 · 漏发 1</div></div>
+    <div class="stat"><div class="stat-k">数据表</div><div class="stat-v">77<small>张</small></div><div class="stat-sub">3.2 MB · SQLite WAL</div></div>
+  </div>
+
+  <div class="notice info">
+    <span class="n-title">NOTE</span>2 条发布计划今天到期，1 条因「服务未运行」漏发。
+    <button class="linkbtn" onclick="location.href='publish.html'">去处理</button>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">能力矩阵<span class="sub">九块能力，各自独立入口</span></div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge ok"><span class="dot"></span>本机运行 仅本机</span>
+        <span class="badge warn">AI 通道 演示模式</span>
+        <span class="badge info">Worker 运行中 · 12 done</span>
+        <button class="btn sm" onclick="Shell.toast('已按本机库重新拉取','ok')">刷新数据</button>
+      </div>
+    </div>
+    <div class="card-bd">
+      <div class="mx-grid">
+        <a class="mx" href="collect-1688.html"><div class="mx-hd"><span class="no">01</span>1688 选品台</div>
+          <div class="mx-desc">在 1688 找货，价格、起订量、商详一路可查</div>
+          <div class="mx-foot"><span class="point">搜货</span><span class="point">选货</span><span class="point">筛货</span><span class="go">进入 →</span></div></a>
+        <a class="mx" href="products.html"><div class="mx-hd"><span class="no">02</span>商品档案</div>
+          <div class="mx-desc">商品、SKU、平台信息，一处建成主档</div>
+          <div class="mx-foot"><span class="point">建主档</span><span class="point">管 SKU</span><span class="point">看平台</span><span class="go">进入 →</span></div></a>
+        <a class="mx" href="queue.html"><div class="mx-hd"><span class="no">03</span>产品发布队列</div>
+          <div class="mx-desc">选中 Listing，按节奏逐条上架</div>
+          <div class="mx-foot"><span class="point">排队</span><span class="point">传送</span><span class="point">兜底</span><span class="go">进入 →</span></div></a>
+        <a class="mx" href="collect-tiktok.html"><div class="mx-hd"><span class="no">04</span>TikTok 采集台</div>
+          <div class="mx-desc">按关键词抓公开视频，表现数据一次入库</div>
+          <div class="mx-foot"><span class="point">采视频</span><span class="point">看表现</span><span class="point">存封面</span><span class="go">进入 →</span></div></a>
+        <a class="mx" href="collect-ins.html"><div class="mx-hd"><span class="no">05</span>素材双库</div>
+          <div class="mx-desc">采回的封面和原图分库归档</div>
+          <div class="mx-foot"><span class="point">看封面</span><span class="point">比原图</span><span class="point">快筛</span><span class="go">进入 →</span></div></a>
+        <a class="mx" href="studio.html"><div class="mx-hd"><span class="no">06</span>美图工作室</div>
+          <div class="mx-desc">一套原图，出整组商品图和带货视频</div>
+          <div class="mx-foot"><span class="point">出图</span><span class="point">出片</span><span class="point">交付</span><span class="go">进入 →</span></div></a>
+        <a class="mx" href="publish.html"><div class="mx-hd"><span class="no">07</span>发布工作台</div>
+          <div class="mx-desc">排期确认一次，到点自动发；漏发有原因</div>
+          <div class="mx-foot"><span class="point">排期</span><span class="point">预检 12 项</span><span class="point">回执</span><span class="go">进入 →</span></div></a>
+        <a class="mx" href="tasks.html"><div class="mx-hd"><span class="no">08</span>任务与模型</div>
+          <div class="mx-desc">后台任务和 32 类模型，一个入口跑完</div>
+          <div class="mx-foot"><span class="point">跑任务</span><span class="point">看状态</span><span class="point">调模型</span><span class="go">进入 →</span></div></a>
+        <a class="mx" href="report.html"><div class="mx-hd"><span class="no">09</span>经营复盘</div>
+          <div class="mx-desc">资金、日报、28 天指标，一本账算清</div>
+          <div class="mx-foot"><span class="point">看日报</span><span class="point">对资金</span><span class="point">追原始</span><span class="go">进入 →</span></div></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">洛杉矶三档节奏</div><span class="badge muted" style="margin-left:auto">PT</span></div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:74px minmax(0,1fr)">
+          <dt>上午档</dt><dd>已发布 <span class="mono">1</span> / 目标 <span class="mono">2</span> · 已排期 1 条 <span class="badge warn">窗口内</span></dd>
+          <dt>下午档</dt><dd>已发布 <span class="mono">2</span> / 目标 <span class="mono">2</span> · <span class="badge ok">已达成</span></dd>
+          <dt>晚间档</dt><dd>已发布 <span class="mono">0</span> / 目标 <span class="mono">2</span> · 窗口外还有 2 条 <span class="badge muted">待排</span></dd>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">自动发布计划</div>
+        <span class="badge ok" style="margin-left:auto"><span class="dot"></span>运行中</span></div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:74px minmax(0,1fr)">
+          <dt>节奏</dt><dd><span class="mono">2</span> 个启用账号 × <span class="mono">3</span> 条/天</dd>
+          <dt>时段</dt><dd>洛杉矶 · 09:00 / 13:00 / 19:00</dd>
+          <dt>图数</dt><dd>每计划 4 张（首张为封面）</dd>
+          <dt>账号</dt><dd>@aurora.home.us · @aurora.deals</dd>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn sm" onclick="Shell.toast('自动发布计划已暂停，已排期计划不受影响','warn')">暂停</button>
+          <button class="btn sm ghost" onclick="location.href='publish.html'">查看排期</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">最近发布回执</div>
+        <span class="badge warn" style="margin-left:auto">沙箱回执 ≠ 线上已发</span></div>
+      <div class="card-bd" style="padding:0">
+        <table class="tbl">
+          <thead><tr><th>计划</th><th>账号</th><th>类型</th><th>时间</th><th>证据</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">P-1042</td><td>@aurora.home.us</td><td>视频</td><td class="mono">17:10</td><td><span class="badge ok">平台回执</span></td></tr>
+            <tr><td class="mono">P-1041</td><td>@aurora.deals</td><td>图文</td><td class="mono">16:40</td><td><span class="badge warn">待核对</span></td></tr>
+            <tr><td class="mono">P-1038</td><td>@aurora.home.us</td><td>视频</td><td class="mono">13:00</td><td><span class="badge ok">平台回执</span></td></tr>
+          </tbody>
+        </table>
+        <div class="hint" style="padding:9px 14px">定时发布到点后才会产生回执；漏发会在这里显示原因。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">待办</div></div>
+      <div class="card-bd">
+        <div class="grid g3" style="gap:10px">
+          <div class="stat" style="padding:11px"><div class="stat-k">待人工判断</div><div class="stat-v" style="font-size:19px">3</div></div>
+          <div class="stat" style="padding:11px"><div class="stat-k">成品待上架</div><div class="stat-v" style="font-size:19px">5</div></div>
+          <div class="stat" style="padding:11px"><div class="stat-k">运行中任务</div><div class="stat-v" style="font-size:19px">2</div></div>
+        </div>
+        <div class="hr"></div>
+        <div class="hint">待判定案例默认「待判定」，人工确认口径：</div>
+        <div class="row tight" style="margin-top:7px">
+          <span class="tag">01 可回放，证据能定位原帖</span>
+          <span class="tag">02 素材不齐直接退回</span>
+          <span class="tag">03 模型只建议，人工确认才生效</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">动态</div><span class="badge muted" style="margin-left:auto">只追加</span></div>
+      <div class="card-bd" style="padding:0">
+        <table class="tbl">
+          <thead><tr><th>时间</th><th>类型</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">17:31</td><td>发布</td><td>P-1042 平台返回视频编号，进入处理状态查询</td></tr>
+            <tr><td class="mono">17:05</td><td>定时扫描</td><td>扫描到 2 条到期计划 <span class="badge muted">×3</span></td></tr>
+            <tr><td class="mono">16:40</td><td>发布</td><td>P-1041 图文提交，转「待核对」</td></tr>
+            <tr><td class="mono">16:12</td><td>漏发</td><td>P-1039 服务未运行，标记漏发不补发</td></tr>
+            <tr><td class="mono">15:48</td><td>采集</td><td>TikTok 快照导入 21 条，去重保留 21 条</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-hd"><div class="card-title">系统底座</div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge muted">MOCK</span><span class="badge ok">RUNNING</span>
+        <span class="badge info">LOCAL ONLY</span><span class="badge muted">READ-ONLY 1688</span>
+      </div>
+    </div>
+    <div class="card-bd">
+      <div class="grid g4" style="gap:10px;margin-bottom:12px">
+        <div class="stat" style="padding:10px"><div class="stat-k">数据表</div><div class="stat-v" style="font-size:18px">77</div></div>
+        <div class="stat" style="padding:10px"><div class="stat-k">任务类型</div><div class="stat-v" style="font-size:18px">32</div></div>
+        <div class="stat" style="padding:10px"><div class="stat-k">账号</div><div class="stat-v" style="font-size:18px">2</div></div>
+        <div class="stat" style="padding:10px"><div class="stat-k">店铺</div>
+          <div class="stat-v" style="font-size:15px;font-family:inherit"><span data-store="alias"></span></div>
+          <div class="stat-sub"><button class="linkbtn" onclick="location.href='stores.html'">配置管理 →</button></div></div>
+      </div>
+      <div class="kv" style="grid-template-columns:120px minmax(0,1fr);font-size:12px">
+        <dt>知识库路径</dt><dd class="mono">data/workbench.db</dd>
+        <dt>模型网关</dt><dd>演示模式 · 配置在项目配置文件 <span class="tbd" title="项目配置文件，页面不提供修改">model.config</span></dd>
+        <dt>Worker</dt><dd>运行中 · 轮询 3s · 本进程处理 12</dd>
+        <dt>边界</dt><dd>不下单 / 不改价 / 不退款；只打 SBX 回执</dd>
+        <dt>临时视频</dt><dd class="mono">data/tmp/video</dd>
+        <dt>媒体与内容</dt><dd class="mono">data/media</dd>
+      </div>
+      <div class="hr"></div>
+      <div class="worldclock">
+        <span>洛杉矶 · PT <b id="clk-pt">--:--</b></span>
+        <span>纽约 · ET <b id="clk-et">--:--</b></span>
+        <span>北京 · CST <b id="clk-cn">--:--</b></span>
+      </div>
+    </div>
+  </div>
+
+</main>
+<script src="assets/shell.js"></script>
+<script>
+(function(){
+  function tick(){
+    var now = new Date();
+    var f = function(tz){ return now.toLocaleTimeString('en-GB', {timeZone: tz, hour:'2-digit', minute:'2-digit'}); };
+    document.getElementById('clk-pt').textContent = f('America/Los_Angeles');
+    document.getElementById('clk-et').textContent = f('America/New_York');
+    document.getElementById('clk-cn').textContent = f('Asia/Shanghai');
+  }
+  tick(); setInterval(tick, 20000);
+
+  document.addEventListener('storechange', function(){
+    // 切店后本页按店铺重算：原型只演示统计卡变化
+    var cards = document.querySelectorAll('.stat-v');
+    if (cards[2]) cards[2].innerHTML = '4<small>条</small>';
+  });
+})();
+</script>
+</body>
+</html>

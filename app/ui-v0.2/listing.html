@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TikTok 上架 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="listing">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">W6 · TIKTOK LISTING / 上架台</div>
+      <div class="page-title">TikTok 上架</div>
+      <div class="page-desc">生成草稿 → 22 项预检 + 双闸门 → ready → 上传图片 → 提交沙箱 → 同步 TikTok 商品 ID。缺必填项不许提交；价格 / SKU / 类目 / 属性全部有落库依据。</div>
+    </div>
+    <div class="page-actions">
+      <span class="badge info">目标站点：<span data-store="country"></span> · en-US</span>
+      <span class="badge warn">沙箱模式 · 不触线上</span>
+      <button class="btn ghost" onclick="Shell.export('W6v2_TikTok上架_美国')">导出 CSV</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0;margin-bottom:14px">
+    <div class="card-bd" style="padding:12px 14px">
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
+        <div style="padding:8px 10px;border:1px solid var(--line-soft);border-radius:7px;background:var(--bg)">
+          <div class="mono dim" style="font-size:10px">01</div>
+          <div style="font-weight:650;font-size:12px;margin-top:2px">草稿</div>
+          <div class="mono dim" style="font-size:10.5px">2 条</div>
+        </div>
+        <div style="padding:8px 10px;border:1px solid var(--line-soft);border-radius:7px;background:var(--bg)">
+          <div class="mono dim" style="font-size:10px">02</div>
+          <div style="font-weight:650;font-size:12px;margin-top:2px">预检</div>
+          <div class="mono dim" style="font-size:10.5px">2 条 · 拦住 2</div>
+        </div>
+        <div style="padding:8px 10px;border:1px solid var(--pink);border-radius:7px;background:var(--pink-soft)">
+          <div class="row" style="justify-content:space-between"><span class="mono" style="font-size:10px;color:var(--pink)">03</span><span class="badge pink">当前</span></div>
+          <div style="font-weight:700;font-size:12px;margin-top:2px">可提交</div>
+          <div class="mono" style="font-size:10.5px;color:var(--pink)">3 条 · 图齐 1</div>
+        </div>
+        <div style="padding:8px 10px;border:1px solid var(--line-soft);border-radius:7px;background:var(--bg)">
+          <div class="mono dim" style="font-size:10px">04</div>
+          <div style="font-weight:650;font-size:12px;margin-top:2px">已提交</div>
+          <div class="mono dim" style="font-size:10.5px">1 条 · 待同步</div>
+        </div>
+        <div style="padding:8px 10px;border:1px solid var(--line-soft);border-radius:7px;background:var(--bg)">
+          <div class="mono dim" style="font-size:10px">05</div>
+          <div style="font-weight:650;font-size:12px;margin-top:2px">在线</div>
+          <div class="mono dim" style="font-size:10.5px">4 条 · 沙箱</div>
+        </div>
+        <div style="padding:8px 10px;border:1px solid var(--line-soft);border-radius:7px;background:var(--bg)">
+          <div class="mono dim" style="font-size:10px">06</div>
+          <div style="font-weight:650;font-size:12px;margin-top:2px">被拒</div>
+          <div class="mono dim" style="font-size:10.5px">1 条 · 可改</div>
+        </div>
+        <div style="padding:8px 10px;border:1px solid var(--line-soft);border-radius:7px;background:var(--bg)">
+          <div class="mono dim" style="font-size:10px">07</div>
+          <div style="font-weight:650;font-size:12px;margin-top:2px">暂停</div>
+          <div class="mono dim" style="font-size:10.5px">1 条 · 可恢复</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px">
+    <div class="stat"><div class="stat-k">商品</div><div class="stat-v">100<small>件</small></div><div class="stat-sub">当前工作区 · 3 件未归类</div></div>
+    <div class="stat"><div class="stat-k">Listing</div><div class="stat-v">14<small>条</small></div><div class="stat-sub">6 条商品还没草稿</div></div>
+    <div class="stat"><div class="stat-k">可提交</div><div class="stat-v" style="color:var(--ok)">3<small>条</small></div><div class="stat-sub">预检通过 · 图未齐 1 条</div></div>
+    <div class="stat"><div class="stat-k">在线</div><div class="stat-v">4<small>条</small></div><div class="stat-sub">沙箱 · 含平台商品编号</div></div>
+    <div class="stat"><div class="stat-k">成功率</div><div class="stat-v">80<small>%</small></div><div class="stat-sub">在线 4 ÷（在线 4 + 被拒 1）</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-bd" style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+      <button class="btn sm" onclick="batch('draft')">生成草稿</button>
+      <button class="btn sm" onclick="batch('precheck')">全部预检</button>
+      <button class="btn sm" onclick="batch('ready')">通过项进 ready</button>
+      <button class="btn sm" onclick="batch('submit')">提交 ready</button>
+      <button class="btn sm" onclick="batch('sync')">同步 submitted</button>
+      <div class="hr" style="width:1px;height:24px;margin:0 3px"></div>
+      <select class="select" id="oneSelect" style="width:250px">
+        <option value="A-2402">从商品生成单条… · A-2402 亚克力三层收纳架</option>
+        <option value="A-2405">A-2405 磁吸厨房置物架（缺采购价）</option>
+        <option value="A-2408">A-2408 香薰蜡烛礼盒 4 装</option>
+        <option value="A-2410">A-2410 折叠收纳箱（新建档）</option>
+      </select>
+      <button class="btn sm ghost" onclick="genOne()">生成单条</button>
+      <span class="hint" style="margin-left:auto">每一批都返回通过 / 失败清单；未通过预检不提交。</span>
+    </div>
+  </div>
+
+  <div class="grid g2" style="grid-template-columns:minmax(0,1.55fr) minmax(400px,.95fr);align-items:start;margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd">
+        <div class="card-title">Listing<span class="sub">本店 14 条 · 表内 8 条</span></div>
+        <div class="row end" style="margin-left:auto">
+          <span class="badge warn">图未齐 2</span>
+          <span class="badge danger">被拒 1</span>
+        </div>
+      </div>
+      <div class="card-bd" style="padding-bottom:9px">
+        <div class="row" style="margin-top:8px">
+          <select class="select" id="lsStatus" style="width:auto" onchange="filterLs()">
+            <option value="all">全部状态 · 14</option>
+            <option value="draft">草稿 · 2</option>
+            <option value="precheck">预检 · 2</option>
+            <option value="ready">可提交 · 3</option>
+            <option value="submitted">在途 · 1</option>
+            <option value="online">已上架 · 4</option>
+            <option value="rejected">被拒 · 1</option>
+            <option value="paused">暂停 · 1</option>
+          </select>
+          <input class="input" id="lsSearch" placeholder="Listing ID / 商品 / 标题 / SKU" style="width:250px" oninput="filterLs()">
+          <span class="badge info">沙箱模式</span>
+          <span class="hint">提交结果只产生 SBX 回执，不等于线上已发。</span>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl" id="lsTable">
+          <thead><tr>
+            <th style="width:72px">ID</th>
+            <th style="width:112px">商品</th>
+            <th>标题</th>
+            <th style="width:82px">状态</th>
+            <th style="width:104px">Readiness</th>
+            <th class="num" style="width:44px">图</th>
+            <th style="width:54px">更新</th>
+            <th style="width:58px">操作</th>
+          </tr></thead>
+          <tbody>
+            <tr data-key="L-2031" data-s="ready" data-name="L-2031 A-2401 硅藻土吸水地垫 Diatomite Bath Mat DIAT-6039-GY">
+              <td class="mono">L-2031</td>
+              <td><div class="mono" style="font-size:11px">A-2401</div><div class="dim" style="font-size:11px">地垫</div></td>
+              <td>Diatomite Stone Bath Mat, Quick-Dry 60×39cm</td>
+              <td><span class="badge ok">可提交</span></td>
+              <td><span class="badge ok">通过</span><div class="dim" style="font-size:10.5px;margin-top:3px">硬错 0 · 提醒 2</div></td>
+              <td class="num">6/7</td>
+              <td class="mono">17:38</td>
+              <td><button class="btn sm ghost" onclick="show('L-2031')">详情</button></td>
+            </tr>
+            <tr data-key="L-2030" data-s="precheck" data-name="L-2030 A-2402 亚克力三层收纳架 Acrylic Storage ACY-3T-CL">
+              <td class="mono">L-2030</td>
+              <td><div class="mono" style="font-size:11px">A-2402</div><div class="dim" style="font-size:11px">收纳架</div></td>
+              <td>Acrylic 3-Tier Clear Storage Organizer</td>
+              <td><span class="badge info">预检</span></td>
+              <td><span class="badge danger">拦住</span><div class="dim" style="font-size:10.5px;margin-top:3px">硬错 2 · 提醒 2</div></td>
+              <td class="num">4/6</td>
+              <td class="mono">17:22</td>
+              <td><button class="btn sm ghost" onclick="show('L-2030')">详情</button></td>
+            </tr>
+            <tr data-key="L-2029" data-s="submitted" data-name="L-2029 A-2409 伸缩晾衣架 Retractable Drying Rack RACK-5B-SL">
+              <td class="mono">L-2029</td>
+              <td><div class="mono" style="font-size:11px">A-2409</div><div class="dim" style="font-size:11px">晾衣架</div></td>
+              <td>Retractable Wall Drying Rack, 5-Bar</td>
+              <td><span class="badge warn">在途</span></td>
+              <td><span class="badge ok">通过</span><div class="dim" style="font-size:10.5px;margin-top:3px">硬错 0 · 提醒 1</div></td>
+              <td class="num">6/6</td>
+              <td class="mono">17:05</td>
+              <td><button class="btn sm ghost" onclick="show('L-2029')">详情</button></td>
+            </tr>
+            <tr class="hl-danger" data-key="L-2028" data-s="rejected" data-name="L-2028 A-2404 藤编脏衣篮 Woven Laundry Hamper HAMP-60L-NT">
+              <td class="mono">L-2028</td>
+              <td><div class="mono" style="font-size:11px">A-2404</div><div class="dim" style="font-size:11px">收纳篮</div></td>
+              <td>Woven Laundry Hamper with Lid, 60L</td>
+              <td><span class="badge danger">被拒</span></td>
+              <td><span class="badge danger">拦住</span><div class="dim" style="font-size:10.5px;margin-top:3px">硬错 1 · 提醒 1</div></td>
+              <td class="num">5/5</td>
+              <td class="mono">16:48</td>
+              <td><button class="btn sm ghost" onclick="show('L-2028')">详情</button></td>
+            </tr>
+            <tr data-key="L-2027" data-s="online" data-name="L-2027 A-2406 毛绒沙发盖毯 Fluffy Fleece Throw BLKT-150-GY">
+              <td class="mono">L-2027</td>
+              <td><div class="mono" style="font-size:11px">A-2406</div><div class="dim" style="font-size:11px">盖毯</div></td>
+              <td>Fluffy Fleece Throw Blanket 150×200</td>
+              <td><span class="badge ok"><span class="dot"></span>已上架</span></td>
+              <td><span class="badge ok">通过</span><div class="dim" style="font-size:10.5px;margin-top:3px">硬错 0 · 提醒 1</div></td>
+              <td class="num">7/7</td>
+              <td class="mono">16:20</td>
+              <td><button class="btn sm ghost" onclick="show('L-2027')">详情</button></td>
+            </tr>
+            <tr data-key="L-2026" data-s="online" data-name="L-2026 A-2403 陶瓷香薰夜灯 Ceramic Aroma Night Light LAMP-CR-01">
+              <td class="mono">L-2026</td>
+              <td><div class="mono" style="font-size:11px">A-2403</div><div class="dim" style="font-size:11px">夜灯</div></td>
+              <td>Ceramic Aroma Night Light, Dimming</td>
+              <td><span class="badge ok"><span class="dot"></span>已上架</span></td>
+              <td><span class="badge ok">通过</span><div class="dim" style="font-size:10.5px;margin-top:3px">硬错 0 · 提醒 1</div></td>
+              <td class="num">5/5</td>
+              <td class="mono">15:52</td>
+              <td><button class="btn sm ghost" onclick="show('L-2026')">详情</button></td>
+            </tr>
+            <tr data-key="L-2025" data-s="draft" data-name="L-2025 A-2407 树脂桌面摆件 Resin Figurine Set FIG-3P-WD">
+              <td class="mono">L-2025</td>
+              <td><div class="mono" style="font-size:11px">A-2407</div><div class="dim" style="font-size:11px">摆件</div></td>
+              <td>Resin Desktop Figurine Set, 3 pcs</td>
+              <td><span class="badge muted">草稿</span></td>
+              <td><span class="badge danger">拦住</span><div class="dim" style="font-size:10.5px;margin-top:3px">硬错 3 · 提醒 2</div></td>
+              <td class="num">2/4</td>
+              <td class="mono">15:30</td>
+              <td><button class="btn sm ghost" onclick="show('L-2025')">详情</button></td>
+            </tr>
+            <tr data-key="L-2024" data-s="paused" data-name="L-2024 A-2408 香薰蜡烛礼盒 Scented Candle Gift Set CAND-4P-SET">
+              <td class="mono">L-2024</td>
+              <td><div class="mono" style="font-size:11px">A-2408</div><div class="dim" style="font-size:11px">礼盒</div></td>
+              <td>Scented Candle Gift Set, 4 × 120g</td>
+              <td><span class="badge muted">暂停</span></td>
+              <td><span class="badge ok">通过</span><div class="dim" style="font-size:10.5px;margin-top:3px">硬错 0 · 提醒 1</div></td>
+              <td class="num">4/4</td>
+              <td class="mono">14:58</td>
+              <td><button class="btn sm ghost" onclick="show('L-2024')">详情</button></td>
+            </tr>
+            <tr id="lsEmpty" style="display:none"><td colspan="8" class="tbl-empty">没有匹配的 Listing。放宽状态筛选，或换关键词。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-ft">
+        <span class="hint">草稿只在本机；提交后进产品发布队列，由队列串行推进。</span>
+        <div class="pager" style="margin-left:auto;padding:0"><span class="pg on">1</span><span class="pg">2</span><span class="dim">共 14 条</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div class="card-hd">
+        <div class="card-title">操作台<span class="sub" id="dtSub">L-2031</span></div>
+        <span class="badge ok" id="dtStatus" style="margin-left:auto">可提交</span>
+      </div>
+      <div class="card-bd" id="dtBody"></div>
+      <div class="card-ft" id="dtActions" style="flex-wrap:wrap"></div>
+    </div>
+  </div>
+
+  <div class="notice info" style="margin-top:14px">
+    <span class="n-title">闸门</span>预检两道闸门：<b>必填闸</b>缺一项即拦住，不允许提交；<b>质量闸</b>只记提醒，不阻塞但会写进事件记录。
+    <button class="linkbtn" onclick="location.href='queue.html'">去产品发布队列</button>
+  </div>
+
+</main>
+
+<script src="assets/shell.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var ST = {
+    draft: ['muted', '草稿'],
+    precheck: ['info', '预检'],
+    ready: ['ok', '可提交'],
+    submitted: ['warn', '在途'],
+    online: ['ok', '已上架'],
+    rejected: ['danger', '被拒'],
+    paused: ['muted', '暂停']
+  };
+
+  var LS = {
+    'L-2031': {
+      title: 'Diatomite Stone Bath Mat, Quick-Dry 60×39cm',
+      product: 'A-2401 硅藻土吸水地垫 60×39',
+      sku: 'DIAT-6039-GY', price: '$16.20', stock: '500',
+      category: 'Home & Kitchen > Bath > Bath Mats',
+      status: 'ready',
+      rd: { state: 'pass', pass: 22, total: 22, block: 0, remind: 2 },
+      checks: [
+        { lv: 'pass', code: 'TITLE_LEN', name: '标题长度 52 / 60', fix: '通过' },
+        { lv: 'pass', code: 'PRICE_RANGE', name: '价格 $16.20 落在类目区间 $8–40', fix: '通过' },
+        { lv: 'pass', code: 'SKU_UNIQUE', name: 'SKU DIAT-6039-GY 未被占用', fix: '通过' },
+        { lv: 'pass', code: 'INVENTORY', name: '库存 500，与货源一致', fix: '通过' },
+        { lv: 'pass', code: 'CATEGORY_MAP', name: '类目已映射沙箱叶子类目', fix: '通过' },
+        { lv: 'pass', code: 'SHIP_TEMPLATE', name: '运费模板 US-Standard-3 已绑定', fix: '通过' },
+        { lv: 'warn', code: 'IMG_DETAIL', name: '缺 1 张细节图', fix: '去美图工作室补 1 张，不阻塞提交' },
+        { lv: 'warn', code: 'ATTR_MATERIAL', name: '材质说明仅 28 字', fix: '建议补到 60 字以上' }
+      ],
+      fields: [['类目编号', '601236'], ['属性', '12 / 14 已落库'], ['平台引用', 'local draft · 未提交'], ['平台商品编号', '待补', true], ['计费重', '420 g']],
+      images: '封面 1 · 主图 4 · 场景 1 · 缺细节 1',
+      events: [['17:38', '预检', '22 项通过，2 条提醒写入'], ['17:31', '图片', '场景图 05 上传成功'], ['16:55', '草稿', '从商品 A-2401 生成']]
+    },
+    'L-2030': {
+      title: 'Acrylic 3-Tier Clear Storage Organizer',
+      product: 'A-2402 亚克力三层收纳架',
+      sku: 'ACY-3T-CL', price: '待补', stock: '300',
+      category: '未映射类目',
+      status: 'precheck',
+      rd: { state: 'block', pass: 18, total: 22, block: 2, remind: 2 },
+      checks: [
+        { lv: 'block', code: 'CATEGORY_UNMAPPED', name: '类目未映射', fix: '打开编辑页选「Home & Kitchen > Storage & Organization」' },
+        { lv: 'block', code: 'PRICE_MISSING', name: '价格未落库', fix: '回选品定价补价', link: 'pricing.html' },
+        { lv: 'warn', code: 'IMG_MAIN', name: '主图仅 4 张（建议 6 张）', fix: '去美图工作室补 2 张' },
+        { lv: 'warn', code: 'ATTR_MATERIAL', name: '材质为空', fix: '补 material=Acrylic' },
+        { lv: 'pass', code: 'SKU_UNIQUE', name: 'SKU ACY-3T-CL 未被占用', fix: '通过' },
+        { lv: 'pass', code: 'TITLE_LEN', name: '标题长度 47 / 60', fix: '通过' }
+      ],
+      fields: [['类目编号', '待补', true], ['属性', '9 / 14 已落库'], ['平台引用', '—'], ['平台商品编号', '待补', true], ['计费重', '780 g']],
+      images: '封面 1 · 主图 4 · 缺场景 2',
+      events: [['17:22', '预检', '拦住 2 项：类目未映射、价格未落库'], ['16:40', '草稿', '从商品 A-2402 生成'], ['16:39', '提醒', '缺采购价，价格字段留空']]
+    },
+    'L-2029': {
+      title: 'Retractable Wall Drying Rack, 5-Bar',
+      product: 'A-2409 伸缩晾衣架 5 杆',
+      sku: 'RACK-5B-SL', price: '$14.50', stock: '400',
+      category: 'Home & Kitchen > Laundry > Drying Racks',
+      status: 'submitted',
+      rd: { state: 'pass', pass: 22, total: 22, block: 0, remind: 1 },
+      checks: [
+        { lv: 'pass', code: 'PRICE_RANGE', name: '价格 $14.50 落在类目区间 $6–30', fix: '通过' },
+        { lv: 'pass', code: 'SKU_UNIQUE', name: 'SKU RACK-5B-SL 未被占用', fix: '通过' },
+        { lv: 'pass', code: 'CATEGORY_MAP', name: '类目已映射沙箱叶子类目', fix: '通过' },
+        { lv: 'pass', code: 'IMG_MAIN', name: '主图 6 张，白底合格', fix: '通过' },
+        { lv: 'warn', code: 'SYNC_PENDING', name: '平台商品 ID 待同步', fix: '提交后 5 分钟内自动同步' }
+      ],
+      fields: [['类目编号', '601477'], ['属性', '14 / 14 已落库'], ['平台引用', 'SBX-20261130-1042'], ['平台商品编号', '待补', true], ['计费重', '520 g']],
+      images: '封面 1 · 主图 4 · 场景 1',
+      events: [['17:05', '提交', '沙箱回执 SBX-20261130-1042'], ['16:58', '上传', '7 张图全部入库'], ['16:50', '预检', '22 项通过']]
+    },
+    'L-2028': {
+      title: 'Woven Laundry Hamper with Lid, 60L',
+      product: 'A-2404 藤编脏衣篮 60L',
+      sku: 'HAMP-60L-NT', price: '$26.90', stock: '100',
+      category: 'Home & Kitchen > Laundry > Hampers',
+      status: 'rejected',
+      rd: { state: 'block', pass: 20, total: 22, block: 1, remind: 1 },
+      checks: [
+        { lv: 'block', code: 'CATEGORY_NOT_ELIGIBLE', name: '平台拒绝：类目不可售', fix: '换到 Home & Kitchen > Laundry 叶子类目后重新提交' },
+        { lv: 'block', code: 'IMG_WHITE_BG', name: '主图背景非白底', fix: '换白底图作为第 1 张' },
+        { lv: 'warn', code: 'PRICE_PROMO', name: '活动价 $24.90 高于原价 $23.50', fix: '修正活动价，确保低于原价' },
+        { lv: 'pass', code: 'SKU_UNIQUE', name: 'SKU HAMP-60L-NT 未被占用', fix: '通过' },
+        { lv: 'pass', code: 'INVENTORY', name: '库存 100，与货源一致', fix: '通过' }
+      ],
+      fields: [['类目编号', '601490'], ['属性', '13 / 14 已落库'], ['平台引用', 'SBX-20261130-1038'], ['平台商品编号', '—'], ['计费重', '3.8 kg（超规）']],
+      images: '封面 1 · 主图 3 · 场景 1',
+      events: [['16:48', '拒绝', 'CATEGORY_NOT_ELIGIBLE · 类目不可售'], ['16:44', '提交', '沙箱回执 SBX-20261130-1038'], ['16:33', '预检', '20/22 通过，1 拦住']]
+    },
+    'L-2027': {
+      title: 'Fluffy Fleece Throw Blanket 150×200',
+      product: 'A-2406 毛绒沙发盖毯 150×200',
+      sku: 'BLKT-150-GY', price: '$19.90', stock: '300',
+      category: 'Home & Kitchen > Bedding > Throws',
+      status: 'online',
+      rd: { state: 'pass', pass: 22, total: 22, block: 0, remind: 1 },
+      checks: [
+        { lv: 'pass', code: 'PRICE_RANGE', name: '价格 $19.90 落在类目区间 $10–35', fix: '通过' },
+        { lv: 'pass', code: 'SKU_UNIQUE', name: 'SKU BLKT-150-GY 未被占用', fix: '通过' },
+        { lv: 'pass', code: 'CATEGORY_MAP', name: '类目已映射沙箱叶子类目', fix: '通过' },
+        { lv: 'pass', code: 'IMG_MAIN', name: '主图 6 张 + 封面，白底合格', fix: '通过' },
+        { lv: 'warn', code: 'VIDEO_MISSING', name: '无商品视频', fix: '建议补 1 条 9:16 场景视频' }
+      ],
+      fields: [['类目编号', '601318'], ['属性', '14 / 14 已落库'], ['平台引用', 'SBX-20261130-1027'], ['平台商品编号', '1729384210055'], ['计费重', '780 g']],
+      images: '封面 1 · 主图 5 · 场景 1',
+      events: [['16:20', '同步', '平台商品 ID 1729384210055 已回写'], ['16:12', '提交', '沙箱回执 SBX-20261130-1027'], ['16:02', '预检', '22 项通过']]
+    },
+    'L-2026': {
+      title: 'Ceramic Aroma Night Light, Dimming',
+      product: 'A-2403 陶瓷香薰夜灯',
+      sku: 'LAMP-CR-01', price: '$22.00', stock: '200',
+      category: 'Home & Kitchen > Lighting > Night Lights',
+      status: 'online',
+      rd: { state: 'pass', pass: 22, total: 22, block: 0, remind: 1 },
+      checks: [
+        { lv: 'pass', code: 'PRICE_RANGE', name: '价格 $22.00 落在类目区间 $9–45', fix: '通过' },
+        { lv: 'pass', code: 'SKU_UNIQUE', name: 'SKU LAMP-CR-01 未被占用', fix: '通过' },
+        { lv: 'pass', code: 'CATEGORY_MAP', name: '类目已映射沙箱叶子类目', fix: '通过' },
+        { lv: 'pass', code: 'IMG_MAIN', name: '主图 4 张 + 封面', fix: '通过' },
+        { lv: 'warn', code: 'ATTR_GLAZE', name: '釉色描述缺失', fix: '补 glaze=Matte' }
+      ],
+      fields: [['类目编号', '601211'], ['属性', '13 / 14 已落库'], ['平台引用', 'SBX-20261130-1019'], ['平台商品编号', '1729383980041'], ['计费重', '960 g']],
+      images: '封面 1 · 主图 3 · 场景 1',
+      events: [['15:52', '同步', '平台商品 ID 1729383980041 已回写'], ['15:47', '提交', '沙箱回执 SBX-20261130-1019'], ['15:36', '预检', '22 项通过']]
+    },
+    'L-2025': {
+      title: 'Resin Desktop Figurine Set, 3 pcs',
+      product: 'A-2407 树脂桌面摆件套装',
+      sku: 'FIG-3P-WD', price: '待补', stock: '500',
+      category: '未映射类目',
+      status: 'draft',
+      rd: { state: 'block', pass: 19, total: 22, block: 3, remind: 2 },
+      checks: [
+        { lv: 'block', code: 'CATEGORY_UNMAPPED', name: '类目未映射', fix: '打开编辑页选择叶子类目' },
+        { lv: 'block', code: 'PRICE_MISSING', name: '价格未落库', fix: '回选品定价补市场价后定价', link: 'pricing.html' },
+        { lv: 'block', code: 'IMG_MAIN', name: '主图仅 2 张（至少 4 张）', fix: '去美图工作室补 2 张主图' },
+        { lv: 'warn', code: 'TITLE_EN', name: '英文标题为草稿', fix: '补品牌词与材质，控制在 60 字符内' },
+        { lv: 'warn', code: 'ATTR_MATERIAL', name: '材质为空', fix: '补 material=Resin' }
+      ],
+      fields: [['类目编号', '待补', true], ['属性', '6 / 14 已落库'], ['平台引用', '—'], ['平台商品编号', '待补', true], ['计费重', '500 g']],
+      images: '封面 1 · 主图 1 · 缺场景 2',
+      events: [['15:30', '草稿', '从商品 A-2407 生成，未跑预检'], ['15:29', '提醒', '缺市场价，价格字段留空']]
+    },
+    'L-2024': {
+      title: 'Scented Candle Gift Set, 4 × 120g',
+      product: 'A-2408 香薰蜡烛礼盒 4 装',
+      sku: 'CAND-4P-SET', price: '$24.90', stock: '200',
+      category: 'Home & Kitchen > Home Fragrance > Candles',
+      status: 'paused',
+      rd: { state: 'pass', pass: 21, total: 22, block: 0, remind: 1 },
+      checks: [
+        { lv: 'pass', code: 'PRICE_RANGE', name: '价格 $24.90 落在类目区间 $12–40', fix: '通过' },
+        { lv: 'pass', code: 'SKU_UNIQUE', name: 'SKU CAND-4P-SET 未被占用', fix: '通过' },
+        { lv: 'pass', code: 'CATEGORY_MAP', name: '类目已映射沙箱叶子类目', fix: '通过' },
+        { lv: 'pass', code: 'INVENTORY', name: '库存 200，与货源一致', fix: '通过' },
+        { lv: 'warn', code: 'IMG_VIDEO', name: '缺 1 条商品视频', fix: '不阻塞，可后续补' }
+      ],
+      fields: [['类目编号', '601260'], ['属性', '14 / 14 已落库'], ['平台引用', '—'], ['平台商品编号', '待补', true], ['计费重', '1.2 kg']],
+      images: '封面 1 · 主图 3 · 场景 1',
+      events: [['14:58', '暂停', '人工暂停，避免与同店活动价冲突'], ['14:40', '预检', '21/22 通过，1 条提醒'], ['14:22', '草稿', '从商品 A-2408 生成']]
+    }
+  };
+
+  var LV = {
+    pass: ['ok', '通过'],
+    warn: ['warn', '提醒'],
+    block: ['danger', '拦住'],
+    pending: ['muted', '待跑']
+  };
+
+  function badge(cls, text, dot) {
+    return '<span class="badge ' + cls + '">' + (dot ? '<span class="dot"></span>' : '') + text + '</span>';
+  }
+
+  window.show = function (key) {
+    var r = LS[key];
+    if (!r) return;
+    var st = ST[r.status];
+
+    document.getElementById('dtSub').textContent = key;
+    var sb = document.getElementById('dtStatus');
+    sb.className = 'badge ' + st[0];
+    sb.textContent = st[1];
+
+    var h = '';
+    h += '<div style="font-size:14px;font-weight:650;line-height:1.45">' + r.title + '</div>';
+    h += '<div class="row tight" style="margin-top:6px">';
+    h += badge(st[0], st[1], r.status === 'online');
+    h += '<span class="tag">' + key + '</span><span class="tag">' + r.sku + '</span>';
+    h += '</div>';
+
+    h += '<div class="kv" style="grid-template-columns:58px minmax(0,1fr);margin-top:11px;font-size:12px">';
+    h += '<dt>商品</dt><dd>' + r.product + '</dd>';
+    h += '<dt>SKU</dt><dd class="mono">' + r.sku + '</dd>';
+    h += '<dt>价格</dt><dd class="mono">' + (r.price === '待补' ? '<span class="tbd">待补</span>' : r.price) + '</dd>';
+    h += '<dt>库存</dt><dd class="mono">' + r.stock + '</dd>';
+    h += '<dt>类目</dt><dd>' + (r.category === '未映射类目' ? '<span class="badge danger">未映射类目</span>' : r.category) + '</dd>';
+    h += '</div>';
+
+    h += '<div class="hr"></div>';
+    var stateMap = { pass: ['ok', 'READY'], block: ['danger', 'BLOCKED'], none: ['muted', '未跑'] };
+    var sm = stateMap[r.rd.state] || stateMap.none;
+    h += '<div class="row" style="justify-content:space-between">';
+    h += '<div class="card-title">提交前预检<span class="sub">22 项 · 双闸门</span></div>';
+    h += '<div class="row tight">' + badge(sm[0], sm[1]) +
+         '<span class="mono" style="font-size:11px">' + r.rd.pass + '/' + r.rd.total + '</span></div>';
+    h += '</div>';
+    h += '<div class="row tight" style="margin-top:7px">';
+    h += '<span class="badge ' + (r.rd.block ? 'danger' : 'ok') + '">缺 ' + r.rd.block + '</span>';
+    h += '<span class="badge warn">提醒 ' + r.rd.remind + '</span>';
+    h += '<span class="dim" style="font-size:11px">未通过不提交</span>';
+    h += '</div>';
+
+    h += '<div style="margin-top:8px;border:1px solid var(--line-soft);border-radius:7px;padding:2px 10px;max-height:242px;overflow:auto">';
+    r.checks.forEach(function (c) {
+      var lv = LV[c.lv] || LV.pending;
+      h += '<div class="row" style="align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line-soft);flex-wrap:nowrap">' +
+           '<span style="flex:0 0 auto;margin-top:1px">' + badge(lv[0], lv[1]) + '</span>' +
+           '<div style="font-size:11.5px;line-height:1.5;color:var(--ink-2)">' +
+           '<span class="mono" style="font-size:10.5px;color:var(--ink-3)">【' + c.code + '】</span>' + c.name +
+           ' <span class="dim">— ' + c.fix + '</span>';
+      if (c.link) h += ' <button class="linkbtn" onclick="location.href=\'' + c.link + '\'">回选品定价 →</button>';
+      h += '</div></div>';
+    });
+    h += '</div>';
+    if (r.rd.state === 'block') {
+      h += '<div class="hint warn" style="margin-top:6px">拦住项全部修完再跑一次预检；预检不通过，提交按钮不开放。</div>';
+    }
+
+    h += '<div class="hr"></div>';
+    h += '<div class="row" style="justify-content:space-between"><div class="card-title">已落库字段</div><span class="badge ok">有来源</span></div>';
+    h += '<div class="kv" style="grid-template-columns:76px minmax(0,1fr);margin-top:8px;font-size:12px">';
+    r.fields.forEach(function (f) {
+      h += '<dt>' + f[0] + '</dt><dd class="' + (f[2] ? '' : 'mono') + '">' + (f[2] ? '<span class="tbd">待补</span>' : f[1]) + '</dd>';
+    });
+    h += '</div>';
+
+    h += '<div class="hr"></div>';
+    h += '<div class="row" style="justify-content:space-between"><div class="card-title">图片</div>' +
+         '<span class="mono dim" style="font-size:11px">' + r.images + '</span></div>';
+    h += '<div class="row tight" style="margin-top:7px">';
+    r.images.split('·').forEach(function (t) {
+      t = t.trim();
+      if (!t) return;
+      h += (t.indexOf('缺') === 0 ? '<span class="badge warn">' : '<span class="tag">') + t + '</span>';
+    });
+    h += (r.images.indexOf('缺') >= 0 ? '<span class="badge warn">缺图待补</span>' : '<span class="badge ok">图齐</span>') + '</div>';
+
+    h += '<div class="hr"></div>';
+    h += '<div class="row" style="justify-content:space-between"><div class="card-title">事件记录</div><span class="badge muted">只追加</span></div>';
+    h += '<div class="tbl-wrap" style="margin-top:7px"><table class="tbl"><thead><tr><th style="width:52px">时间</th><th style="width:58px">类型</th><th>说明</th></tr></thead><tbody>';
+    r.events.forEach(function (e) {
+      h += '<tr><td class="mono">' + e[0] + '</td><td class="nowrap">' + e[1] + '</td><td class="muted" style="font-size:11.5px">' + e[2] + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+
+    document.getElementById('dtBody').innerHTML = h;
+
+    var a = '';
+    a += '<button class="btn sm ghost" onclick="lAct(\'' + key + '\',\'edit\')">打开编辑页</button>';
+    if (r.status === 'draft' || r.status === 'precheck' || r.status === 'rejected') {
+      a += '<button class="btn sm primary" onclick="lAct(\'' + key + '\',\'precheck\')">预检 22 项</button>';
+    }
+    if (r.status === 'precheck' && r.rd.state === 'pass') {
+      a += '<button class="btn sm" onclick="lAct(\'' + key + '\',\'ready\')">标记 ready</button>';
+    }
+    if (r.status === 'ready') {
+      a += '<button class="btn sm" onclick="lAct(\'' + key + '\',\'upload\')">上传图片</button>';
+      a += '<button class="btn sm primary" onclick="lAct(\'' + key + '\',\'submit\')">提交沙箱</button>';
+      a += '<button class="btn sm ghost" onclick="lAct(\'' + key + '\',\'pause\')">暂停</button>';
+    }
+    if (r.status === 'submitted') {
+      a += '<button class="btn sm primary" onclick="lAct(\'' + key + '\',\'sync\')">同步状态</button>';
+    }
+    if (r.status === 'online') {
+      a += '<button class="btn sm ghost" onclick="lAct(\'' + key + '\',\'pause\')">暂停</button>';
+    }
+    if (r.status === 'paused') {
+      a += '<button class="btn sm primary" onclick="lAct(\'' + key + '\',\'backready\')">回到 ready</button>';
+      a += '<button class="btn sm ghost" onclick="lAct(\'' + key + '\',\'backdraft\')">回草稿</button>';
+    }
+    document.getElementById('dtActions').innerHTML = a;
+
+    document.querySelectorAll('#lsTable tbody tr[data-key]').forEach(function (tr) {
+      tr.style.background = tr.getAttribute('data-key') === key ? 'var(--pink-soft)' : '';
+    });
+  };
+
+  window.lAct = function (key, act) {
+    var r = LS[key];
+    if (!r) return;
+    if (act === 'edit') {
+      Shell.toast('已打开 ' + r.product.split(' ')[0] + ' 的编辑页（草稿态）', 'ok');
+      setTimeout(function () { location.href = 'product-edit.html'; }, 420);
+      return;
+    }
+    if (act === 'precheck') {
+      if (r.rd.block) {
+        Shell.toast('预检完成：通过 ' + r.rd.pass + ' · 拦住 ' + r.rd.block + ' · 提醒 ' + r.rd.remind + ' · 未通过不提交', 'warn', 4200);
+      } else {
+        Shell.toast('预检完成：' + r.rd.pass + '/' + r.rd.total + ' 通过 · 提醒 ' + r.rd.remind + ' 条', 'ok');
+      }
+      return;
+    }
+    if (act === 'upload') {
+      Shell.toast('已上传缺图 1 张（细节图）· 图 6/7 → 7/7', 'ok');
+      return;
+    }
+    if (act === 'ready') {
+      Shell.toast(key + ' 已标记 ready，等待上传图片', 'ok');
+      return;
+    }
+    if (act === 'submit') {
+      Shell.confirm({
+        title: '提交沙箱 · ' + key,
+        body: '提交前会再跑一次 22 项预检并检查图片是否齐全。<br>本次只产生 <b>SBX 回执</b>，不会在 TikTok 线上创建商品。<br><br><span class="dim">错误码示例：PRICE_MISSING · 原因 · 怎么办 → 回选品定价补价。</span>',
+        okText: '提交沙箱',
+        onOk: function () { Shell.toast('已提交沙箱：' + key + ' · 回执 SBX-8F2A-31，进入产品发布队列', 'ok', 4200); }
+      });
+      return;
+    }
+    if (act === 'pause') {
+      Shell.confirm({
+        title: '暂停 ' + key,
+        body: '暂停后本单不再自动推进，已上传的图片保留；恢复时可回到 ready 或回草稿。',
+        okText: '暂停',
+        danger: true,
+        onOk: function () { Shell.toast(key + ' 已暂停，图片与预检结果保留', 'warn'); }
+      });
+      return;
+    }
+    if (act === 'sync') {
+      Shell.toast('已同步：' + key + ' 平台商品 ID 17293845' + (1000 + Math.floor(Math.random() * 8999)) + ' · 状态 在线', 'ok', 4200);
+      return;
+    }
+    if (act === 'backready') {
+      Shell.toast(key + ' 已回到 ready，可重新上传或提交', 'ok');
+      return;
+    }
+    if (act === 'backdraft') {
+      Shell.toast(key + ' 已回草稿，预检结果保留', 'warn');
+    }
+  };
+
+  window.batch = function (kind) {
+    if (kind === 'draft') {
+      Shell.toast('生成 3 条草稿，拦截 1 条：A-2405 缺采购价', 'warn', 4200);
+    } else if (kind === 'precheck') {
+      Shell.toast('预检通过 4，失败 1，异常 0', 'ok', 4200);
+    } else if (kind === 'ready') {
+      Shell.toast('进 ready 3，跳过 1：L-2025 图未齐', 'warn', 4200);
+    } else if (kind === 'submit') {
+      Shell.confirm({
+        title: '提交全部 ready',
+        body: '共 3 条 ready，逐条提交到 TikTok 沙箱。<br>任一条预检不通过会整条跳过，不会半途写入。<br><br><span class="dim">提交成功后自动进入产品发布队列。</span>',
+        okText: '提交 3 条',
+        onOk: function () { Shell.toast('提交 2，失败 1：L-2030 CATEGORY_UNMAPPED', 'warn', 4600); }
+      });
+    } else if (kind === 'sync') {
+      Shell.toast('同步 2，失败 0 · 平台商品 ID 已回写', 'ok');
+    }
+  };
+
+  window.genOne = function () {
+    var sel = document.getElementById('oneSelect');
+    var v = sel.value;
+    var name = sel.options[sel.selectedIndex].text.split('· ').pop();
+    if (v === 'A-2405') {
+      Shell.toast('已生成草稿 L-2032，但缺采购价：预检会拦住，价格字段留空', 'warn', 4400);
+    } else {
+      Shell.toast('已生成 1 条草稿 L-2032（' + name + '），预检未跑', 'ok');
+    }
+  };
+
+  window.filterLs = function () {
+    var st = document.getElementById('lsStatus').value;
+    var kw = (document.getElementById('lsSearch').value || '').trim().toLowerCase();
+    var n = 0;
+    document.querySelectorAll('#lsTable tbody tr[data-key]').forEach(function (tr) {
+      var ok = (st === 'all' || tr.getAttribute('data-s') === st);
+      if (ok && kw) ok = (tr.getAttribute('data-name') || '').toLowerCase().indexOf(kw) >= 0;
+      tr.style.display = ok ? '' : 'none';
+      if (ok) n++;
+    });
+    document.getElementById('lsEmpty').style.display = n ? 'none' : '';
+  };
+
+  show('L-2031');
+})();
+</script>
+</body>
+</html>

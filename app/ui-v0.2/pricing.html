@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>选品定价 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="pricing">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">W5 · SOURCE SCORING / 选品评分</div>
+      <div class="page-title">选品定价</div>
+      <div class="page-desc">先算清六项成本与保本价，再谈内容与竞争。权重固定为毛利 45 / 竞争 30 / 内容 25；缺采购价不猜价，缺市场价不判“值得做”。</div>
+    </div>
+    <div class="page-actions">
+      <select class="select" id="wsPick" style="width:auto" onchange="switchWs(this)">
+        <option value="g2demo">g2demo · 20 条演示夹具</option>
+        <option value="demo">demo · G1 演示货盘</option>
+      </select>
+      <button class="btn primary" onclick="regen()">重新生成排名</button>
+      <button class="btn ghost" onclick="Shell.export('W5v2_选品排名_g2demo')">导出 CSV</button>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-bd">
+        <div class="row" style="justify-content:space-between">
+          <span class="eyebrow" style="letter-spacing:.12em">RULE 01</span>
+          <span class="badge danger">硬规则</span>
+        </div>
+        <div style="font-weight:700;font-size:14px;margin-top:9px">采购价 — 缺采购价 → 不出分</div>
+        <div class="muted" style="font-size:12px;margin-top:5px">不猜价、不套行业均值。缺就留空，等货源补齐再重跑批次。</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-bd">
+        <div class="row" style="justify-content:space-between">
+          <span class="eyebrow" style="letter-spacing:.12em">RULE 02</span>
+          <span class="badge warn">封顶</span>
+        </div>
+        <div style="font-weight:700;font-size:14px;margin-top:9px">市场价 — 缺市场价 → 最高观察</div>
+        <div class="muted" style="font-size:12px;margin-top:5px">没有同类市场价，毛利率算不准，判定不允许升到「值得做」。</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-bd">
+        <div class="row" style="justify-content:space-between">
+          <span class="eyebrow" style="letter-spacing:.12em">RULE 03</span>
+          <span class="badge">三选一</span>
+        </div>
+        <div style="font-weight:700;font-size:14px;margin-top:9px">判定 — worth / watch / pass，只出三种结论</div>
+        <div class="muted" style="font-size:12px;margin-top:5px">硬门槛（违禁、计费重超限、类目不可售）直接不做，不进排名。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px">
+    <div class="stat"><div class="stat-k">候选商品</div><div class="stat-v">20<small>件</small></div><div class="stat-sub">真实 20 · 演示 20</div></div>
+    <div class="stat"><div class="stat-k">已评分</div><div class="stat-v">17<small>件</small></div><div class="stat-sub">第 3 批 · 缺采购价 2</div></div>
+    <div class="stat"><div class="stat-k">值得做</div><div class="stat-v" style="color:var(--ok)">3<small>件</small></div><div class="stat-sub">毛利 ≥55% 且数据齐</div></div>
+    <div class="stat"><div class="stat-k">观察</div><div class="stat-v" style="color:var(--warn)">9<small>件</small></div><div class="stat-sub">含缺市场价 / 演示封顶 2</div></div>
+    <div class="stat"><div class="stat-k">不做</div><div class="stat-v" style="color:var(--ink-2)">5<small>件</small></div><div class="stat-sub">硬门槛 1 · 低分 4</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-bd" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <div>
+        <div class="stat-k">当前批次</div>
+        <div class="row tight" style="margin-top:5px">
+          <span class="mono" style="font-weight:600">W5-20261130-1742</span>
+          <span class="badge ok">已完成</span>
+        </div>
+        <div class="dim" style="font-size:11px;margin-top:4px">指纹 <span class="mono">3f8a-c21d</span> · 17:42:09 生成 · 19.4s</div>
+      </div>
+      <div class="hr" style="width:1px;height:38px;margin:0 4px"></div>
+      <div class="row tight">
+        <span class="tag">毛利 <span class="mono">45</span></span>
+        <span class="tag">竞争 <span class="mono">30</span></span>
+        <span class="tag">内容 <span class="mono">25</span></span>
+        <span class="badge muted">权重固定 · 不可调</span>
+      </div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge warn">2 条缺采购价</span>
+        <span class="badge">1 条缺市场价</span>
+        <span class="badge info">演示源 2 条</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="notice warn" style="margin-top:14px">
+    <span class="n-title">数据质量</span>本批 20 条中 1 条缺采购价、1 条缺市场价，判定已分别「不出分」「封顶观察」；2 条来自演示夹具，不参与「值得做」结论。
+    <button class="linkbtn" onclick="location.href='products.html'">去商品档案补数据</button>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card-hd">
+      <div class="card-title">选品排名<span class="sub">总分降序 · 同分看毛利率</span></div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge muted">显示 <span id="shownCount" class="mono">9</span> / 20</span>
+        <span class="badge warn">3 条不出分</span>
+      </div>
+    </div>
+    <div class="card-bd" style="padding-bottom:9px">
+      <div class="filters" id="pfChips">
+        <button class="chip active" data-v="all" onclick="setV(this,'all')">全部<span class="n">20</span></button>
+        <button class="chip" data-v="worth" onclick="setV(this,'worth')">值得做<span class="n">3</span></button>
+        <button class="chip" data-v="watch" onclick="setV(this,'watch')">观察<span class="n">9</span></button>
+        <button class="chip" data-v="pass" onclick="setV(this,'pass')">不做<span class="n">5</span></button>
+        <button class="chip" data-v="none" onclick="setV(this,'none')">不出分<span class="n">3</span></button>
+        <input class="input" id="pfSearch" placeholder="商品名 / ID / 类目" style="width:210px" oninput="applyFilters()">
+        <select class="select" id="pfScore" style="width:auto" onchange="applyFilters()">
+          <option value="0">总分下限 · 不限</option>
+          <option value="60">≥ 60</option>
+          <option value="70">≥ 70</option>
+        </select>
+        <label class="check" style="white-space:nowrap"><input type="checkbox" id="pfMiss" onchange="applyFilters()">只看缺数据</label>
+        <button class="btn sm ghost" onclick="resetFilters()">重置</button>
+      </div>
+      <div class="row tight" style="margin-top:8px;font-size:11px">
+        <span class="dim">图例</span>
+        <span class="badge warn">est 估算</span>
+        <span class="badge info">演示源</span>
+        <span class="badge muted">不并入总分</span>
+        <span class="dim">· 供应商五项独立展示，只用于挑供应商</span>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl" id="pfTable">
+        <thead><tr>
+          <th style="width:38px">#</th>
+          <th>商品</th>
+          <th>供应商（独立）</th>
+          <th class="num">毛利率</th>
+          <th class="num">保本</th>
+          <th class="num">市场</th>
+          <th class="num">总分</th>
+          <th>判定</th>
+          <th style="width:78px">操作</th>
+        </tr></thead>
+        <tbody>
+          <tr data-v="worth" data-score="82" data-missing="0" data-name="A-2401 硅藻土吸水地垫 60×39 浴室地垫 义乌市恒美日用品">
+            <td class="mono">01</td>
+            <td><div style="font-weight:650">硅藻土吸水地垫 60×39</div><div class="dim" style="font-size:11px">A-2401 · 家居 / 浴室</div><span class="tag">数据齐</span></td>
+            <td><div>义乌市恒美日用品</div><div class="dim" style="font-size:11px">义乌 · 6 年 · 金牌</div></td>
+            <td class="num">63.3%</td>
+            <td class="num">$5.94</td>
+            <td class="num">$16.20</td>
+            <td class="num" style="font-weight:700">82</td>
+            <td><span class="badge ok"><span class="dot"></span>值得做</span></td>
+            <td><button class="btn sm ghost" onclick="openCard('A-2401')">选品卡</button></td>
+          </tr>
+          <tr data-v="worth" data-score="71" data-missing="0" data-name="A-2402 亚克力三层收纳架 桌面 台州晶彩塑业">
+            <td class="mono">02</td>
+            <td><div style="font-weight:650">亚克力三层收纳架</div><div class="dim" style="font-size:11px">A-2402 · 家居 / 收纳</div><span class="tag">默认 1</span></td>
+            <td><div>台州晶彩塑业</div><div class="dim" style="font-size:11px">台州 · 4 年</div></td>
+            <td class="num">50.0%</td>
+            <td class="num">$10.74</td>
+            <td class="num">$21.50</td>
+            <td class="num" style="font-weight:700">71</td>
+            <td><span class="badge ok"><span class="dot"></span>值得做</span></td>
+            <td><button class="btn sm ghost" onclick="openCard('A-2402')">选品卡</button></td>
+          </tr>
+          <tr data-v="watch" data-score="63" data-missing="1" data-name="A-2403 陶瓷香薰夜灯 潮州瓷语 家居 灯具">
+            <td class="mono">03</td>
+            <td><div style="font-weight:650">陶瓷香薰夜灯</div><div class="dim" style="font-size:11px">A-2403 · 家居 / 灯具</div><span class="tag">缺 1</span></td>
+            <td><div>潮州瓷语陶瓷</div><div class="dim" style="font-size:11px">潮州 · 8 年</div></td>
+            <td class="num">42.0%</td>
+            <td class="num">$12.75</td>
+            <td class="num">$22.00</td>
+            <td class="num" style="font-weight:700">63</td>
+            <td><span class="badge warn">观察</span></td>
+            <td><button class="btn sm ghost" onclick="openCard('A-2403')">选品卡</button></td>
+          </tr>
+          <tr class="hl-danger" data-v="pass" data-score="0" data-missing="0" data-name="A-2404 藤编脏衣篮 安吉竹藤 硬门槛">
+            <td class="mono">04</td>
+            <td><div style="font-weight:650">藤编脏衣篮 60L</div><div class="dim" style="font-size:11px">A-2404 · 家居 / 收纳</div><span class="tag">数据齐</span></td>
+            <td><div>安吉竹藤工艺</div><div class="dim" style="font-size:11px">安吉 · 9 年</div></td>
+            <td class="num">5.2%</td>
+            <td class="num">$25.51</td>
+            <td class="num">$26.90</td>
+            <td><span class="badge danger">硬门槛 X</span></td>
+            <td><span class="badge danger">不做</span></td>
+            <td><button class="btn sm ghost" onclick="openCard('A-2404')">选品卡</button></td>
+          </tr>
+          <tr data-v="none" data-score="0" data-missing="1" data-name="A-2405 磁吸厨房置物架 缺采购价">
+            <td class="mono">05</td>
+            <td><div style="font-weight:650">磁吸厨房置物架</div><div class="dim" style="font-size:11px">A-2405 · 家居 / 厨房</div><span class="tag">缺 1 · 采购价</span></td>
+            <td><div>宁波厨匠五金</div><div class="dim" style="font-size:11px">宁波 · 3 年</div></td>
+            <td class="num">待补</td>
+            <td class="num">待补</td>
+            <td class="num">$13.90</td>
+            <td><span class="badge muted">不出分</span></td>
+            <td><span class="badge muted">未评分</span></td>
+            <td><button class="btn sm ghost" onclick="openCard('A-2405')">选品卡</button></td>
+          </tr>
+          <tr data-v="watch" data-score="58" data-missing="0" data-name="A-2406 毛绒沙发盖毯 演示源">
+            <td class="mono">06</td>
+            <td><div style="font-weight:650">毛绒沙发盖毯 150×200</div><div class="dim" style="font-size:11px">A-2406 · 家纺 / 毯类</div><span class="tag">演示源 1</span></td>
+            <td><div>南通暖绒家纺</div><div class="dim" style="font-size:11px">南通 · 5 年</div></td>
+            <td class="num">48.3%</td>
+            <td class="num">$10.29</td>
+            <td class="num">$19.90</td>
+            <td class="num" style="font-weight:700">58</td>
+            <td><span class="badge warn">观察</span></td>
+            <td><button class="btn sm ghost" onclick="openCard('A-2406')">选品卡</button></td>
+          </tr>
+          <tr data-v="watch" data-score="61" data-missing="1" data-name="A-2407 树脂桌面摆件套装 缺市场价">
+            <td class="mono">07</td>
+            <td><div style="font-weight:650">树脂桌面摆件套装</div><div class="dim" style="font-size:11px">A-2407 · 家居 / 摆件</div><span class="tag">缺 1 · 市场价</span></td>
+            <td><div>泉州艺塑工坊</div><div class="dim" style="font-size:11px">泉州 · 4 年</div></td>
+            <td class="num">待补</td>
+            <td class="num">待补</td>
+            <td class="num">待补</td>
+            <td class="num" style="font-weight:700">61</td>
+            <td><span class="badge warn">观察</span><div class="dim" style="font-size:10.5px;margin-top:3px">缺市场价 · 封顶</div></td>
+            <td><button class="btn sm ghost" onclick="openCard('A-2407')">选品卡</button></td>
+          </tr>
+          <tr data-v="pass" data-score="47" data-missing="0" data-name="A-2408 香薰蜡烛礼盒 汕头烛光">
+            <td class="mono">08</td>
+            <td><div style="font-weight:650">香薰蜡烛礼盒 4 装</div><div class="dim" style="font-size:11px">A-2408 · 家居 / 香氛</div><span class="tag">数据齐</span></td>
+            <td><div>汕头烛光日用</div><div class="dim" style="font-size:11px">汕头 · 7 年</div></td>
+            <td class="num">33.0%</td>
+            <td class="num">$16.69</td>
+            <td class="num">$24.90</td>
+            <td class="num" style="font-weight:700">47</td>
+            <td><span class="badge muted">不做</span></td>
+            <td><button class="btn sm ghost" onclick="openCard('A-2408')">选品卡</button></td>
+          </tr>
+          <tr data-v="watch" data-score="74" data-missing="0" data-name="A-2409 伸缩晾衣架 演示源">
+            <td class="mono">09</td>
+            <td><div style="font-weight:650">伸缩晾衣架 5 杆</div><div class="dim" style="font-size:11px">A-2409 · 家居 / 晾晒</div><span class="tag">演示源 1</span></td>
+            <td><div>佛山铝行家居</div><div class="dim" style="font-size:11px">佛山 · 6 年</div><span class="badge muted">不并入总分</span></td>
+            <td class="num">55.2%</td>
+            <td class="num">$6.49</td>
+            <td class="num">$14.50</td>
+            <td class="num" style="font-weight:700">74</td>
+            <td><span class="badge warn">观察</span><div class="dim" style="font-size:10.5px;margin-top:3px">演示源 · 封顶</div></td>
+            <td><button class="btn sm ghost" onclick="openCard('A-2409')">选品卡</button></td>
+          </tr>
+          <tr id="pfEmpty" style="display:none"><td colspan="9" class="tbl-empty">没有符合条件的商品。放宽总分下限，或取消「只看缺数据」。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-ft">
+      <span class="hint">供应商五项单列，不并入选品总分；总分只由毛利 / 竞争 / 内容三项加权。</span>
+      <div class="pager" style="margin-left:auto;padding:0">
+        <span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span>
+        <span class="dim">共 20 条 · 每页 9</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="drawer-mask" id="pricingCardMask" onclick="Shell.closeDrawer('pricingCard')"></div>
+<div class="drawer" id="pricingCard">
+  <div class="drawer-hd">
+    <h3>选品卡</h3>
+    <span class="badge muted" id="pcId">A-2401</span>
+    <span class="badge" id="pcVerdict">—</span>
+    <button class="x-close" onclick="Shell.closeDrawer('pricingCard')">×</button>
+  </div>
+  <div class="drawer-bd" id="pcBody"></div>
+  <div class="drawer-ft">
+    <span class="hint" style="margin-right:auto">演示数据，不构成真实选品结论</span>
+    <button class="btn ghost" onclick="Shell.closeDrawer('pricingCard')">关闭</button>
+    <a class="btn primary" id="pcGo" href="listing.html?product=A-2401">去上架台 →</a>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var DATA = {
+    'A-2401': {
+      name: '硅藻土吸水地垫 60×39', cat: '家居 / 浴室地垫', score: '82', verdict: 'worth', quality: '数据齐',
+      supplierName: '义乌市恒美日用品有限公司',
+      costs: [
+        ['采购价', '3.20', '1688 阶梯价 ×500', 'est'],
+        ['国内运费', '0.35', '供应商报价含税', 'ok'],
+        ['头程物流', '0.80', '美西空运 42 元/kg ×0.42kg', 'ok'],
+        ['平台佣金', '0.97', 'TikTok 6% 计费口径', 'ok'],
+        ['履约费', '0.42', '平台物流模板 US-Standard-3', 'ok'],
+        ['包材', '0.20', '本机包材库 · 气泡袋', 'ok']
+      ],
+      sum: ['$5.94', '$16.20', '$10.26', '63.3%', '$10.26', '420 g'],
+      dims: [['毛利', 45, 40.2], ['竞争', 30, 25.4], ['内容', 25, 16.4]],
+      supplier: [['店铺年限', '6 年 · 金牌供应商'], ['响应速度', '平均 12 分钟'], ['复购率', '38%'], ['起订量', '500 件'], ['发货时效', '48 小时内']],
+      market: ['$16.20', 'TikTok Shop 同类 Top 20 中位价', '2026-11-30 17:20', '20 条'],
+      note: null
+    },
+    'A-2402': {
+      name: '亚克力三层收纳架', cat: '家居 / 桌面收纳', score: '71', verdict: 'worth', quality: '默认 1',
+      supplierName: '台州晶彩塑业有限公司',
+      costs: [
+        ['采购价', '6.80', '1688 阶梯价 ×300', 'ok'],
+        ['国内运费', '0.45', '供应商报价', 'ok'],
+        ['头程物流', '1.35', '估算：同类 5mm 亚克力', 'est'],
+        ['平台佣金', '1.29', 'TikTok 6% 计费口径', 'ok'],
+        ['履约费', '0.55', '平台物流模板', 'ok'],
+        ['包材', '0.30', '本机包材库 · 五层瓦楞', 'ok']
+      ],
+      sum: ['$10.74', '$21.50', '$10.76', '50.0%', '$10.76', '780 g'],
+      dims: [['毛利', 45, 33.8], ['竞争', 30, 22.1], ['内容', 25, 15.1]],
+      supplier: [['店铺年限', '4 年'], ['响应速度', '平均 26 分钟'], ['复购率', '24%'], ['起订量', '300 件'], ['发货时效', '72 小时内']],
+      market: ['$21.50', 'TikTok Shop 同类 Top 20 中位价', '2026-11-30 17:20', '18 条'],
+      note: null
+    },
+    'A-2403': {
+      name: '陶瓷香薰夜灯', cat: '家居 / 灯具', score: '63', verdict: 'watch', quality: '缺 1',
+      supplierName: '潮州瓷语陶瓷厂',
+      costs: [
+        ['采购价', '7.60', '1688 阶梯价 ×200', 'ok'],
+        ['国内运费', '0.50', '供应商报价', 'ok'],
+        ['头程物流', '2.10', '海运拼柜 折 0.98 元/件', 'ok'],
+        ['平台佣金', '1.32', 'TikTok 6% 计费口径', 'ok'],
+        ['履约费', '0.88', '含易碎加固', 'ok'],
+        ['包材', '0.35', '珍珠棉 + 彩盒', 'ok']
+      ],
+      sum: ['$12.75', '$22.00', '$9.25', '42.0%', '$9.25', '960 g'],
+      dims: [['毛利', 45, 30.6], ['竞争', 30, 18.2], ['内容', 25, 14.2]],
+      supplier: [['店铺年限', '8 年'], ['响应速度', '平均 41 分钟'], ['复购率', '31%'], ['起订量', '200 件'], ['发货时效', '72 小时内']],
+      market: ['$22.00', 'TikTok Shop 同类 Top 20 中位价', '2026-11-30 17:20', '14 条'],
+      note: '内容维缺 1：无可用场景视频，判定停在观察。补 1 条 15s 场景视频后可重跑。'
+    },
+    'A-2404': {
+      name: '藤编脏衣篮 60L', cat: '家居 / 收纳', score: '硬门槛 X', verdict: 'pass', quality: '数据齐',
+      supplierName: '安吉竹藤工艺厂',
+      costs: [
+        ['采购价', '12.40', '1688 阶梯价 ×100', 'ok'],
+        ['国内运费', '1.20', '供应商报价', 'ok'],
+        ['头程物流', '8.60', '体积重计价 · 计费重 3.8kg', 'ok'],
+        ['平台佣金', '1.61', 'TikTok 6% 计费口径', 'ok'],
+        ['履约费', '1.10', '超规附加', 'ok'],
+        ['包材', '0.60', '本机包材库 · 大件纸箱', 'ok']
+      ],
+      sum: ['$25.51', '$26.90', '$1.39', '5.2%', '$1.39', '3.8 kg（计费重）'],
+      dims: [['毛利', 45, 5.6], ['竞争', 30, 9.0], ['内容', 25, 8.0]],
+      supplier: [['店铺年限', '9 年'], ['响应速度', '平均 18 分钟'], ['复购率', '42%'], ['起订量', '100 件'], ['发货时效', '48 小时内']],
+      market: ['$26.90', 'TikTok Shop 同类 Top 20 中位价', '2026-11-30 17:20', '11 条'],
+      note: '硬门槛：计费重 3.8 kg 超过平台 2 kg 上限，物流成本吃掉全部毛利。判定直接不做，不参与排名。'
+    },
+    'A-2405': {
+      name: '磁吸厨房置物架', cat: '家居 / 厨房', score: '不出分', verdict: 'none', quality: '缺 1',
+      supplierName: '宁波厨匠五金',
+      costs: [
+        ['采购价', '待补', '1688 页面未带阶梯价', 'tbd'],
+        ['国内运费', '0.32', '供应商报价', 'ok'],
+        ['头程物流', '0.68', '美西空运 42 元/kg ×0.36kg', 'ok'],
+        ['平台佣金', '0.83', 'TikTok 6% 计费口径', 'ok'],
+        ['履约费', '0.40', '平台物流模板', 'ok'],
+        ['包材', '0.18', '本机包材库 · 气泡袋', 'ok']
+      ],
+      sum: ['待补', '$13.90', '待补', '待补', '待补', '360 g'],
+      dims: [['毛利', 45, null], ['竞争', 30, 17.6], ['内容', 25, 12.0]],
+      supplier: [['店铺年限', '3 年'], ['响应速度', '平均 55 分钟'], ['复购率', '17%'], ['起订量', '200 件'], ['发货时效', '72 小时内']],
+      market: ['$13.90', 'TikTok Shop 同类 Top 20 中位价', '2026-11-30 17:20', '22 条'],
+      note: '缺采购价：本行不出分。缺就留空，不用 0 或行业均值补；补齐 1688 采购价后重跑本批次。'
+    },
+    'A-2406': {
+      name: '毛绒沙发盖毯 150×200', cat: '家纺 / 毯类', score: '58', verdict: 'watch', quality: '演示 1',
+      supplierName: '南通暖绒家纺',
+      costs: [
+        ['采购价', '5.90', '演示夹具 · 非真实报价', 'demo'],
+        ['国内运费', '0.40', '演示夹具', 'demo'],
+        ['头程物流', '1.90', '按 780g 估算', 'est'],
+        ['平台佣金', '1.19', 'TikTok 6% 计费口径', 'ok'],
+        ['履约费', '0.62', '平台物流模板', 'ok'],
+        ['包材', '0.28', '本机包材库 · 真空袋', 'ok']
+      ],
+      sum: ['$10.29', '$19.90', '$9.61', '48.3%', '$9.61', '780 g'],
+      dims: [['毛利', 45, 25.2], ['竞争', 30, 18.0], ['内容', 25, 14.8]],
+      supplier: [['店铺年限', '5 年'], ['响应速度', '平均 33 分钟'], ['复购率', '29%'], ['起订量', '300 件'], ['发货时效', '48 小时内']],
+      market: ['$19.90', '演示夹具 · 非真实抓取', '2026-11-30 17:20', '演示'],
+      note: '演示源：采购价与市场价来自演示夹具，不得判「值得做」，判定已封顶为观察。'
+    },
+    'A-2407': {
+      name: '树脂桌面摆件套装', cat: '家居 / 摆件', score: '61', verdict: 'watch', quality: '缺 1',
+      supplierName: '泉州艺塑工坊',
+      costs: [
+        ['采购价', '2.90', '1688 阶梯价 ×500', 'ok'],
+        ['国内运费', '0.30', '供应商报价', 'ok'],
+        ['头程物流', '0.95', '美西空运 42 元/kg ×0.5kg', 'ok'],
+        ['平台佣金', '待补', '缺市场价，佣金无法计', 'tbd'],
+        ['履约费', '0.38', '平台物流模板', 'ok'],
+        ['包材', '0.18', '本机包材库 · 气泡袋', 'ok']
+      ],
+      sum: ['待补', '待补', '待补', '待补', '待补', '500 g'],
+      dims: [['毛利', 45, null], ['竞争', 30, 19.0], ['内容', 25, 13.0]],
+      supplier: [['店铺年限', '4 年'], ['响应速度', '平均 22 分钟'], ['复购率', '26%'], ['起订量', '500 件'], ['发货时效', '48 小时内']],
+      market: null,
+      note: '缺市场价：毛利率与保本价无法算全，判定最高只到观察。补一条同类市场价后重跑。'
+    },
+    'A-2408': {
+      name: '香薰蜡烛礼盒 4 装', cat: '家居 / 香氛', score: '47', verdict: 'pass', quality: '数据齐',
+      supplierName: '汕头烛光日用',
+      costs: [
+        ['采购价', '9.80', '1688 阶梯价 ×200', 'ok'],
+        ['国内运费', '0.60', '供应商报价', 'ok'],
+        ['头程物流', '3.40', '含液体运输附加', 'ok'],
+        ['平台佣金', '1.49', 'TikTok 6% 计费口径', 'ok'],
+        ['履约费', '0.95', '含易碎加固', 'ok'],
+        ['包材', '0.45', '礼盒 + 珍珠棉', 'ok']
+      ],
+      sum: ['$16.69', '$24.90', '$8.21', '33.0%', '$8.21', '1.2 kg'],
+      dims: [['毛利', 45, 21.0], ['竞争', 30, 15.0], ['内容', 25, 11.0]],
+      supplier: [['店铺年限', '7 年'], ['响应速度', '平均 29 分钟'], ['复购率', '35%'], ['起订量', '200 件'], ['发货时效', '72 小时内']],
+      market: ['$24.90', 'TikTok Shop 同类 Top 20 中位价', '2026-11-30 17:20', '16 条'],
+      note: null
+    },
+    'A-2409': {
+      name: '伸缩晾衣架 5 杆', cat: '家居 / 晾晒', score: '74', verdict: 'watch', quality: '演示 1',
+      supplierName: '佛山铝行家居',
+      costs: [
+        ['采购价', '3.60', '演示夹具 · 非真实报价', 'demo'],
+        ['国内运费', '0.30', '演示夹具', 'demo'],
+        ['头程物流', '1.10', '按 520g 估算', 'est'],
+        ['平台佣金', '0.87', 'TikTok 6% 计费口径', 'ok'],
+        ['履约费', '0.40', '平台物流模板', 'ok'],
+        ['包材', '0.22', '本机包材库 · 气泡袋', 'ok']
+      ],
+      sum: ['$6.49', '$14.50', '$8.01', '55.2%', '$8.01', '520 g'],
+      dims: [['毛利', 45, 34.0], ['竞争', 30, 24.0], ['内容', 25, 16.0]],
+      supplier: [['店铺年限', '6 年'], ['响应速度', '平均 20 分钟'], ['复购率', '33%'], ['起订量', '300 件'], ['发货时效', '48 小时内']],
+      market: ['$14.50', '演示夹具 · 非真实抓取', '2026-11-30 17:20', '演示'],
+      note: '演示源：总分 74 只用于内部比较，不得判「值得做」，判定已封顶为观察。'
+    }
+  };
+
+  var STATUS = {
+    worth: ['ok', '值得做'],
+    watch: ['warn', '观察'],
+    pass: ['muted', '不做'],
+    none: ['muted', '不出分']
+  };
+  var COST_ST = { ok: ['ok', '已录'], est: ['warn', '估算'], tbd: ['warn', '待补'], demo: ['info', '演示'] };
+
+  window.openCard = function (id) {
+    var d = DATA[id];
+    if (!d) return;
+    var st = STATUS[d.verdict] || STATUS.none;
+    document.getElementById('pcId').textContent = id;
+    var v = document.getElementById('pcVerdict');
+    v.className = 'badge ' + st[0];
+    v.textContent = st[1];
+    var go = document.getElementById('pcGo');
+    go.href = 'listing.html?product=' + id;
+
+    var h = '';
+    h += '<div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px">';
+    h += '<div><div class="eyebrow">SOURCE SCORING CARD</div>' +
+         '<div style="font-size:17px;font-weight:700;margin-top:5px">' + d.name + '</div>' +
+         '<div class="dim" style="font-size:12px;margin-top:4px">' + id + ' · ' + d.cat + ' · 供应商 ' + d.supplierName + '</div></div>';
+    h += '<div class="row tight"><span class="badge ' + st[0] + '">' + st[1] + '</span>' +
+         '<span class="badge">总分 <b class="mono" style="margin-left:3px">' + d.score + '</b></span>' +
+         '<span class="tag">' + d.quality + '</span></div>';
+    h += '</div>';
+
+    if (d.note) {
+      var cls = d.verdict === 'pass' ? 'danger' : (d.verdict === 'none' ? 'warn' : 'warn');
+      h += '<div class="notice ' + cls + '" style="margin-bottom:14px"><span class="n-title">判定说明</span>' + d.note + '</div>';
+    }
+
+    h += '<div class="card" style="margin-top:0"><div class="card-hd"><div class="card-title">六项成本<span class="sub">金额单位 USD · 单件口径</span></div>' +
+         '<span class="badge muted" style="margin-left:auto">共 6 项</span></div>';
+    h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>成本项</th><th class="num">金额</th><th>来源</th><th>状态</th></tr></thead><tbody>';
+    d.costs.forEach(function (c) {
+      var s = COST_ST[c[3]] || COST_ST.tbd;
+      var money = c[1] === '待补' ? '<span class="tbd">待补</span>' : '$' + c[1];
+      h += '<tr><td>' + c[0] + '</td><td class="num">' + money + '</td><td class="muted" style="font-size:11.5px">' + c[2] + '</td>' +
+           '<td><span class="badge ' + s[0] + '">' + s[1] + '</span></td></tr>';
+    });
+    h += '</tbody></table></div></div>';
+
+    var labels = ['保本价', '市场价', '单件毛利', '毛利率', '安全垫', '计费重'];
+    h += '<div class="grid g3" style="gap:10px;margin-top:12px">';
+    d.sum.forEach(function (val, i) {
+      var isTbd = val === '待补';
+      h += '<div class="stat" style="padding:10px 12px"><div class="stat-k">' + labels[i] + '</div>' +
+           '<div class="stat-v" style="font-size:' + (isTbd ? '13px' : '17px') + ';margin-top:4px">' +
+           (isTbd ? '<span class="tbd">待补</span>' : val) + '</div></div>';
+    });
+    h += '</div>';
+
+    h += '<div class="hr"></div>';
+    h += '<div class="row" style="justify-content:space-between;margin-bottom:9px"><div class="card-title">三维分数<span class="sub">毛利 45 / 竞争 30 / 内容 25</span></div>' +
+         '<span class="mono dim" style="font-size:11px">' + (isNaN(parseInt(d.score, 10)) ? '不参与排名' : '加权合计 ' + d.score) + '</span></div>';
+    d.dims.forEach(function (dm) {
+      var max = dm[1], val = dm[2];
+      var pct = val === null ? 0 : Math.round(val / max * 100);
+      var color = pct >= 75 ? 'var(--ok)' : (pct >= 55 ? 'var(--warn)' : 'var(--danger)');
+      h += '<div style="margin-bottom:10px">' +
+           '<div class="row" style="justify-content:space-between;font-size:12px">' +
+           '<span class="muted">' + dm[0] + ' <span class="dim">· 权重 ' + max + '</span></span>' +
+           '<span class="mono">' + (val === null ? '<span class="tbd">不出分</span>' : val + ' / ' + max) + '</span></div>' +
+           '<div style="height:6px;background:var(--panel-3);border-radius:3px;overflow:hidden;margin-top:5px">' +
+           '<div style="width:' + pct + '%;height:100%;background:' + color + '"></div></div></div>';
+    });
+
+    h += '<div class="hr"></div>';
+    h += '<div class="card" style="margin-top:0;background:var(--bg)"><div class="card-hd">' +
+         '<div class="card-title">供应商五项<span class="sub">独立栏</span></div>' +
+         '<span class="badge muted" style="margin-left:auto">不并入总分</span></div>' +
+         '<div class="card-bd"><div class="kv" style="grid-template-columns:88px minmax(0,1fr)">';
+    d.supplier.forEach(function (s) { h += '<dt>' + s[0] + '</dt><dd>' + s[1] + '</dd>'; });
+    h += '</div><div class="hint" style="margin-top:9px">只用于挑供应商，不参与选品总分。</div></div></div>';
+
+    h += '<div class="hr"></div>';
+    h += '<div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="card-title">市场输入</div>' +
+         '<span class="badge muted">人工 / 演示可追</span></div>';
+    if (d.market) {
+      h += '<div class="kv" style="grid-template-columns:88px minmax(0,1fr)">' +
+           '<dt>市场价</dt><dd class="mono">' + d.market[0] + '</dd>' +
+           '<dt>来源</dt><dd>' + d.market[1] + '</dd>' +
+           '<dt>录入时间</dt><dd class="mono">' + d.market[2] + '</dd>' +
+           '<dt>样本数</dt><dd>' + d.market[3] + '</dd></div>';
+    } else {
+      h += '<div class="empty" style="padding:20px">未录入市场数据 · 判定封顶为观察 <button class="linkbtn" style="margin-left:6px" onclick="Shell.toast(\'市场价录入属于商品档案工作包，本原型未落地\',\'warn\')">去补市场价</button></div>';
+    }
+
+    document.getElementById('pcBody').innerHTML = h;
+    Shell.openDrawer('pricingCard');
+  };
+
+  window.regen = function () {
+    Shell.confirm({
+      title: '重新生成排名',
+      body: '将按当前工作区重跑 20 条候选：六项成本 → 保本价 → 三维分数 → 判定。缺采购价不出分，缺市场价封顶观察。<br><br><span class="dim">耗时约 20s，不会有数据被改写。</span>',
+      okText: '开始重算',
+      onOk: function () {
+        Shell.toast('已重算 20 条：值得做 3 / 观察 9 / 不做 5 / 不出分 3（19.4s）', 'ok');
+      }
+    });
+  };
+
+  window.switchWs = function (sel) {
+    var t = sel.options[sel.selectedIndex].text;
+    Shell.toast('已切换到「' + t + '」，排名按新工作区重算', 'ok');
+  };
+
+  var _v = 'all';
+  window.setV = function (el, v) {
+    _v = v;
+    document.querySelectorAll('#pfChips .chip').forEach(function (c) { c.classList.remove('active'); });
+    el.classList.add('active');
+    applyFilters();
+  };
+
+  window.applyFilters = function () {
+    var kw = (document.getElementById('pfSearch').value || '').trim().toLowerCase();
+    var min = parseInt(document.getElementById('pfScore').value, 10) || 0;
+    var onlyMiss = document.getElementById('pfMiss').checked;
+    var rows = document.querySelectorAll('#pfTable tbody tr[data-v]');
+    var n = 0;
+    rows.forEach(function (tr) {
+      var ok = (_v === 'all' || tr.getAttribute('data-v') === _v);
+      if (ok && kw) ok = (tr.getAttribute('data-name') || '').toLowerCase().indexOf(kw) >= 0;
+      if (ok && min) {
+        var sc = parseInt(tr.getAttribute('data-score'), 10) || 0;
+        ok = sc >= min;
+      }
+      if (ok && onlyMiss) ok = tr.getAttribute('data-missing') === '1';
+      tr.style.display = ok ? '' : 'none';
+      if (ok) n++;
+    });
+    document.getElementById('shownCount').textContent = n;
+    document.getElementById('pfEmpty').style.display = n ? 'none' : '';
+    if (!n) document.getElementById('pfEmpty').style.display = '';
+  };
+
+  window.resetFilters = function () {
+    _v = 'all';
+    document.querySelectorAll('#pfChips .chip').forEach(function (c) { c.classList.remove('active'); });
+    document.querySelector('#pfChips .chip[data-v="all"]').classList.add('active');
+    document.getElementById('pfSearch').value = '';
+    document.getElementById('pfScore').value = '0';
+    document.getElementById('pfMiss').checked = false;
+    applyFilters();
+    Shell.toast('筛选已重置：全部 20 条', 'ok');
+  };
+})();
+</script>
+</body>
+</html>

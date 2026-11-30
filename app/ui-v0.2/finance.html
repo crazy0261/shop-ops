@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>资金台账 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="finance">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">W10 · Finance Ledger</div>
+      <h1 class="page-title">资金台账</h1>
+      <p class="page-desc">万里汇沙箱只读、批次成本卡、结算对账、发生日汇率；账要能逐笔点回原始流水。</p>
+      <p class="page-desc" style="margin-top:6px">
+        当前店铺：<b style="color:var(--cyan)" data-store="alias"></b> · <span data-store="country"></span>
+        <span class="dim">（本版不做跨店合并，需要的请切店分别看）</span>
+      </p>
+    </div>
+    <div class="page-actions">
+      <div class="tabs" style="border:none">
+        <a class="tab" href="publish.html">发布工作台</a>
+        <a class="tab active" href="finance.html">资金台账</a>
+        <a class="tab" href="report.html">经营日报</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="notice info">
+    <b>WORLDFIRST SANDBOX</b>　只读余额 / 可用额度 / 对账单与明细 / 汇率；支付密码、提现、支付凭证一律不碰、不入库。
+  </div>
+
+  <div class="stat-grid" style="margin-bottom:14px">
+    <div class="stat"><div class="stat-k">资金通道</div><div class="stat-v" style="font-size:16px;font-family:inherit">只读沙箱</div><div class="stat-sub">WorldFirst Sandbox</div></div>
+    <div class="stat"><div class="stat-k">美元余额</div><div class="stat-v">12,480.35<small>USD</small></div><div class="stat-sub">由演示流水推导</div></div>
+    <div class="stat"><div class="stat-k">可用额度</div><div class="stat-v">8,200.00<small>USD</small></div><div class="stat-sub">沙箱演示，不可提现</div></div>
+    <div class="stat"><div class="stat-k">最近对账</div><div class="stat-v">29/30<small>笔</small></div><div class="stat-sub">30 笔口径 · 差异 1 条</div></div>
+  </div>
+
+  <div class="notice warn">
+    <b>GMV Max 归因含自然单，非纯付费 ROAS。</b>ad_gmv 只作广告报表参考，不计入利润表收入。
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">利润表<span class="sub">结算口径 · 本月</span></div>
+      <div class="row end" style="margin-left:auto">
+        <select class="select" style="width:96px"><option>本月</option><option>本周</option></select>
+        <input class="input" type="date" style="width:150px" value="2026-11-30">
+        <button class="btn sm" onclick="Shell.toast('已重算 11 月利润表','ok')">重算</button>
+        <button class="btn sm ghost" onclick="Shell.export('W10_利润表')">导出利润表 CSV</button>
+      </div>
+    </div>
+    <div class="card-bd">
+      <div class="stat-grid" style="margin-bottom:12px">
+        <div class="stat" style="background:#16161A"><div class="stat-k">收入（结算口径）</div><div class="stat-v" style="font-size:19px">18,640.20<small>USD</small></div><div class="stat-sub">美元毛额</div></div>
+        <div class="stat" style="background:#16161A"><div class="stat-k">落地成本</div><div class="stat-v" style="font-size:19px">¥62,180<small>182 单</small></div><div class="stat-sub">批次成本可点开</div></div>
+        <div class="stat" style="background:#16161A"><div class="stat-k">平台费 + 广告 + 退款</div><div class="stat-v" style="font-size:19px">¥21,406</div><div class="stat-sub">按费率与发生日汇率</div></div>
+        <div class="stat" style="background:#16161A"><div class="stat-k">利润</div><div class="stat-v" style="font-size:19px;color:#79E3A9">¥48,540<small>28.6%</small></div><div class="stat-sub">利润率 = 利润 ÷ 结算收入</div></div>
+      </div>
+      <div class="hint" style="margin-bottom:10px">利润 = 结算收入 − 落地成本 − 平台费 − 广告花费 − 退款；结算收入来自平台结算单，不含 ad_gmv。</div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>分区</th><th>单据·批次</th><th>日期</th><th class="num">原币</th><th class="num">平台费</th><th class="num">汇率</th><th class="num">人民币</th><th>溯源</th></tr></thead>
+          <tbody>
+            <tr><td>结算收入</td><td class="mono">ST-2026-11-28-03</td><td class="mono">11-28</td><td class="num">6,240.00 USD</td><td class="num">-374.40</td><td class="num">7.1200</td><td class="num">41,766.72</td><td><button class="linkbtn" onclick="Shell.toast('已定位原始结算行 ST-2026-11-28-03','ok')">原始行</button></td></tr>
+            <tr><td>结算收入</td><td class="mono">ST-2026-11-26-01</td><td class="mono">11-26</td><td class="num">5,180.00 USD</td><td class="num">-310.80</td><td class="num">7.1180</td><td class="num">34,672.14</td><td><button class="linkbtn" onclick="Shell.toast('已定位原始结算行 ST-2026-11-26-01','ok')">原始行</button></td></tr>
+            <tr><td>落地成本</td><td class="mono">B2026-11-B</td><td class="mono">11-20</td><td class="num">¥48,900</td><td class="num">—</td><td class="num">—</td><td class="num">-48,900.00</td><td><button class="linkbtn" onclick="Shell.toast('已定位批次成本卡 B2026-11-B','ok')">原始行</button></td></tr>
+            <tr><td>广告花费</td><td class="mono">AD-11-W4</td><td class="mono">11-24</td><td class="num">1,420.00 USD</td><td class="num">—</td><td class="num">7.1210</td><td class="num">-10,111.82</td><td><button class="linkbtn" onclick="Shell.toast('已定位广告账单 AD-11-W4','ok')">原始行</button></td></tr>
+            <tr><td>退款</td><td class="mono">RF-11-0326</td><td class="mono">11-22</td><td class="num">-186.00 USD</td><td class="num">—</td><td class="num">7.1190</td><td class="num">+1,324.13</td><td><button class="linkbtn" onclick="Shell.toast('已定位退款单 RF-11-0326','ok')">原始行</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice warn" style="margin-top:10px">数据缺口（不估算）：11-25 缺结算单，11-27 缺广告账单；这两天的合计不含在利润里。</div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">成本卡<span class="sub">落地成本 = 采购 + 头程 + 包装；平台费与退货损耗按费率</span></div></div>
+      <div class="card-bd">
+        <div class="grid g2" style="gap:0 14px">
+          <div class="field"><span class="label">商品</span><select class="select"><option>折叠收纳箱 42L</option><option>免钉壁挂置物架</option></select></div>
+          <div class="field"><span class="label">批次号</span><input class="input" placeholder="如 B2026-11-B"></div>
+          <div class="field"><span class="label">生效日期</span><input class="input" type="date" value="2026-11-20"></div>
+          <div class="field"><span class="label">售价（美元）</span><input class="input" value="24.90"></div>
+          <div class="field"><span class="label">采购成本 CNY</span><input class="input" value="28.60"></div>
+          <div class="field"><span class="label">头程 CNY</span><input class="input" value="6.20"></div>
+          <div class="field"><span class="label">包装 CNY</span><input class="input" value="1.40"></div>
+          <div class="field"><span class="label">平台费率（0–1）</span><input class="input" value="0.06"></div>
+          <div class="field"><span class="label">广告分摊 CNY</span><input class="input" value="2.10"></div>
+          <div class="field"><span class="label">退货损耗率（0–1）</span><input class="input" value="0.02"></div>
+        </div>
+        <button class="btn primary" onclick="Shell.toast('成本卡 B2026-11-B 已保存，落地成本 ¥36.20','ok')">保存成本卡</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">现有批次</div></div>
+      <div class="card-bd flush">
+        <table class="tbl">
+          <thead><tr><th>商品</th><th>批次</th><th>生效</th><th class="num">售价</th><th class="num">落地成本</th><th class="num">平台费率</th><th class="num">广告分摊</th><th class="num">退货损耗</th></tr></thead>
+          <tbody>
+            <tr><td>折叠收纳箱 42L</td><td class="mono">B2026-11-B</td><td class="mono">11-20</td><td class="num">$24.90</td><td class="num">¥36.20</td><td class="num">6%</td><td class="num">¥2.10</td><td class="num">2%</td></tr>
+            <tr><td>折叠收纳箱 42L</td><td class="mono">B2026-10-A</td><td class="mono">10-08</td><td class="num">$24.90</td><td class="num">¥38.90</td><td class="num">6%</td><td class="num">¥1.80</td><td class="num">2%</td></tr>
+            <tr><td>免钉壁挂置物架</td><td class="mono">B2026-11-A</td><td class="mono">11-02</td><td class="num">$18.50</td><td class="num">¥27.40</td><td class="num">6%</td><td class="num">¥1.60</td><td class="num">3%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">对账<span class="sub">口径：金额一致且日期差 ≤1 天；手续费差单独列</span></div>
+      <div class="row end" style="margin-left:auto">
+        <button class="btn sm" onclick="Shell.toast('对账完成：匹配 29/30 笔，差异 1 条','ok')">跑对账（30 笔）</button>
+        <button class="btn sm ghost" onclick="Shell.export('W10_对账明细')">导出对账明细 CSV</button>
+      </div>
+    </div>
+    <div class="card-bd">
+      <div class="row" style="margin-bottom:10px">
+        <span class="badge ok">匹配率 96.7%（阈值 95%）</span>
+        <span class="dim">匹配 29/30 笔；差异 1 条。</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>类型</th><th>结算单</th><th class="num">金额</th><th>日期</th><th class="num">手续费差</th><th>原因</th><th>怎么办</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge warn">手续费差</span></td><td class="mono">ST-2026-11-24-02</td><td class="num">3,180.00 USD</td><td class="mono">11-24</td><td class="num">-2.40</td><td>平台费率与入账手续费口径不一致</td><td>按入账金额记账，差额进平台费</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="hr"></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>结算单</th><th>结算日</th><th class="num">平台净额</th><th>入账单</th><th class="num">入账金额</th><th>入账日</th><th>结果</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">ST-2026-11-28-03</td><td class="mono">11-28</td><td class="num">5,865.60</td><td class="mono">WF-88213</td><td class="num">5,865.60</td><td class="mono">11-28</td><td><span class="badge ok">匹配</span></td></tr>
+            <tr><td class="mono">ST-2026-11-26-01</td><td class="mono">11-26</td><td class="num">4,869.20</td><td class="mono">WF-88190</td><td class="num">4,869.20</td><td class="mono">11-27</td><td><span class="badge ok">匹配</span></td></tr>
+            <tr><td class="mono">ST-2026-11-24-02</td><td class="mono">11-24</td><td class="num">3,177.60</td><td class="mono">WF-88142</td><td class="num">3,180.00</td><td class="mono">11-24</td><td><span class="badge warn">手续费差</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">万里汇沙箱</div><span class="badge muted" style="margin-left:auto">只读</span></div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:84px minmax(0,1fr)">
+          <dt>模式</dt><dd>Sandbox</dd>
+          <dt>Provider</dt><dd>WorldFirst</dd>
+          <dt>只读方法</dt><dd>余额 / 额度 / 对账单 / 明细 / 汇率</dd>
+          <dt>禁止</dt><dd>提现 / 支付 / 改密码 / 存支付凭证</dd>
+          <dt>下一步</dt><dd>接真实账户前，先在本页核对三笔</dd>
+        </div>
+        <div class="notice warn" style="margin-top:11px">余额与额度均为沙箱演示，不可用于真实提现或支付。凭证不入库；资金账户只有非敏感字段。</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">汇率<span class="sub">按发生日汇率，禁止用当前汇率回算历史</span></div></div>
+      <div class="card-bd">
+        <div class="row" style="margin-bottom:10px">
+          <input class="input" type="date" style="width:150px" value="2026-11-30">
+          <input class="input" style="width:110px" placeholder="7.12">
+          <button class="btn sm" onclick="Shell.toast('汇率 2026-11-30 已保存：7.1200','ok')">补录 USD→CNY</button>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>币种</th><th>日期</th><th class="num">→ CNY</th><th>来源</th><th>测试</th></tr></thead>
+          <tbody>
+            <tr><td>USD</td><td class="mono">11-30</td><td class="num">7.1200</td><td>手录</td><td><span class="badge muted">是</span></td></tr>
+            <tr><td>USD</td><td class="mono">11-28</td><td class="num">7.1200</td><td>沙箱</td><td><span class="badge muted">是</span></td></tr>
+            <tr><td>USD</td><td class="mono">11-26</td><td class="num">7.1180</td><td>沙箱</td><td><span class="badge muted">是</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+<script src="assets/shell.js"></script>
+</body>
+</html>

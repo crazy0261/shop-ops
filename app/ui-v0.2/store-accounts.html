@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>发布账号 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="stores">
+<main class="page">
+
+  <section class="page-head">
+    <div>
+      <div class="eyebrow">CONFIGURATION · STORES · ACCOUNTS</div>
+      <h1 class="page-title">发布账号 · US-主力店</h1>
+      <p class="page-desc">发布走的是创作者授权，和店铺授权是两套凭据。一个店可以挂多个号。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn ghost" onclick="location.href='stores.html'">返回店铺配置</button>
+      <button class="btn" onclick="Shell.toast('已提交刷新授权，平台回执后状态自动更新','ok')">刷新授权</button>
+      <button class="btn primary" onclick="Shell.openDrawer('acctDrawer')">新增发布账号</button>
+    </div>
+  </section>
+
+  <div class="card">
+    <div class="card-bd" style="padding:12px 16px">
+      <div class="row">
+        <span class="badge info">美国 · US</span>
+        <b>Aurora Home US Official</b>
+        <span class="dim">别名 US-主力店</span>
+        <span class="badge ok"><span class="dot"></span>店铺已授权</span>
+        <span class="hint">应用密钥 <span class="mono">tk_****9f2a</span></span>
+        <span class="hint">授权地址含 state</span>
+        <button class="linkbtn" style="margin-left:auto" onclick="Shell.toast('已重新拉取店铺授权状态：已授权','ok')">检查店铺授权</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="notice info" style="margin-top:12px">
+    <span class="n-title">两套凭据</span>店铺侧应用密钥 ≠ 创作者凭据，两套不可混用：店铺密钥只用于店铺级接口，创作者凭据只用于发布。
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">发布账号<span class="sub">3 个号 · 已授权 1 · 已过期 1 · 未授权 1</span></div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge warn">过期的号不能发</span>
+        <span class="badge muted">平台日配额以平台返回为准</span>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>平台号</th>
+            <th>显示名</th>
+            <th>授权状态</th>
+            <th>创作者凭据</th>
+            <th>平台日配额</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">@aurora.home.us</td>
+            <td>Aurora Home</td>
+            <td><span class="badge ok"><span class="dot"></span>已授权</span>
+              <div class="hint">最近校验 11-30 17:12</div></td>
+            <td class="mono">cr_****31d8</td>
+            <td>平台返回 <span class="mono">3</span> 条/日</td>
+            <td class="nowrap">
+              <button class="linkbtn" onclick="Shell.toast('@aurora.home.us 授权仍有效，无需刷新','ok')">刷新授权</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" onclick="stopAcct('@aurora.home.us')">停用</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="mono">@aurora.deals</td>
+            <td>Aurora Deals</td>
+            <td><span class="badge warn"><span class="dot"></span>已过期</span>
+              <div class="hint warn">该号不能用于发布，发布计划会提示</div></td>
+            <td class="mono">cr_****77b0</td>
+            <td>平台返回 <span class="mono">3</span> 条/日</td>
+            <td class="nowrap">
+              <button class="linkbtn" onclick="Shell.toast('已发起重新授权，请在创作者后台确认','ok')">刷新授权</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" onclick="stopAcct('@aurora.deals')">停用</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="mono">@aurora.beauty</td>
+            <td>Aurora Beauty</td>
+            <td><span class="badge muted">未授权</span>
+              <div class="hint">凭据未填，不能用于发布</div></td>
+            <td class="dim">未配置</td>
+            <td><span class="tbd" title="平台未返回配额">待补</span></td>
+            <td class="nowrap">
+              <button class="linkbtn" onclick="Shell.toast('请先补齐创作者凭据，再刷新授权','warn')">刷新授权</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" onclick="stopAcct('@aurora.beauty')">停用</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-ft">
+      <span class="hint">授权过期不影响历史回执查询；只影响新的发布。重新授权后回到本页点「刷新授权」。</span>
+      <div class="pager" style="margin-left:auto;padding:0">
+        <span class="dim">共 3 个 · 第 1/1 页 · 每页 20</span>
+        <span class="pg on">1</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">发布约束<span class="sub">本店</span></div></div>
+    <div class="card-bd">
+      <div class="kv" style="grid-template-columns:120px minmax(0,1fr)">
+        <dt>可发布账号</dt><dd>2 个（@aurora.home.us 已授权；@aurora.deals 已过期，暂不可选）</dd>
+        <dt>日配额合计</dt><dd>平台返回 6 条/日，按账号分别计数</dd>
+        <dt>发布前置</dt><dd>账号已授权 + 店铺已授权 + 商品预检 12 项通过</dd>
+        <dt>失败处理</dt><dd>发布失败不自动换号；在发布工作台看到原因后手动改号</dd>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- 新增发布账号 -->
+<div class="drawer-mask" id="acctDrawerMask" onclick="Shell.closeDrawer('acctDrawer')"></div>
+<aside class="drawer" id="acctDrawer" style="width:640px">
+  <div class="drawer-hd">
+    <div>
+      <h3>新增发布账号</h3>
+      <div class="hint" style="margin-top:4px">挂到 US-主力店 · Aurora Home US Official</div>
+    </div>
+    <button class="x-close" onclick="Shell.closeDrawer('acctDrawer')" title="关闭">×</button>
+  </div>
+  <div class="drawer-bd">
+    <div class="field">
+      <span class="label">平台号<span class="req">*</span></span>
+      <input class="input mono" id="acHandle" placeholder="@aurora.new">
+      <span class="hint">必填，@ 开头；同一个号在全库只能挂一次。</span>
+    </div>
+    <div class="field">
+      <span class="label">显示名</span>
+      <input class="input" id="acName" placeholder="如 Aurora New">
+      <span class="hint">可空；默认显示平台号。</span>
+    </div>
+    <div class="field">
+      <span class="label">创作者授权凭据<span class="req">*</span></span>
+      <input class="input mono" id="acToken" type="password" autocomplete="new-password" placeholder="cr_xxxxxxxx">
+      <span class="hint">来自 TikTok 创作者授权，不是店铺应用密钥；保存后只显示打码值。</span>
+    </div>
+    <div class="field">
+      <span class="label">备注</span>
+      <textarea class="textarea" id="acNote" placeholder="可空。记录这个号的内容方向、对接人、授权到期时间。"></textarea>
+    </div>
+    <div class="notice warn">
+      <span class="n-title">注意</span>新增后状态为「未授权」，需要点「刷新授权」走一次创作者授权才算可用。
+    </div>
+
+    <div class="hr"></div>
+    <div class="label" style="margin-bottom:6px">保存之后</div>
+    <div class="kv" style="grid-template-columns:96px minmax(0,1fr);font-size:12px">
+      <dt>初始状态</dt><dd>未授权，暂不可用于发布</dd>
+      <dt>下一步</dt><dd>回本页点「刷新授权」，在创作者后台确认</dd>
+      <dt>平台日配额</dt><dd>授权成功后由平台返回，之前显示 <span class="tbd">待补</span></dd>
+      <dt>可见范围</dt><dd>只在本店（US-主力店）的发布计划里可选</dd>
+    </div>
+  </div>
+  <div class="drawer-ft">
+    <button class="btn ghost" onclick="Shell.closeDrawer('acctDrawer')">取消</button>
+    <button class="btn primary" onclick="saveAcct()">保存</button>
+  </div>
+</aside>
+
+<script src="assets/shell.js"></script>
+<script>
+function saveAcct() {
+  var h = document.getElementById('acHandle').value.trim();
+  var t = document.getElementById('acToken').value.trim();
+  if (!h) { Shell.toast('平台号必填','warn'); return; }
+  if (h.charAt(0) !== '@') { Shell.toast('平台号须以 @ 开头','warn'); return; }
+  if (!t) { Shell.toast('创作者授权凭据必填','warn'); return; }
+  Shell.closeDrawer('acctDrawer');
+  Shell.toast('发布账号 ' + h + ' 已保存，状态：未授权', 'ok');
+  document.getElementById('acHandle').value = '';
+  document.getElementById('acName').value = '';
+  document.getElementById('acToken').value = '';
+  document.getElementById('acNote').value = '';
+}
+
+function stopAcct(h) {
+  Shell.confirm({
+    title: '停用发布账号 · ' + h,
+    body: '停用后这个号不再出现在发布计划的账号选择里，历史回执仍可查询。继续？',
+    okText: '停用',
+    onOk: function () { Shell.toast('发布账号 ' + h + ' 已停用', 'warn'); }
+  });
+}
+</script>
+</body>
+</html>

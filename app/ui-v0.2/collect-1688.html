@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1688 选品台 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="collect-1688">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">1688 · 货源 · 选品台</div>
+      <h1 class="page-title">1688 选品台</h1>
+      <p class="page-desc">搜 1688 真实商品，挑出想继续看的款。价格、起订量、供应商按接口返回原样显示，缺的标「待补」；勾选后一起加入候选池。</p>
+    </div>
+    <div class="page-actions">
+      <span class="badge ok"><span class="dot"></span>1688 已连接</span>
+      <button class="btn sm ghost" title="刷新当前搜索结果" onclick="C88.refresh()">↻</button>
+      <a class="btn sm" href="pricing.html">去选品定价 →</a>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card-bd" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <input class="input" id="c88Q" style="flex:1;min-width:300px" placeholder="输入商品词，比如：折叠椅 / 收纳盒" value="折叠椅">
+      <button class="btn primary" onclick="C88.search()">搜索</button>
+      <span class="dim" style="font-size:11px">只读接口 · 不改动 1688 店铺与收藏</span>
+      <button class="linkbtn" style="margin-left:auto" onclick="Shell.openModal('mConn')">连接设置 / 凭证</button>
+      <button class="linkbtn" onclick="Shell.toast('已打开 1688 官网（新窗口）','ok')">打开 1688 ↗</button>
+    </div>
+    <div class="tabs" style="padding:0 16px">
+      <button class="tab active" data-panel="find" onclick="C88.tab('find',this)">找货源</button>
+      <button class="tab" data-panel="pool" onclick="C88.tab('pool',this)">候选池<span class="n">12</span></button>
+      <button class="tab" data-panel="fav" onclick="C88.tab('fav',this)">收藏同步</button>
+      <button class="tab" data-panel="ops" onclick="C88.tab('ops',this)">采购操作台</button>
+    </div>
+  </div>
+
+  <!-- ================= 找货源 ================= -->
+  <div data-pane="find" id="p-find">
+
+    <div class="notice info" style="margin-top:14px">
+      <span class="n-title">这里能做什么</span>搜 1688 真实商品，挑出想继续看的款。点卡片看详情；看中后勾选，再用底部按钮一起加入候选池。
+    </div>
+
+    <div class="grid" style="grid-template-columns:232px minmax(0,1fr);gap:14px">
+
+      <div class="card" style="margin-top:0;align-self:start">
+        <div class="card-hd">
+          <div class="card-title">筛选</div>
+          <button class="linkbtn" style="margin-left:auto;font-size:11px" onclick="Shell.toast('已重置筛选条件','ok')">重置</button>
+        </div>
+        <div class="card-bd">
+          <div class="field">
+            <label class="label">价格区间（元）</label>
+            <div class="row tight" style="gap:6px">
+              <input class="input" style="width:0;flex:1" placeholder="最低" value="10">
+              <span class="dim">—</span>
+              <input class="input" style="width:0;flex:1" placeholder="最高" value="30">
+            </div>
+          </div>
+          <div class="field">
+            <label class="label">商品类目</label>
+            <input class="input" placeholder="知道编号再填，多个用逗号分隔">
+            <div class="hint">不知道就留空。</div>
+          </div>
+          <div class="field" style="margin-bottom:4px">
+            <label class="label">服务与货源</label>
+            <label class="check"><input type="checkbox" checked>48小时发货</label>
+            <label class="check"><input type="checkbox">7天包换</label>
+            <label class="check"><input type="checkbox">实力商家</label>
+            <label class="check"><input type="checkbox" checked>跨境潜力</label>
+            <label class="check"><input type="checkbox">批发团</label>
+            <label class="check"><input type="checkbox">精选货源</label>
+            <label class="check"><input type="checkbox" checked>一件代发</label>
+          </div>
+        </div>
+        <div class="card-ft">
+          <button class="btn sm primary" style="flex:1" onclick="C88.applyFilter()">应用筛选</button>
+          <button class="btn sm ghost" onclick="C88.clearChips()">清除</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <div class="row tight">
+            <span class="dim" style="font-size:11.5px;margin-right:2px">排序</span>
+            <button class="chip active" onclick="C88.sort(this)">综合</button>
+            <button class="chip" onclick="C88.sort(this)">价格↑</button>
+            <button class="chip" onclick="C88.sort(this)">起订量</button>
+            <button class="chip" onclick="C88.sort(this)">最近</button>
+          </div>
+          <div class="row tight">
+            <span class="dim" style="font-size:11px">48 条结果 · 第 1 页</span>
+            <button class="btn sm" onclick="Shell.openModal('mFilter')">筛选<span class="badge pink" style="margin-left:4px">3</span></button>
+          </div>
+        </div>
+
+        <div class="row tight" id="c88Chips" style="margin-bottom:12px">
+          <span class="dim" style="font-size:11px">已选筛选</span>
+          <span class="chip active" onclick="this.remove()">¥10–30 ×</span>
+          <span class="chip active" onclick="this.remove()">48小时发货 ×</span>
+          <span class="chip active" onclick="this.remove()">一件代发 ×</span>
+          <button class="linkbtn" style="font-size:11px" onclick="C88.clearChips()">清除全部</button>
+        </div>
+
+        <div class="card" style="margin-top:0;margin-bottom:14px">
+          <div class="card-hd">
+            <div class="card-title">从这里开始 · 三步</div>
+            <span class="badge muted" style="margin-left:auto">已完成 1 / 3</span>
+          </div>
+          <div class="card-bd">
+            <div class="grid g3" style="gap:10px">
+              <div style="background:#17171B;border:1px solid #1F5138;border-radius:8px;padding:11px 12px">
+                <div class="row tight"><span class="badge ok">1</span><b style="font-size:12.5px">连接 1688 账号</b></div>
+                <div class="dim" style="font-size:11.5px;margin-top:5px">连接一次，后面直接搜货。</div>
+                <div class="row tight" style="margin-top:7px"><span class="badge ok"><span class="dot"></span>已连接</span></div>
+              </div>
+              <div style="background:#17171B;border:1px solid #5C2130;border-radius:8px;padding:11px 12px">
+                <div class="row tight"><span class="badge pink">2</span><b style="font-size:12.5px">搜真实货源</b></div>
+                <div class="dim" style="font-size:11.5px;margin-top:5px">看价格、起订量和供应商。</div>
+                <div class="row tight" style="margin-top:7px"><button class="linkbtn" style="font-size:11px" onclick="document.getElementById('c88Q').focus()">去搜索框</button></div>
+              </div>
+              <div style="background:#17171B;border:1px solid var(--line-soft);border-radius:8px;padding:11px 12px">
+                <div class="row tight"><span class="badge muted">3</span><b style="font-size:12.5px">加入候选池</b></div>
+                <div class="dim" style="font-size:11.5px;margin-top:5px">看中后勾选，统一保存。</div>
+                <div class="row tight" style="margin-top:7px"><span class="dim" style="font-size:11px">候选池已有 12 条</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid g3" style="gap:12px">
+
+          <div class="card" style="margin-top:0;cursor:pointer" onclick="C88.openDetail()">
+            <div style="position:relative;height:112px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center">
+              <input type="checkbox" data-pick="1" data-title="折叠户外椅 便携露营钓鱼椅" onclick="event.stopPropagation();C88.toggle()" style="position:absolute;top:9px;left:9px;width:15px;height:15px;accent-color:var(--pink)">
+              <span class="mono dim" style="font-size:10.5px">主图 800×800 · 已取回</span>
+              <span class="row tight" style="position:absolute;top:8px;right:8px;gap:4px">
+                <span class="badge ok">48h发货</span><span class="badge info">一件代发</span>
+              </span>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="font-size:12.5px;font-weight:650;line-height:1.45;height:36px;overflow:hidden">折叠户外椅 便携露营钓鱼椅 铝合金克米特椅</div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="mono" style="color:var(--pink);font-weight:700;font-size:15px">¥18.60</span>
+                <span class="dim" style="font-size:10.5px">起</span>
+                <span class="dim" style="margin-left:auto;font-size:11px">起订 50 件</span>
+              </div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="tag">广东 深圳</span><span class="tag">鑫野户外用品厂</span>
+              </div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="dim" style="font-size:10.5px">评分 4.8 · 回头率 32% · 月销 1.2 万</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:0;cursor:pointer" onclick="C88.openDetail()">
+            <div style="position:relative;height:112px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center">
+              <input type="checkbox" data-pick="1" data-title="可折叠收纳箱 45L 车载后备箱整理箱" onclick="event.stopPropagation();C88.toggle()" style="position:absolute;top:9px;left:9px;width:15px;height:15px;accent-color:var(--pink)">
+              <span class="mono dim" style="font-size:10.5px">主图 800×800 · 已取回</span>
+              <span class="row tight" style="position:absolute;top:8px;right:8px;gap:4px">
+                <span class="badge info">一件代发</span><span class="badge ok">包邮</span>
+              </span>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="font-size:12.5px;font-weight:650;line-height:1.45;height:36px;overflow:hidden">可折叠收纳箱 45L 车载后备箱整理箱 牛津布</div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="mono" style="color:var(--pink);font-weight:700;font-size:15px">¥9.80</span>
+                <span class="dim" style="font-size:10.5px">起</span>
+                <span class="dim" style="margin-left:auto;font-size:11px">起订 100 件</span>
+              </div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="tag">浙江 义乌</span><span class="tag">恒佳箱包</span>
+              </div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="dim" style="font-size:10.5px">评分 4.7 · 回头率 28% · 月销 8600</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:0;cursor:pointer" onclick="C88.openDetail()">
+            <div style="position:relative;height:112px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center">
+              <input type="checkbox" data-pick="1" data-title="桌面收纳盒 亚克力透明 化妆品分格" onclick="event.stopPropagation();C88.toggle()" style="position:absolute;top:9px;left:9px;width:15px;height:15px;accent-color:var(--pink)">
+              <span class="mono dim" style="font-size:10.5px">主图 800×800 · 已取回</span>
+              <span class="row tight" style="position:absolute;top:8px;right:8px;gap:4px">
+                <span class="badge ok">48h发货</span><span class="badge warn">详情待补</span>
+              </span>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="font-size:12.5px;font-weight:650;line-height:1.45;height:36px;overflow:hidden">桌面收纳盒 亚克力透明 化妆品分格带抽屉</div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="mono" style="color:var(--pink);font-weight:700;font-size:15px">¥6.20</span>
+                <span class="dim" style="font-size:10.5px">起</span>
+                <span class="dim" style="margin-left:auto;font-size:11px">起订 200 件</span>
+              </div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="tag">浙江 台州</span><span class="tag">悦居塑料制品</span>
+              </div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="dim" style="font-size:10.5px">评分 4.6 · 回头率 21% · 月销 2.3 万</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:0;cursor:pointer" onclick="C88.openDetail()">
+            <div style="position:relative;height:112px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center">
+              <input type="checkbox" data-pick="1" data-title="免安装折叠置物架 三层厨房落地架" onclick="event.stopPropagation();C88.toggle()" style="position:absolute;top:9px;left:9px;width:15px;height:15px;accent-color:var(--pink)">
+              <span class="mono dim" style="font-size:10.5px">主图 800×800 · 已取回</span>
+              <span class="row tight" style="position:absolute;top:8px;right:8px;gap:4px">
+                <span class="badge ok">48h发货</span><span class="badge pink">实力商家</span>
+              </span>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="font-size:12.5px;font-weight:650;line-height:1.45;height:36px;overflow:hidden">免安装折叠置物架 三层厨房落地架 碳钢</div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="mono" style="color:var(--pink);font-weight:700;font-size:15px">¥23.50</span>
+                <span class="dim" style="font-size:10.5px">起</span>
+                <span class="dim" style="margin-left:auto;font-size:11px">起订 30 件</span>
+              </div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="tag">广东 佛山</span><span class="tag">简立家居</span>
+              </div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="dim" style="font-size:10.5px">评分 4.9 · 回头率 41% · 月销 5400</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:0;cursor:pointer" onclick="C88.openDetail()">
+            <div style="position:relative;height:112px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center">
+              <input type="checkbox" data-pick="1" data-title="硅胶折叠水杯 户外便携 500ml" onclick="event.stopPropagation();C88.toggle()" style="position:absolute;top:9px;left:9px;width:15px;height:15px;accent-color:var(--pink)">
+              <span class="mono dim" style="font-size:10.5px">主图 800×800 · 待补</span>
+              <span class="row tight" style="position:absolute;top:8px;right:8px;gap:4px">
+                <span class="badge info">一件代发</span>
+              </span>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="font-size:12.5px;font-weight:650;line-height:1.45;height:36px;overflow:hidden">硅胶折叠水杯 户外便携 500ml 带盖</div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="mono" style="color:var(--pink);font-weight:700;font-size:15px">¥11.40</span>
+                <span class="dim" style="font-size:10.5px">起</span>
+                <span class="dim" style="margin-left:auto;font-size:11px">起订 100 件</span>
+              </div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="tag">广东 东莞</span><span class="tag">拓野硅胶</span>
+              </div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="dim" style="font-size:10.5px">评分 4.7 · 回头率 26% · 月销 9300</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:0;cursor:pointer" onclick="C88.openDetail()">
+            <div style="position:relative;height:112px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center">
+              <input type="checkbox" data-pick="1" data-title="便携折叠小马扎 户外排队凳" onclick="event.stopPropagation();C88.toggle()" style="position:absolute;top:9px;left:9px;width:15px;height:15px;accent-color:var(--pink)">
+              <span class="mono dim" style="font-size:10.5px">主图 800×800 · 已取回</span>
+              <span class="row tight" style="position:absolute;top:8px;right:8px;gap:4px">
+                <span class="badge ok">包邮</span>
+              </span>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="font-size:12.5px;font-weight:650;line-height:1.45;height:36px;overflow:hidden">便携折叠小马扎 户外排队凳 承重 150kg</div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="mono" style="color:var(--pink);font-weight:700;font-size:15px">¥4.90</span>
+                <span class="dim" style="font-size:10.5px">起</span>
+                <span class="dim" style="margin-left:auto;font-size:11px">起订 300 件</span>
+              </div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="tag">浙江 金华</span><span class="tag">宏达五金</span>
+              </div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="dim" style="font-size:10.5px">评分 4.5 · 回头率 18% · 月销 3.1 万</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:0;cursor:pointer" onclick="C88.openDetail()">
+            <div style="position:relative;height:112px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center">
+              <input type="checkbox" data-pick="1" data-title="标题待补" onclick="event.stopPropagation();C88.toggle()" style="position:absolute;top:9px;left:9px;width:15px;height:15px;accent-color:var(--pink)">
+              <span class="mono dim" style="font-size:10.5px">主图待补</span>
+              <span class="row tight" style="position:absolute;top:8px;right:8px;gap:4px">
+                <span class="badge warn">标题缺失</span>
+              </span>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="font-size:12.5px;font-weight:650;line-height:1.45;height:36px;overflow:hidden"><span class="tbd" title="平台未提供">标题待补</span></div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="mono" style="color:var(--pink);font-weight:700;font-size:15px">¥7.60</span>
+                <span class="dim" style="font-size:10.5px">起</span>
+                <span class="dim" style="margin-left:auto;font-size:11px">起订 <span class="tbd" title="平台未提供">待补</span></span>
+              </div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="tag">广东 广州</span><span class="tag">编号 6681024471</span>
+              </div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge warn">暂不能加入</span>
+                <span class="dim" style="font-size:10.5px">缺明文标题</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:0;cursor:pointer" onclick="C88.openDetail()">
+            <div style="position:relative;height:112px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center">
+              <input type="checkbox" data-pick="1" data-title="折叠晾衣架 阳台隐形伸缩" onclick="event.stopPropagation();C88.toggle()" style="position:absolute;top:9px;left:9px;width:15px;height:15px;accent-color:var(--pink)">
+              <span class="mono dim" style="font-size:10.5px">主图 800×800 · 已取回</span>
+              <span class="row tight" style="position:absolute;top:8px;right:8px;gap:4px">
+                <span class="badge muted">7天包换</span>
+              </span>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="font-size:12.5px;font-weight:650;line-height:1.45;height:36px;overflow:hidden">折叠晾衣架 阳台隐形伸缩 铝合金三杆</div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="mono" style="color:var(--pink);font-weight:700;font-size:15px">¥27.00</span>
+                <span class="dim" style="font-size:10.5px">起</span>
+                <span class="dim" style="margin-left:auto;font-size:11px">起订 20 件</span>
+              </div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="tag">广东 中山</span><span class="tag">晾美家居</span>
+              </div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="dim" style="font-size:10.5px">评分 4.8 · 回头率 35% · 月销 4100</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:0;cursor:pointer" onclick="C88.openDetail()">
+            <div style="position:relative;height:112px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center">
+              <input type="checkbox" data-pick="1" data-title="折叠收纳凳 多功能储物凳" onclick="event.stopPropagation();C88.toggle()" style="position:absolute;top:9px;left:9px;width:15px;height:15px;accent-color:var(--pink)">
+              <span class="mono dim" style="font-size:10.5px">主图 800×800 · 已取回</span>
+              <span class="row tight" style="position:absolute;top:8px;right:8px;gap:4px">
+                <span class="badge info">一件代发</span>
+              </span>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="font-size:12.5px;font-weight:650;line-height:1.45;height:36px;overflow:hidden">折叠收纳凳 多功能储物凳 皮革方形</div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="mono" style="color:var(--pink);font-weight:700;font-size:15px">¥15.30</span>
+                <span class="dim" style="font-size:10.5px">起</span>
+                <span class="dim" style="margin-left:auto;font-size:11px">起订 60 件</span>
+              </div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="tag">发货地 <span class="tbd" title="平台未提供">待补</span></span>
+                <span class="tag">供应商 <span class="tbd" title="平台未提供">待补</span></span>
+              </div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="dim" style="font-size:10.5px">评分 4.4 · 回头率 <span class="tbd" title="平台未提供">待补</span></span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="card-bd" style="padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <span class="muted" style="font-size:12.5px">已选 <b class="mono" id="c88Count">0</b> 条</span>
+            <button class="linkbtn" onclick="C88.clearSel()">清空选择</button>
+            <span class="dim" style="font-size:11px">点卡片看详情；看中后勾选，再用右侧按钮一起加入候选池。</span>
+            <button class="btn primary sm" id="c88AddBtn" style="margin-left:auto" onclick="C88.addPool()">加入候选池（0 件）</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 候选池 ================= -->
+  <div data-pane="pool" id="p-pool" style="display:none">
+    <div class="notice info" style="margin-top:14px">
+      <span class="n-title">这里能做什么</span>把想继续看的商品放在一起，比较后决定建档或不采用。重复编号按幂等更新，不新增。
+    </div>
+
+    <div class="stat-grid" style="margin-bottom:14px">
+      <div class="stat"><div class="stat-k">候选总数</div><div class="stat-v">12<small>条</small></div><div class="stat-sub">去重后 · 全部带明文编号</div></div>
+      <div class="stat"><div class="stat-k">待比较</div><div class="stat-v">6<small>条</small></div><div class="stat-sub">还没下结论</div></div>
+      <div class="stat"><div class="stat-k">重点看</div><div class="stat-v">3<small>条</small></div><div class="stat-sub">优先建档</div></div>
+      <div class="stat"><div class="stat-k">已建档</div><div class="stat-v">1<small>条</small></div><div class="stat-sub">已生成上架草稿</div></div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div class="card-hd">
+        <div class="card-title">候选货源<span class="sub">比价格、比起订量、比供应商，再决定去留</span></div>
+        <div class="row tight" style="margin-left:auto">
+          <button class="btn sm ghost" onclick="Shell.toast('已导出候选池 12 条（原型不落文件）','ok')">导出候选</button>
+          <button class="btn sm" onclick="Shell.toast('已按「重点看」优先排序','ok')">重点看优先</button>
+        </div>
+      </div>
+      <div class="card-bd" style="padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="chip active" onclick="C88.poolChip(this)">全部<span class="n">12</span></button>
+        <button class="chip" onclick="C88.poolChip(this)">待比较<span class="n">6</span></button>
+        <button class="chip" onclick="C88.poolChip(this)">重点看<span class="n">3</span></button>
+        <button class="chip" onclick="C88.poolChip(this)">不采用<span class="n">2</span></button>
+        <button class="chip" onclick="C88.poolChip(this)">已建档<span class="n">1</span></button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th style="width:30px"><input type="checkbox" style="accent-color:var(--pink)"></th>
+            <th>商品</th><th>编号</th><th class="num">价格</th><th class="num">起订量</th>
+            <th>供应商</th><th>发货地</th><th>状态</th><th>操作</th>
+          </tr></thead>
+          <tbody>
+            <tr><td><input type="checkbox" style="accent-color:var(--pink)"></td>
+              <td>折叠户外椅 便携露营钓鱼椅</td><td class="mono">6620341888</td><td class="num">¥18.60</td><td class="num">50 件</td>
+              <td>鑫野户外用品厂</td><td>广东 深圳</td><td><span class="badge pink">重点看</span></td>
+              <td class="nowrap"><button class="linkbtn" onclick="C88.openDetail()">详情</button> <button class="linkbtn" onclick="Shell.toast('已生成上架草稿，约 700ms 后进入上架编辑','ok')">建档</button></td></tr>
+            <tr><td><input type="checkbox" style="accent-color:var(--pink)"></td>
+              <td>可折叠收纳箱 45L 车载整理箱</td><td class="mono">6619027735</td><td class="num">¥9.80</td><td class="num">100 件</td>
+              <td>恒佳箱包</td><td>浙江 义乌</td><td><span class="badge">待比较</span></td>
+              <td class="nowrap"><button class="linkbtn" onclick="C88.openDetail()">详情</button> <button class="linkbtn" onclick="Shell.toast('已标为重点看','ok')">标为重点</button></td></tr>
+            <tr><td><input type="checkbox" style="accent-color:var(--pink)"></td>
+              <td>桌面收纳盒 亚克力透明 分格</td><td class="mono">6617330421</td><td class="num">¥6.20</td><td class="num">200 件</td>
+              <td>悦居塑料制品</td><td>浙江 台州</td><td><span class="badge">待比较</span></td>
+              <td class="nowrap"><button class="linkbtn" onclick="C88.openDetail()">详情</button> <button class="linkbtn" onclick="Shell.toast('已标记为不采用：需要时可在「不采用」里恢复','warn')">不采用</button></td></tr>
+            <tr><td><input type="checkbox" style="accent-color:var(--pink)"></td>
+              <td>免安装折叠置物架 三层落地架</td><td class="mono">6608451190</td><td class="num">¥23.50</td><td class="num">30 件</td>
+              <td>简立家居</td><td>广东 佛山</td><td><span class="badge pink">重点看</span></td>
+              <td class="nowrap"><button class="linkbtn" onclick="C88.openDetail()">详情</button> <button class="linkbtn" onclick="Shell.toast('已生成上架草稿，约 700ms 后进入上架编辑','ok')">建档</button></td></tr>
+            <tr><td><input type="checkbox" style="accent-color:var(--pink)"></td>
+              <td>硅胶折叠水杯 户外便携 500ml</td><td class="mono">6607123388</td><td class="num">¥11.40</td><td class="num">100 件</td>
+              <td>拓野硅胶</td><td>广东 东莞</td><td><span class="badge">待比较</span></td>
+              <td class="nowrap"><button class="linkbtn" onclick="C88.openDetail()">详情</button> <button class="linkbtn" onclick="Shell.toast('已标为重点看','ok')">标为重点</button></td></tr>
+            <tr><td><input type="checkbox" style="accent-color:var(--pink)"></td>
+              <td>折叠晾衣架 阳台隐形伸缩</td><td class="mono">6605884027</td><td class="num">¥27.00</td><td class="num">20 件</td>
+              <td>晾美家居</td><td>广东 中山</td><td><span class="badge ok">已建档</span></td>
+              <td class="nowrap"><button class="linkbtn" onclick="Shell.toast('已打开商品档案 #1042','ok')">看档案</button> <a class="linkbtn" href="product-edit.html">编辑</a></td></tr>
+            <tr><td><input type="checkbox" style="accent-color:var(--pink)"></td>
+              <td>折叠收纳凳 多功能储物凳</td><td class="mono">6604312655</td><td class="num">¥15.30</td><td class="num">60 件</td>
+              <td><span class="tbd" title="平台未提供">待补</span></td><td><span class="tbd" title="平台未提供">待补</span></td><td><span class="badge warn">待补</span></td>
+              <td class="nowrap"><button class="linkbtn" onclick="C88.openDetail()">详情</button> <button class="linkbtn" onclick="Shell.toast('供应商待补，先补全再加队列','warn')">补全</button></td></tr>
+            <tr><td><input type="checkbox" style="accent-color:var(--pink)"></td>
+              <td>折叠收纳箱 大号 带盖</td><td class="mono">6602290774</td><td class="num">¥13.90</td><td class="num">80 件</td>
+              <td>恒佳箱包</td><td>浙江 义乌</td><td><span class="badge muted">不采用</span></td>
+              <td class="nowrap"><button class="linkbtn" onclick="C88.openDetail()">详情</button> <button class="linkbtn" onclick="Shell.toast('已恢复为「待比较」','ok')">恢复</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-ft">
+        <span class="dim" style="font-size:11.5px">候选池共 12 条 · 当前筛选 8 条</span>
+        <div class="row tight" style="margin-left:auto">
+          <button class="btn sm ghost" onclick="Shell.toast('已批量标为重点看（2 条）','ok')">批量标为重点</button>
+          <button class="btn sm ghost" onclick="Shell.toast('已批量标记不采用（2 条）','warn')">批量不采用</button>
+          <button class="btn sm primary" onclick="Shell.toast('已为 2 条候选生成上架草稿，可在产品发布队列查看','ok')">批量建档</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 收藏同步 ================= -->
+  <div data-pane="fav" id="p-fav" style="display:none">
+    <div class="notice info" style="margin-top:14px">
+      <span class="n-title">这里能做什么</span>点一下，从本机已登录的 1688 收藏页同步商品；首次需要登录一次。
+    </div>
+
+    <div class="grid g2" style="grid-template-columns:minmax(0,1fr) 380px">
+      <div class="card" style="margin-top:0">
+        <div class="card-hd">
+          <div class="card-title">点一下，把 1688 收藏夹同步进候选池</div>
+          <span class="badge ok" style="margin-left:auto"><span class="dot"></span>本机浏览器已登录</span>
+        </div>
+        <div class="card-bd">
+          <p class="muted" style="margin:0 0 12px;font-size:12.5px;line-height:1.7">
+            系统用本机已登录的 1688 浏览器只读采集收藏页；不用导出 JSON，也不用逐条复制。只读商品信息，不会改你的收藏关系。
+          </p>
+          <div class="row">
+            <button class="btn primary" onclick="C88.syncFav()">一键同步收藏</button>
+            <button class="btn" onclick="Shell.toast('浏览器登录窗口已打开，请用 1688 或淘宝 App 扫码；完成后会自动继续同步。','ok')">登录 1688</button>
+            <button class="btn ghost" onclick="Shell.toast('已打开收藏页（仅浏览，不写入）','ok')">查看收藏页（仅浏览）</button>
+          </div>
+          <div class="hr"></div>
+          <div class="row">
+            <button class="btn sm ghost" onclick="Shell.toast('已下载上次同步的文件：1688收藏_20261130_1712.json','ok')">下载上次同步的文件</button>
+            <button class="btn sm ghost" onclick="Shell.toast('已打开文件选择；每条至少要有编号 + 标题','ok')">选择 JSON 文件</button>
+          </div>
+          <div class="hint" style="margin-top:8px">备用入口：格式为商品数组或含条目数组，每条至少「编号 + 标题」；缺标题的条目不入池。</div>
+          <div class="notice warn" style="margin:12px 0 0">
+            <span class="n-title">登录提示</span>浏览器登录窗口已打开，请用 1688 或淘宝 App 扫码；完成后会自动继续同步。
+          </div>
+        </div>
+        <div class="card-ft">
+          <span class="dim" style="font-size:11.5px">采集范围：收藏夹第 1–3 页 · 只读 · 不改收藏关系</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0;align-self:start">
+        <div class="card-hd"><div class="card-title">上次同步结果</div><span class="badge muted" style="margin-left:auto">17:12</span></div>
+        <div class="card-bd">
+          <div class="notice ok" style="margin-bottom:12px">
+            <span class="n-title">完成</span>已同步 12 条：新增 8、更新 3、跳过 1。候选池已刷新。
+          </div>
+          <div class="kv" style="grid-template-columns:92px minmax(0,1fr)">
+            <dt>同步时间</dt><dd class="mono">2026-11-30 17:12:04</dd>
+            <dt>来源</dt><dd>1688 收藏夹 · 本机浏览器</dd>
+            <dt>读取</dt><dd>12 条</dd>
+            <dt>新增</dt><dd>8 条</dd>
+            <dt>更新</dt><dd>3 条（编号重复，幂等覆盖）</dd>
+            <dt>跳过</dt><dd>1 条（缺标题）</dd>
+          </div>
+          <div class="hr"></div>
+          <div class="hint">跳过原因可在候选池按「待补」筛出；补全标题后再入池。</div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm" onclick="C88.tab('pool',document.querySelector('[data-panel=pool]'))">去看候选池</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 采购操作台 ================= -->
+  <div data-pane="ops" id="p-ops" style="display:none">
+    <div class="notice info" style="margin-top:14px">
+      <span class="n-title">这里能做什么</span>找供应商、看商品、查订单、看物流、退款售后、换供应商，一步步办。会改动的动作都要二次确认。
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div class="card-hd">
+        <div class="card-title">采购的事，在这里一步步办</div>
+        <div class="row tight" style="margin-left:auto">
+          <button class="chip active" onclick="C88.poolChip(this)">全部<span class="n">40</span></button>
+          <button class="chip" onclick="C88.poolChip(this)">只查看<span class="n">22</span></button>
+          <button class="chip" onclick="C88.poolChip(this)">会改动<span class="n">18</span></button>
+        </div>
+      </div>
+      <div class="card-bd" style="padding:10px 16px">
+        <div class="row">
+          <input class="input" style="flex:1;min-width:260px" placeholder="按功能名搜索，如 订单 / 退款">
+          <button class="btn sm" onclick="Shell.toast('已按关键词过滤 40 个功能','ok')">搜索</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>功能</th><th>分类</th><th>说明</th><th>上次使用</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td>商品搜索</td><td><span class="badge muted">只查看</span></td><td>按关键词拉 1688 商品，结果只读</td><td class="mono">17:02</td>
+              <td><button class="linkbtn" onclick="document.getElementById('c88Q').focus();C88.tab('find',document.querySelector('[data-panel=find]'))">去搜索</button></td></tr>
+            <tr><td>商品详情</td><td><span class="badge muted">只查看</span></td><td>看阶梯价、规格、图片；缺字段留空</td><td class="mono">17:04</td>
+              <td><button class="linkbtn" onclick="C88.openDetail()">看详情</button></td></tr>
+            <tr><td>供应商档案</td><td><span class="badge muted">只查看</span></td><td>看评分、回头率、发货地、主营类目</td><td class="mono">16:50</td>
+              <td><button class="linkbtn" onclick="Shell.toast('供应商档案：鑫野户外用品厂 · 评分 4.8 · 回头率 32%','ok')">查看</button></td></tr>
+            <tr><td>订单列表</td><td><span class="badge muted">只查看</span></td><td>拉采购单，含状态与金额</td><td class="mono">16:20</td>
+              <td><button class="linkbtn" onclick="C88.opsResult('订单列表')">拉取</button></td></tr>
+            <tr><td>物流跟踪</td><td><span class="badge muted">只查看</span></td><td>按订单号查物流节点</td><td class="mono">—</td>
+              <td><button class="linkbtn" onclick="C88.opsResult('物流跟踪')">拉取</button></td></tr>
+            <tr><td>创建采购单</td><td><span class="badge warn">会改动</span></td><td>按候选货生成采购单，需二次确认</td><td class="mono">—</td>
+              <td><button class="linkbtn" onclick="C88.openOp('创建采购单')">执行</button></td></tr>
+            <tr><td>申请退款</td><td><span class="badge warn">会改动</span></td><td>对已付款订单发起退款，需二次确认</td><td class="mono">—</td>
+              <td><button class="linkbtn" onclick="C88.openOp('申请退款')">执行</button></td></tr>
+            <tr><td>换供应商</td><td><span class="badge warn">会改动</span></td><td>同款换厂，需先比对价格与起订量</td><td class="mono">—</td>
+              <td><button class="linkbtn" onclick="C88.openOp('换供应商')">执行</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-ft">
+        <span class="dim" style="font-size:11.5px">共 40 个功能 · 当前显示 8 个 · 只显示前 60 条；完整数据见原始返回。</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-hd"><div class="card-title">最近一次结果</div><span class="badge muted" style="margin-left:auto" id="c88OpsTime">尚无调用</span></div>
+      <div class="card-bd">
+        <div class="empty" id="c88OpsBox">1688 返回 0 条，不补演示数据。</div>
+        <div class="hint" style="margin-top:8px">只显示前 60 条；完整数据见原始返回。</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ================= 详情抽屉 ================= -->
+<div class="drawer-mask" id="dDetailMask" onclick="Shell.closeDrawer('dDetail')"></div>
+<div class="drawer" id="dDetail">
+  <div class="drawer-hd">
+    <h3>折叠户外椅 便携露营钓鱼椅 铝合金克米特椅</h3>
+    <span class="badge muted">1688</span>
+    <button class="x-close" onclick="Shell.closeDrawer('dDetail')">×</button>
+  </div>
+  <div class="drawer-bd">
+    <div class="row" style="margin-bottom:12px">
+      <span class="mono" style="color:var(--pink);font-size:22px;font-weight:700">¥18.60</span>
+      <span class="dim" style="font-size:12px">起 · 阶梯价见下</span>
+      <span class="badge ok">48h发货</span><span class="badge info">一件代发</span>
+      <span class="badge muted">跨境潜力</span>
+      <button class="linkbtn" style="margin-left:auto" onclick="Shell.toast('已复制编号 6620341888','ok')">复制编号</button>
+    </div>
+
+    <div class="notice warn">
+      <span class="n-title">缺详情</span>还缺商品详情：现在只拿到搜索结果里的价格、供应商；重量、尺寸、材质、阶梯价还没拿到。
+    </div>
+
+    <div class="grid g2" style="gap:14px">
+      <div class="card" style="margin-top:0">
+        <div class="card-hd"><div class="card-title">商品基本信息</div></div>
+        <div class="card-bd">
+          <div class="kv" style="grid-template-columns:78px minmax(0,1fr);row-gap:8px">
+            <dt>编号</dt><dd class="mono">6620341888</dd>
+            <dt>供应商</dt><dd>深圳市龙岗区鑫野户外用品厂</dd>
+            <dt>发货地</dt><dd>广东 深圳 龙岗</dd>
+            <dt>评分</dt><dd>4.8 / 5</dd>
+            <dt>48h 发货</dt><dd><span class="badge ok">是</span></dd>
+            <dt>一件代发</dt><dd><span class="badge info">支持</span></dd>
+            <dt>包邮</dt><dd><span class="badge muted">否</span></dd>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="card-hd"><div class="card-title">阶梯价</div><span class="badge muted" style="margin-left:auto">元 / 件</span></div>
+        <div class="card-bd" style="padding:0">
+          <table class="tbl">
+            <thead><tr><th>采购量</th><th class="num">单价</th><th class="num">较首档</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">50–199 件</td><td class="num">18.60</td><td class="num">—</td></tr>
+              <tr><td class="mono">200–999 件</td><td class="num">16.80</td><td class="num">-9.7%</td></tr>
+              <tr><td class="mono">≥ 1000 件</td><td class="num">15.20</td><td class="num">-18.3%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-hd"><div class="card-title">商品标签</div><span class="dim" style="margin-left:auto;font-size:11px">来自搜索结果</span></div>
+      <div class="card-bd">
+        <span class="tag">实力商家</span><span class="tag">48小时发货</span><span class="tag">一件代发</span>
+        <span class="tag">7天包换</span><span class="tag">跨境潜力</span><span class="tag">支持定制</span>
+        <span class="tag">铝合金</span><span class="tag">承重 120kg</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-hd"><div class="card-title">这条货源的记录</div></div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:92px minmax(0,1fr)">
+          <dt>首次看到</dt><dd class="mono">2026-11-28 14:22</dd>
+          <dt>采集方式</dt><dd>1688 开放平台 · 只读搜索接口</dd>
+          <dt>是否入池</dt><dd><span class="badge muted">未入池</span></dd>
+          <dt>详情完整度</dt><dd>只到搜索层 · 重量 / 尺寸 / 材质 <span class="tbd" title="平台未提供">待补</span></dd>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="drawer-ft">
+    <button class="btn ghost" onclick="Shell.toast('已打开 1688 商品页（新窗口）','ok')">打开 1688 ↗</button>
+    <button class="btn" onclick="Shell.toast('已拉取完整详情：新增 3 个字段，其余仍待补','ok')">预览完整详情</button>
+    <button class="btn primary" onclick="Shell.closeDrawer('dDetail');Shell.toast('已加入候选池：折叠户外椅（1 件），重复编号会幂等更新','ok')">补全详情并加入候选池</button>
+  </div>
+</div>
+
+<!-- ================= 连接弹窗 ================= -->
+<div class="mask" id="mConn">
+  <div class="modal">
+    <div class="modal-hd"><h3>连接 1688 开放平台</h3><span class="badge ok">已连接</span><button class="x-close" onclick="Shell.closeModal('mConn')">×</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label class="label">应用编号（AppKey）</label>
+        <input class="input mono" value="6820**********4417" placeholder="粘贴开放平台的应用编号">
+      </div>
+      <div class="field">
+        <label class="label">应用密钥（AppSecret）</label>
+        <input class="input mono" type="password" value="****************" placeholder="粘贴应用密钥">
+      </div>
+      <div class="field">
+        <label class="label">访问令牌（AccessToken）</label>
+        <input class="input mono" type="password" value="****************" placeholder="完成授权后拿到">
+      </div>
+      <div class="field">
+        <label class="label">刷新令牌（RefreshToken，可选）</label>
+        <input class="input mono" placeholder="有刷新令牌可自动换新">
+        <div class="hint">用来自动换新令牌；没有就只能等过期后重新授权。</div>
+      </div>
+      <div class="hr"></div>
+      <div class="label" style="margin-bottom:8px">这些值从哪里来？</div>
+      <div class="kv" style="grid-template-columns:22px minmax(0,1fr);row-gap:8px">
+        <dt class="mono">1</dt><dd>登录开放平台，打开应用，复制应用编号和密钥。</dd>
+        <dt class="mono">2</dt><dd>确认已开通搜商品、看详情、查订单功能。</dd>
+        <dt class="mono">3</dt><dd>完成授权拿到访问令牌；有刷新令牌可自动换新。</dd>
+        <dt class="mono">4</dt><dd>回来粘贴，点保存并连接。</dd>
+      </div>
+      <div class="notice info" style="margin:14px 0 0">
+        凭证归口到配置管理 → 插件配置 → 1688 开放平台，本页连接弹窗为快捷入口；两处改的是同一条记录。
+      </div>
+      <div class="hint" style="margin-top:8px">已连接时可点「测试连接」，试搜有结果才算通。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mConn')">关闭</button>
+      <button class="btn" onclick="Shell.toast('连接正常，试搜返回 48 条','ok')">测试连接</button>
+      <button class="btn primary" onclick="Shell.closeModal('mConn');Shell.toast('已保存连接信息：写入插件配置 1688 开放平台','ok')">保存并连接</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 筛选弹窗 ================= -->
+<div class="mask" id="mFilter">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd"><h3>筛选货源</h3><button class="x-close" onclick="Shell.closeModal('mFilter')">×</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label class="label">价格区间（元）</label>
+        <div class="row tight" style="gap:8px">
+          <input class="input" placeholder="最低" value="10">
+          <span class="dim">—</span>
+          <input class="input" placeholder="最高" value="30">
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">商品类目</label>
+        <input class="input" placeholder="不知道就留空；知道编号再填，多个用逗号分隔">
+      </div>
+      <div class="field" style="margin-bottom:6px">
+        <label class="label">服务与货源</label>
+        <label class="check"><input type="checkbox" checked>48小时发货</label>
+        <label class="check"><input type="checkbox">7天包换</label>
+        <label class="check"><input type="checkbox">实力商家</label>
+        <label class="check"><input type="checkbox" checked>跨境潜力</label>
+        <label class="check"><input type="checkbox">批发团</label>
+        <label class="check"><input type="checkbox">精选货源</label>
+        <label class="check"><input type="checkbox" checked>一件代发</label>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mFilter')">关闭</button>
+      <button class="btn" onclick="Shell.toast('已重置筛选条件','ok')">重置</button>
+      <button class="btn primary" onclick="Shell.closeModal('mFilter');Shell.toast('已应用筛选：返回 48 条结果','ok')">应用筛选</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 采购操作确认 ================= -->
+<div class="mask" id="mOp">
+  <div class="modal" style="width:540px">
+    <div class="modal-hd"><h3>确认执行：<span id="c88OpName">创建采购单</span></h3><span class="badge warn">会改动</span><button class="x-close" onclick="Shell.closeModal('mOp')">×</button></div>
+    <div class="modal-bd">
+      <div class="notice warn" style="margin-top:0">
+        <span class="n-title">注意</span>这个动作会在 1688 侧产生真实变更，不能在本页面撤销。
+      </div>
+      <label class="check" style="margin-bottom:10px"><input type="checkbox" id="c88OpCk">我已核对商品、数量与金额，确认执行。</label>
+      <div class="field">
+        <label class="label">输入操作名确认</label>
+        <input class="input" id="c88OpInput" placeholder="输入「创建采购单」">
+        <div class="hint">输入须与操作名一致，才可提交。</div>
+      </div>
+      <div class="hint warn">需要上传文件的动作：当前页面还不能选文件，为避免误以为已上传，这里先不提交。请到 1688 后台完成上传。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mOp')">取消</button>
+      <button class="btn danger" onclick="C88.opConfirm()">确认执行</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+<script>
+window.C88 = (function () {
+  function panels() { return document.querySelectorAll('[data-pane]'); }
+
+  function tab(name, el) {
+    Array.prototype.forEach.call(panels(), function (p) { p.style.display = 'none'; });
+    var target = document.getElementById('p-' + name);
+    if (target) target.style.display = '';
+    Array.prototype.forEach.call(document.querySelectorAll('.tab[data-panel]'), function (t) {
+      t.classList.toggle('active', t.getAttribute('data-panel') === name);
+    });
+    if (el) el.blur();
+  }
+
+  function toggle() {
+    var n = document.querySelectorAll('[data-pick]:checked').length;
+    var c = document.getElementById('c88Count');
+    var b = document.getElementById('c88AddBtn');
+    if (c) c.textContent = n;
+    if (b) b.textContent = '加入候选池（' + n + ' 件）';
+  }
+
+  function clearSel() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pick]'), function (c) { c.checked = false; });
+    toggle();
+    Shell.toast('已清空选择', 'ok');
+  }
+
+  function addPool() {
+    var picks = document.querySelectorAll('[data-pick]:checked');
+    if (!picks.length) { Shell.toast('还没有勾选货源；勾选后再加入候选池', 'warn'); return; }
+    var blocked = 0;
+    Array.prototype.forEach.call(picks, function (p) {
+      if (p.getAttribute('data-title') === '标题待补') blocked++;
+    });
+    var added = picks.length - blocked;
+    if (blocked && added) {
+      Shell.toast('有 ' + blocked + ' 条缺明文标题暂不能加入；其余 ' + added + ' 条已入池', 'warn', 4200);
+    } else if (blocked) {
+      Shell.toast('这 ' + blocked + ' 条缺明文标题，暂不能加入；先补全标题再试', 'warn');
+    } else {
+      Shell.toast('已加入候选池（' + picks.length + ' 件）：重复编号按幂等更新，不新增', 'ok');
+    }
+    Array.prototype.forEach.call(picks, function (p) {
+      if (p.getAttribute('data-title') !== '标题待补') p.checked = false;
+    });
+    toggle();
+  }
+
+  function sort(el) {
+    Array.prototype.forEach.call(el.parentNode.querySelectorAll('.chip'), function (c) { c.classList.remove('active'); });
+    el.classList.add('active');
+    Shell.toast('已按「' + el.textContent.trim() + '」排序', 'ok');
+  }
+
+  function search() {
+    var q = document.getElementById('c88Q');
+    var kw = q && q.value.trim();
+    if (!kw) { Shell.toast('先输入商品词，比如：折叠椅 / 收纳盒', 'warn'); return; }
+    Shell.toast('已搜索「' + kw + '」：返回 48 条真实货源', 'ok');
+  }
+
+  function refresh() { Shell.toast('已刷新：返回 48 条结果，缓存未过期', 'ok'); }
+
+  function applyFilter() {
+    tab('find', document.querySelector('[data-panel=find]'));
+    Shell.toast('已应用筛选：¥10–30 · 48小时发货 · 一件代发，返回 48 条', 'ok');
+  }
+
+  function openDetail() { Shell.openDrawer('dDetail'); }
+
+  function syncFav() {
+    Shell.toast('同步中：读取收藏夹 1–3 页…', 'ok');
+    setTimeout(function () {
+      Shell.toast('已同步 12 条：新增 8、更新 3、跳过 1。候选池已刷新。', 'ok', 4200);
+    }, 900);
+  }
+
+  function openOp(name) {
+    var t = document.getElementById('c88OpName');
+    var i = document.getElementById('c88OpInput');
+    var ck = document.getElementById('c88OpCk');
+    if (t) t.textContent = name;
+    if (i) { i.value = ''; i.setAttribute('placeholder', '输入「' + name + '」'); }
+    if (ck) ck.checked = false;
+    Shell.openModal('mOp');
+  }
+
+  function opConfirm() {
+    var name = document.getElementById('c88OpName').textContent;
+    var val = (document.getElementById('c88OpInput').value || '').trim();
+    var ck = document.getElementById('c88OpCk').checked;
+    if (!ck) { Shell.toast('请先勾选「我已核对…确认执行」', 'warn'); return; }
+    if (val !== name) { Shell.toast('操作名不一致：请输入「' + name + '」', 'warn'); return; }
+    Shell.closeModal('mOp');
+    Shell.toast('已提交「' + name + '」：仅记录调用，结果见最近一次结果', 'ok');
+  }
+
+  function opsResult(name) {
+    var box = document.getElementById('c88OpsBox');
+    var t = document.getElementById('c88OpsTime');
+    if (box) {
+      box.className = '';
+      box.style.padding = '0';
+      box.style.border = '0';
+      box.style.textAlign = 'left';
+      box.innerHTML = '<div class="kv" style="grid-template-columns:96px minmax(0,1fr)">' +
+        '<dt>调用功能</dt><dd>' + name + '</dd>' +
+        '<dt>返回</dt><dd>1688 返回 0 条，不补演示数据。</dd>' +
+        '<dt>原始返回</dt><dd class="mono">' + name + '_return_20261130_1742.json</dd>' +
+        '</div>';
+    }
+    if (t) t.textContent = '17:42 · ' + name;
+    Shell.toast('已拉取「' + name + '」：返回 0 条', 'warn');
+  }
+
+  function poolChip(el) {
+    var box = el.parentNode;
+    Array.prototype.forEach.call(box.querySelectorAll('.chip'), function (c) { c.classList.remove('active'); });
+    el.classList.add('active');
+    var name = el.textContent.replace(/\s*\d+\s*$/, '').trim();
+    Shell.toast('已切换到「' + name + '」', 'ok');
+  }
+
+  function clearChips() {
+    var box = document.getElementById('c88Chips');
+    if (box) Array.prototype.forEach.call(box.querySelectorAll('.chip'), function (c) { c.remove(); });
+    Shell.toast('已清除全部筛选条件', 'ok');
+  }
+
+  return {
+    tab: tab, toggle: toggle, clearSel: clearSel, addPool: addPool, sort: sort,
+    search: search, refresh: refresh, applyFilter: applyFilter, openDetail: openDetail,
+    syncFav: syncFav, openOp: openOp, opConfirm: opConfirm, opsResult: opsResult,
+    clearChips: clearChips, poolChip: poolChip
+  };
+})();
+</script>
+</body>
+</html>

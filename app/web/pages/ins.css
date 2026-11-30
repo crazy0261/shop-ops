@@ -1,0 +1,525 @@
+/* ins 采集台 · Instagram 原生版式
+   白底、细线、黑字、单一蓝动作；网格 3 列方图，信息流单列 470。
+   工作台色板只保留在顶部导航与侧栏，页面内部按 IG 的克制风格走。 */
+
+:root {
+  --ig-blue: #0095f6;
+  --ig-blue-dark: #1877f2;
+  --ig-ink: #262626;
+  --ig-line: #dbdbdb;
+  --ig-line-soft: #efefef;
+  --ig-muted: #8e8e8e;
+}
+
+.ins-app {
+  background: #fff;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 0 60px;
+  color: var(--ig-ink);
+}
+[hidden] { display: none !important; }
+
+/* ---------------- 顶栏 ---------------- */
+.ig-bar {
+  position: sticky; top: var(--nav-h, 60px); z-index: 20;
+  display: flex; align-items: center; gap: 20px;
+  height: 60px; padding: 0 16px;
+  background: #fff; border-bottom: 1px solid var(--ig-line-soft);
+}
+.ig-brand { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.ig-brand svg { width: 22px; height: 22px; fill: none; stroke: var(--ig-ink); stroke-width: 1.7; }
+.ig-word { font-family: var(--serif); font-size: 20px; letter-spacing: .01em; color: var(--ig-ink); }
+
+.ig-search {
+  flex: 1 1 auto; max-width: 340px; display: flex; align-items: center; gap: 8px;
+  height: 34px; padding: 0 12px; background: var(--ig-line-soft); border-radius: 8px;
+}
+.ig-search svg { width: 14px; height: 14px; fill: none; stroke: #7a7a7a; stroke-width: 1.8; flex: 0 0 auto; }
+.ig-search input {
+  flex: 1; border: 0; background: transparent; outline: none;
+  font: inherit; font-size: 13px; color: var(--ig-ink);
+}
+.ig-search input::placeholder { color: #9a9a9a; }
+
+.ig-bar-actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.ig-session { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ig-muted); white-space: nowrap; }
+.ig-session i { width: 7px; height: 7px; border-radius: 50%; background: #c7c7c7; display: block; }
+.ig-session[data-tone="ok"] { color: #2f6b45; }
+.ig-session[data-tone="ok"] i { background: #3f9b5f; }
+.ig-session[data-tone="warn"] { color: #8a651f; }
+.ig-session[data-tone="warn"] i { background: #d9a03a; }
+.ig-session[data-tone="bad"] { color: #8c3a32; }
+.ig-session[data-tone="bad"] i { background: #c0453a; }
+
+.ig-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border: 0; background: none; border-radius: 6px;
+  color: var(--ig-ink); cursor: pointer; text-decoration: none;
+}
+.ig-icon:hover { background: var(--ig-line-soft); }
+.ig-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+/* ---------------- 个人主页头 ---------------- */
+.ig-profile { display: flex; gap: 40px; padding: 30px 24px 22px; align-items: center; }
+.ig-avatar-wrap { display: none; }
+.ig-avatar {
+  width: 112px; height: 112px; border-radius: 50%;
+  background: conic-gradient(from 200deg, #f0c371, #dd7a5f, #c85f62, #e8ad55, #f0c371);
+  padding: 4px; flex: 0 0 auto;
+}
+.ig-avatar > * {
+  width: 100%; height: 100%; border-radius: 50%; background: #fff;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  font-family: var(--serif); font-size: 28px; color: var(--ig-ink);
+}
+.ig-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+
+.ig-profile-main { flex: 1; min-width: 0; }
+.ig-name-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.ig-name-row h1 { font-size: 26px; font-weight: 500; color: var(--ig-ink); margin: 0; letter-spacing: .01em; }
+
+.ig-btn {
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--ig-ink);
+  background: var(--ig-line-soft); border: 0; border-radius: 8px;
+  padding: 7px 16px; cursor: pointer;
+}
+.ig-btn:hover { background: #e3e3e3; }
+.ig-btn.primary { color: #fff; background: var(--ig-blue); }
+.ig-btn.primary:hover { background: var(--ig-blue-dark); }
+.ig-btn.small { padding: 6px 12px; font-size: 12px; }
+.ig-btn:disabled { opacity: .5; cursor: wait; }
+
+.ig-stats { display: flex; gap: 34px; margin-bottom: 12px; }
+.ig-stat { font-size: 14px; color: var(--ig-muted); }
+.ig-stat b { display: inline; font-size: 15px; color: var(--ig-ink); font-weight: 600; margin-right: 4px; }
+
+.ig-bio { font-size: 13px; line-height: 1.65; color: #6b6b6b; margin: 0; max-width: 620px; }
+.ig-bio b { color: var(--ig-ink); }
+
+/* ---------------- 页签 ---------------- */
+.ig-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--ig-line-soft);
+  border-bottom: 1px solid var(--ig-line-soft);
+  margin-bottom: 4px;
+}
+.ig-tabs button {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  height: 50px; background: none; border: 0; border-bottom: 1px solid transparent;
+  margin-bottom: -1px; cursor: pointer; color: var(--ig-muted);
+  font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600;
+}
+.ig-tabs svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.ig-tabs button.on { color: var(--ig-ink); border-bottom-color: var(--ig-ink); }
+
+/* ---------------- 样本区 ---------------- */
+.ig-samples-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 10px 16px 8px; }
+.ig-view-tabs { display: flex; gap: 2px; }
+.ig-view-tabs button {
+  width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+  background: none; border: 0; border-radius: 6px; cursor: pointer; color: #b3b3b3;
+}
+.ig-view-tabs button.on { color: var(--ig-ink); }
+.ig-view-tabs button:hover { color: var(--ig-ink); }
+.ig-view-tabs svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+
+.ig-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ig-mini {
+  font: inherit; font-size: 12px; color: var(--ig-ink);
+  background: #fff; border: 1px solid var(--ig-line); border-radius: 6px;
+  padding: 5px 8px; outline: none; max-width: 100%;
+}
+.ig-mini.wide { flex: 1; }
+.ig-mini:focus { border-color: var(--ig-muted); }
+.ig-text-btn {
+  font: inherit; font-size: 12px; font-weight: 600; color: var(--ig-blue);
+  background: none; border: 0; padding: 5px 8px; cursor: pointer;
+}
+.ig-text-btn:hover { text-decoration: underline; }
+.ig-count { font-size: 11.5px; color: var(--ig-muted); letter-spacing: .04em; }
+.ig-samples-head .spacer { flex: 1; }
+
+.ig-import-row { display: flex; gap: 8px; align-items: center; padding: 8px 16px 12px; }
+.ig-error { margin: 10px 16px; padding: 10px 12px; border: 1px solid #f0c9c2; background: #fdf3f1; border-radius: 8px; font-size: 12px; color: #8c3a32; }
+
+/* 网格：3 列方图，IG 个人主页比例 */
+.ins-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 0 4px; }
+.ins-tile {
+  position: relative; background: #f2f2f2; border: 0; padding: 0;
+  aspect-ratio: 1 / 1; overflow: hidden; cursor: pointer; text-align: left;
+}
+.ins-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ins-tile .noimg { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--ig-muted); font-size: 11px; padding: 10px; text-align: center; }
+.ins-tile .type, .ins-tile .ratio, .ins-tile .flag { display: none; }
+.ins-tile .ov {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 20px;
+  background: rgba(0, 0, 0, .42); color: #fff; font-size: 13px; font-weight: 600;
+  opacity: 0; transition: opacity .15s;
+}
+.ins-tile:hover .ov, .ins-tile:focus-visible .ov { opacity: 1; }
+.ins-tile .ov span { display: inline-flex; align-items: center; gap: 5px; }
+.ins-tile .ov svg { width: 15px; height: 15px; fill: currentColor; stroke: none; }
+.ins-tile .row-main { display: none; }
+
+/* 信息流：单列 470，像 IG 首页 */
+.ins-grid.is-feed { grid-template-columns: minmax(0, 470px); justify-content: center; gap: 18px; padding: 8px 0 0; }
+.ins-grid.is-feed .ins-tile {
+  aspect-ratio: auto; overflow: visible; background: #fff;
+  border: 1px solid var(--ig-line-soft); border-radius: 8px;
+  display: flex; flex-direction: column;
+}
+.ins-grid.is-feed .ins-tile .ov { display: none; }
+.ins-grid.is-feed .tile-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.ins-grid.is-feed .tile-head .ava {
+  width: 32px; height: 32px; border-radius: 50%; background: #efefef;
+  display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+  color: var(--ig-ink); overflow: hidden; flex: 0 0 auto;
+}
+.ins-grid.is-feed .tile-head .ava img { width: 100%; height: 100%; object-fit: cover; }
+.ins-grid.is-feed .tile-head .who { min-width: 0; flex: 1; }
+.ins-grid.is-feed .tile-head .who b { display: block; font-size: 13px; color: var(--ig-ink); }
+.ins-grid.is-feed .tile-head .who span { font-size: 10.5px; color: var(--ig-muted); }
+.ins-grid.is-feed .tile-media { aspect-ratio: 4 / 5; background: #f2f2f2; }
+.ins-grid.is-feed .tile-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ins-grid.is-feed .tile-media .noimg { height: 100%; display: flex; align-items: center; justify-content: center; color: var(--ig-muted); font-size: 11px; }
+.ins-grid.is-feed .tile-acts { display: flex; align-items: center; gap: 14px; padding: 10px 12px 4px; }
+.ins-grid.is-feed .tile-acts svg { width: 20px; height: 20px; fill: none; stroke: var(--ig-ink); stroke-width: 1.7; }
+.ins-grid.is-feed .tile-acts .spacer { flex: 1; }
+.ins-grid.is-feed .tile-likes { padding: 2px 12px; font-size: 13px; font-weight: 600; color: var(--ig-ink); }
+.ins-grid.is-feed .tile-cap { padding: 4px 12px 0; font-size: 12.5px; line-height: 1.55; color: #4b4b4b; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ins-grid.is-feed .tile-cap b { color: var(--ig-ink); }
+.ins-grid.is-feed .tile-time { padding: 6px 12px 12px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ig-muted); }
+
+/* 列表 */
+.ins-grid.is-list { grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--ig-line-soft); padding: 0; }
+.ins-grid.is-list .ins-tile { aspect-ratio: auto; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--ig-line-soft); background: #fff; }
+.ins-grid.is-list .ins-tile img, .ins-grid.is-list .ins-tile .noimg, .ins-grid.is-list .tile-media { width: 64px; height: 64px; border-radius: 4px; }
+.ins-grid.is-list .ins-tile .ov { display: none; }
+.ins-grid.is-list .row-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ins-grid.is-list .row-title { font-size: 12.5px; color: var(--ig-ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ins-grid.is-list .row-sub, .ins-grid.is-list .row-metrics { font-size: 11px; color: var(--ig-muted); }
+.ins-grid.is-list .row-metrics b { color: var(--ig-ink); }
+
+.ig-more { padding: 18px; text-align: center; }
+
+/* ---------------- 采集集 ---------------- */
+.ig-highlights { display: flex; gap: 26px; overflow-x: auto; padding: 24px 24px 8px; }
+.ig-hl { flex: 0 0 auto; width: 104px; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ig-hl .ring {
+  width: 82px; height: 82px; border-radius: 50%; padding: 3px;
+  background: conic-gradient(from 200deg, #f0c371, #dd7a5f, #c85f62, #e8ad55, #f0c371);
+}
+.ig-hl .ring > span {
+  width: 100%; height: 100%; border-radius: 50%; background: #fff;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.ig-hl .ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.ig-hl .num { font-family: var(--v3-mono); font-size: 18px; color: var(--ig-ink); }
+.ig-hl .label { font-size: 12px; color: var(--ig-ink); max-width: 104px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.ig-hl .sub { font-size: 10.5px; color: var(--ig-muted); }
+.ig-hl.active .ring { background: conic-gradient(from 200deg, #c9a66b, #8c3a32, #c9a66b); }
+.ig-hl.is-running .ring { animation: ig-pulse 1.4s ease-in-out infinite; }
+@keyframes ig-pulse { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+
+.ig-collection-list { padding: 8px 24px 24px; display: grid; gap: 10px; }
+.ig-collection-row {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  padding: 12px 14px; border: 1px solid var(--ig-line-soft); border-radius: 10px; background: #fff;
+}
+.ig-collection-row .cover { width: 56px; height: 56px; border-radius: 8px; background: #f2f2f2; overflow: hidden; }
+.ig-collection-row .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ig-collection-row .title { font-size: 13px; color: var(--ig-ink); font-weight: 600; }
+.ig-collection-row .meta { font-size: 11px; color: var(--ig-muted); margin-top: 3px; }
+.ig-collection-row .bar { height: 3px; background: #eee; border-radius: 2px; margin-top: 7px; overflow: hidden; }
+.ig-collection-row .bar i { display: block; height: 100%; background: var(--ig-blue); }
+.ig-collection-row .go { font-size: 12px; color: var(--ig-blue); background: none; border: 0; cursor: pointer; font-weight: 600; }
+.ig-empty-note { padding: 40px 24px; text-align: center; color: var(--ig-muted); font-size: 13px; }
+
+/* ---------------- 采集表单 ---------------- */
+.ig-collect-card { max-width: 680px; margin: 28px auto 0; padding: 26px; border: 1px solid var(--ig-line-soft); border-radius: 12px; }
+.ig-seg { display: inline-flex; background: var(--ig-line-soft); border-radius: 8px; padding: 3px; margin-bottom: 10px; }
+.ig-seg button { font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ig-muted); background: none; border: 0; border-radius: 6px; padding: 7px 16px; cursor: pointer; }
+.ig-seg button.on { background: #fff; color: var(--ig-ink); }
+.ig-help { font-size: 11.5px; color: var(--ig-muted); line-height: 1.6; margin: 0 0 10px; }
+.ig-textarea { width: 100%; min-height: 84px; resize: vertical; font: inherit; font-size: 13px; line-height: 1.6; padding: 10px 12px; border: 1px solid var(--ig-line); border-radius: 8px; outline: none; }
+.ig-textarea:focus { border-color: var(--ig-muted); }
+.ig-collect-row { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 12px; margin: 12px 0; }
+.ig-collect-row label { display: flex; flex-direction: column; gap: 5px; }
+.ig-collect-row label span { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ig-muted); }
+.ig-collect-actions { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.ig-note { margin-top: 16px; padding: 12px 14px; border-radius: 8px; background: #fdf6e7; border: 1px solid #f0dcaa; font-size: 12px; line-height: 1.65; color: #7a5a12; }
+.ig-note.soft { max-width: 680px; margin: 18px auto; background: #fafafa; border-color: var(--ig-line-soft); color: #555; }
+.ig-note b { color: var(--ig-ink); }
+.ig-note code { font-family: var(--v3-mono); font-size: 11px; background: #fff; padding: 1px 5px; border-radius: 3px; border: 1px solid #eadcc0; }
+
+/* 采集任务 */
+.ins-task { border: 1px solid var(--ig-line-soft); border-radius: 8px; padding: 10px 12px; background: #fafafa; margin-top: 12px; }
+.ins-task.bad { border-color: #f0c9c2; background: #fdf3f1; }
+.ins-task-head { display: flex; align-items: baseline; gap: 10px; font-size: 12px; }
+.ins-task-head b { color: var(--ig-ink); }
+.ins-task-head span { color: var(--ig-muted); font-size: 11px; }
+.ins-task-bar { height: 3px; background: #eee; border-radius: 2px; overflow: hidden; margin-top: 8px; }
+.ins-task-bar i { display: block; height: 100%; background: var(--ig-blue); transition: width .4s ease; }
+.ins-task.bad .ins-task-bar i { background: #c0453a; }
+.ins-task-err { margin-top: 10px; display: grid; gap: 5px; font-size: 11.5px; color: #8c3a32; }
+.ins-task-err span { color: var(--ig-muted); }
+
+/* ---------------- 帖子分离视图 ---------------- */
+.ins-modal { position: fixed; inset: 0; z-index: 60; display: none; }
+.ins-modal.open { display: block; }
+.ins-modal-mask { position: absolute; inset: 0; background: rgba(0, 0, 0, .78); }
+.ins-post {
+  position: relative; z-index: 2; margin: 5vh auto; width: min(1120px, 94vw); height: 88vh;
+  background: #fff; border-radius: 4px; display: grid;
+  grid-template-columns: minmax(0, 1.35fr) 392px; overflow: hidden;
+}
+.ins-post-media { background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ins-post-media img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.ins-post-media .noimg { color: #8b929a; font-size: 12px; }
+.ins-post-side { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--ig-line-soft); }
+.ins-post-head { display: flex; align-items: center; gap: 10px; padding: 14px; border-bottom: 1px solid var(--ig-line-soft); }
+.ins-avatar { width: 34px; height: 34px; border-radius: 50%; background: #efefef; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--ig-ink); overflow: hidden; text-transform: uppercase; }
+.ins-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ins-post-head .who { min-width: 0; }
+.ins-post-head .who b { display: block; font-size: 12.5px; color: var(--ig-ink); }
+.ins-post-head .who span { font-size: 10.5px; color: var(--ig-muted); }
+.ins-post-head .spacer { flex: 1; }
+.ins-post-body { flex: 1; overflow-y: auto; padding: 14px; }
+.ins-post-foot { border-top: 1px solid var(--ig-line-soft); padding: 11px 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+.ins-caption { font-size: 13px; line-height: 1.6; color: #4b4b4b; white-space: pre-wrap; word-break: break-word; }
+.ins-metrics { display: flex; gap: 16px; margin: 12px 0 4px; }
+.ins-metrics .m { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #4b4b4b; }
+.ins-metrics .m svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.ins-metrics .m b { color: var(--ig-ink); font-size: 14px; }
+.ins-post-date { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ig-muted); margin: 8px 0 14px; }
+.ins-sec-title { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ig-muted); margin: 16px 0 8px; }
+.ins-kv { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px 10px; font-size: 12px; }
+.ins-kv .k { color: var(--ig-muted); }
+.ins-kv .v { color: #4b4b4b; word-break: break-all; }
+.ins-kv .v a { color: var(--ig-ink); text-decoration: underline; }
+.ins-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.ins-table th { text-align: left; font-weight: 600; color: var(--ig-muted); padding: 5px 6px; border-bottom: 1px solid var(--ig-line); font-size: 10px; text-transform: uppercase; }
+.ins-table td { padding: 6px; border-bottom: 1px solid var(--ig-line-soft); color: #4b4b4b; }
+.ins-table td.num { text-align: right; font-family: var(--v3-mono); }
+.ins-rights { display: grid; gap: 8px; }
+.ins-rights select, .ins-rights input { font: inherit; font-size: 12px; padding: 7px 9px; border: 1px solid var(--ig-line); border-radius: 6px; background: #fff; color: var(--ig-ink); width: 100%; }
+.ins-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 3px; font-size: 10px; border: 1px solid var(--ig-line); background: #fafafa; color: #555; }
+.ins-badge.ref { border-color: #f0dcaa; background: #fdf6e7; color: #7a5a12; }
+.ins-badge.own { border-color: #c8dcc9; background: #f0f7f0; color: #2f6b45; }
+.ins-badge.unk { border-color: #f0c9c2; background: #fdf3f1; color: #8c3a32; }
+
+@media (max-width: 900px) {
+  .ig-profile { flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px 16px 16px; }
+  .ig-avatar { width: 84px; height: 84px; }
+  .ig-stats { gap: 20px; }
+  .ig-bar { gap: 10px; padding: 0 10px; }
+  .ig-word { font-size: 17px; }
+  .ins-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ig-collect-row { grid-template-columns: 1fr 1fr; }
+  .ig-collect-card { margin: 18px 12px 0; padding: 18px; }
+  .ins-post { grid-template-columns: 1fr; grid-template-rows: 46vh 1fr; height: 92vh; }
+  .ins-post-side { border-left: 0; border-top: 1px solid var(--ig-line-soft); }
+}
+
+.ins-grid.is-feed .tile-type svg { width: 18px; height: 18px; fill: none; stroke: var(--ig-ink); stroke-width: 1.7; }
+
+/* ---------------- 去侧栏 + 页内指引 ---------------- */
+body.ins-no-rail { background: #fff; }
+body.ins-no-rail .page-shell {
+  display: block; background: #fff;
+  min-height: calc(100vh - var(--nav-h, 60px));
+}
+body.ins-no-rail .main { padding: 0; }
+
+.ig-flow {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  padding: 9px 24px 11px; border-bottom: 1px solid var(--ig-line-soft); background: #fff;
+}
+.ig-flow-label {
+  font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ig-muted); margin: 0 8px 0 0;
+}
+.ig-flow-step {
+  display: flex; align-items: center; gap: 8px; padding: 5px 8px;
+  border: 0; border-radius: 8px; background: none; cursor: pointer; text-align: left;
+}
+.ig-flow-step:hover { background: var(--ig-line-soft); }
+.ig-flow-step .n {
+  width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--ig-line);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11.5px; color: var(--ig-ink); background: #fff; flex: 0 0 auto;
+}
+.ig-flow-step .t b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ig-ink); line-height: 1.3; }
+.ig-flow-step .t span { display: block; font-size: 11px; color: var(--ig-muted); line-height: 1.35; }
+.ig-flow .spacer { flex: 1; }
+
+.ig-hint {
+  margin: 0; padding: 9px 24px; font-size: 11.5px; line-height: 1.65;
+  color: #6b6b6b; background: #fafafa; border-bottom: 1px solid var(--ig-line-soft);
+}
+.ig-hint b { color: var(--ig-ink); font-weight: 600; }
+
+.ig-collect-steps {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  margin: 0 0 16px; padding-bottom: 13px; border-bottom: 1px solid var(--ig-line-soft);
+  font-size: 11.5px; color: var(--ig-muted);
+}
+.ig-collect-steps b { color: var(--ig-ink); font-weight: 600; }
+.ig-collect-steps i { font-style: normal; color: #cfcfcf; }
+.ig-collect-steps span { color: var(--ig-muted); }
+
+.ig-empty-note p { margin: 0 0 14px; }
+
+/* ---------------- 使用说明弹层 ---------------- */
+.ins-guide {
+  position: relative; z-index: 2; margin: 4vh auto; width: min(760px, 92vw); max-height: 92vh;
+  background: #fff; border-radius: 6px; display: flex; flex-direction: column; overflow: hidden;
+}
+.ins-guide-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 18px;
+  padding: 20px 26px 14px; border-bottom: 1px solid var(--ig-line-soft);
+}
+.ins-guide-head .eyebrow {
+  display: block; font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--ig-muted); margin-bottom: 6px;
+}
+.ins-guide-head h2 { font-family: var(--serif); font-size: 21px; font-weight: 500; margin: 0; color: var(--ig-ink); }
+.ins-guide-body { overflow-y: auto; padding: 18px 26px 34px; font-size: 13px; line-height: 1.75; color: #333; }
+.ins-guide-body h3 {
+  font-size: 13px; font-weight: 700; color: var(--ig-ink); margin: 22px 0 8px;
+  padding-top: 14px; border-top: 1px solid var(--ig-line-soft);
+}
+.ins-guide-body h3:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.ins-guide-body p { margin: 0 0 10px; }
+.ins-guide-body .muted { color: var(--ig-muted); font-size: 12px; }
+.ins-guide-body code {
+  font-family: var(--v3-mono); font-size: 11.5px; background: #f5f5f5;
+  padding: 1px 5px; border-radius: 3px; border: 1px solid #ececec;
+}
+.guide-steps { margin: 0; padding-left: 18px; }
+.guide-steps li { margin-bottom: 10px; }
+.guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 6px 0 10px; }
+.guide-grid > div { border: 1px solid var(--ig-line-soft); border-radius: 8px; padding: 12px 14px; }
+.guide-grid b { display: block; font-size: 12.5px; margin-bottom: 6px; color: var(--ig-ink); }
+.guide-grid p { margin: 0; font-size: 12px; color: #555; }
+.guide-list { margin: 0; padding-left: 18px; }
+.guide-list li { margin-bottom: 6px; }
+.guide-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+.guide-table th, .guide-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--ig-line-soft); vertical-align: top; }
+.guide-table th { color: var(--ig-muted); font-weight: 600; font-size: 11px; border-bottom-color: var(--ig-line); }
+.guide-table td code { white-space: nowrap; }
+@media (max-width: 720px) {
+  .guide-grid { grid-template-columns: 1fr; }
+  .ig-flow-step .t span { display: none; }
+}
+
+/* ---------------- 说人话版：排版与文案微调 ---------------- */
+.ig-tabs button { font-size: 13px; letter-spacing: .04em; text-transform: none; height: 48px; }
+.ig-tabs svg { width: 15px; height: 15px; }
+
+.ig-bio span { display: block; margin-top: 5px; font-size: 12px; color: #9a9a9a; }
+
+.ins-grid { gap: 3px; padding: 0 3px; }
+
+.ig-filters .ig-mini {
+  appearance: none; -webkit-appearance: none;
+  border: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 3px center;
+  padding: 6px 20px 6px 6px; font-size: 12.5px; color: #5a5a5a;
+}
+.ig-filters .ig-mini:hover { color: var(--ig-ink); }
+.ig-count { font-size: 12px; color: #9a9a9a; }
+
+.ig-onboard {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 11px 24px; background: #f3f8ff; border-bottom: 1px solid #e4edfa;
+  font-size: 13px; color: #33506e;
+}
+.ig-onboard p { margin: 0; flex: 1; min-width: 240px; }
+.ig-onboard b { color: #1d3a57; font-weight: 600; }
+.ig-onboard-x {
+  width: 26px; height: 26px; border: 0; border-radius: 6px; background: none;
+  color: #7c92a8; font-size: 16px; line-height: 1; cursor: pointer;
+}
+.ig-onboard-x:hover { background: #e6f0fd; color: #33506e; }
+
+.ig-link {
+  font: inherit; font-size: 12.5px; color: var(--ig-blue); background: none;
+  border: 0; padding: 0; cursor: pointer; text-decoration: none;
+}
+.ig-link:hover { text-decoration: underline; }
+
+.ig-collect-card { max-width: 640px; padding: 24px; margin-top: 24px; }
+.ig-help { font-size: 12.5px; color: #7a7a7a; line-height: 1.65; margin: 0 0 12px; }
+
+.ig-field { display: block; }
+.ig-field > span { display: block; font-size: 12.5px; color: #444; margin-bottom: 6px; }
+.ig-field > i { display: block; font-style: normal; font-size: 11px; color: #9e9e9e; margin-top: 4px; }
+.ig-textarea { font-size: 13.5px; min-height: 92px; border-color: #e2e2e2; }
+.ig-collect-row { grid-template-columns: .9fr .9fr 1.4fr; gap: 14px; margin: 16px 0; }
+.ig-mini { border-color: #e2e2e2; }
+.ig-btn.primary.lg { padding: 10px 24px; font-size: 13.5px; border-radius: 8px; }
+.ig-collect-actions { margin-top: 4px; }
+.ig-collect-actions .ig-help { margin: 0; }
+.ig-footline {
+  margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--ig-line-soft);
+  font-size: 11.5px; color: #9a9a9a;
+}
+
+.guide-code {
+  margin: 8px 0; padding: 10px 12px; background: #f7f7f7; border: 1px solid #eee;
+  border-radius: 8px; font-family: var(--v3-mono); font-size: 11.5px; line-height: 1.6;
+  color: #333; overflow-x: auto; white-space: pre;
+}
+.guide-table .code { display: block; margin-top: 2px; font-family: var(--v3-mono); font-size: 10px; color: #aaa; }
+.ins-field > span { display: block; font-size: 10.5px; color: var(--ig-muted); margin-bottom: 4px; }
+.ins-field { display: block; }
+
+.ig-note-sub { display: block; margin-top: 4px; font-size: 11.5px; color: #9a7d3e; }
+.ins-field { margin: 0; }
+
+.ig-bio { max-width: 680px; }
+.ig-filters .ig-mini { max-width: 172px; }
+
+.ig-textarea { min-height: 84px; }
+
+.ig-collect-card { margin-top: 16px; padding: 20px; }
+.ig-textarea { min-height: 68px; }
+.ig-collect-row { margin: 12px 0; }
+.ig-help { margin-bottom: 8px; }
+
+.ig-section-note { margin: 0; padding: 14px 24px 0; font-size: 12.5px; color: #8e8e8e; }
+
+/* ---------------- 连小号弹层 ---------------- */
+.ins-login {
+  position: relative; z-index: 2; margin: 9vh auto; width: min(410px, 92vw);
+  background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 18px 60px rgba(0,0,0,.25);
+}
+.ins-login-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding: 20px 24px 12px;
+}
+.ins-login-head .eyebrow { display: block; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--ig-muted); margin-bottom: 6px; }
+.ins-login-head h2 { font-family: var(--serif); font-size: 20px; font-weight: 500; margin: 0; color: var(--ig-ink); }
+.ins-login-body { padding: 4px 24px 22px; display: grid; gap: 12px; }
+.ins-login-lede { margin: 0; font-size: 12.5px; line-height: 1.7; color: #666; }
+.ins-login-body .ig-field > span { font-size: 12px; color: #555; margin-bottom: 5px; }
+.ins-login-body input {
+  width: 100%; font: inherit; font-size: 13px; color: var(--ig-ink);
+  padding: 9px 11px; border: 1px solid #dcdcdc; border-radius: 8px; outline: none; background: #fff;
+}
+.ins-login-body input:focus { border-color: #a8a8a8; }
+.ins-login-tip { margin: 2px 0 0; font-size: 11.5px; line-height: 1.6; color: #9a9a9a; }
+.ins-login-actions { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
+.ins-login-msg { font-size: 12px; line-height: 1.6; padding: 9px 11px; border-radius: 8px; border: 1px solid; }
+.ins-login-msg.bad { border-color: #f0c9c2; background: #fdf3f1; color: #8c3a32; }
+.ins-login-msg.warn { border-color: #f0dcaa; background: #fdf6e7; color: #7a5a12; }
+.ins-login-msg.ok { border-color: #c8dcc9; background: #f0f7f0; color: #2f6b45; }
+
+.ins-toast {
+  position: fixed; left: 50%; bottom: 38px; transform: translateX(-50%);
+  z-index: 80; max-width: 80vw; padding: 10px 16px; border-radius: 8px;
+  background: #262626; color: #fff; font-size: 12.5px; line-height: 1.5;
+  box-shadow: 0 8px 24px rgba(0,0,0,.2);
+}
+.ig-session[data-tone="warn"], .ig-session[data-tone="bad"] { cursor: pointer; }

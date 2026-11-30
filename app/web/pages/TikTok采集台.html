@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- 演示数据：前端写死，不依赖后端；加 ?live=1 可关闭 -->
+  <script src="/mock-data.js"></script>
+  <script src="/mock.js"></script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TikTok 采集台 · 采集与素材库 · 电商工作台</title>
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/v3.css" />
+<link rel="stylesheet" href="/collect.css" />
+<link rel="stylesheet" href="/ttlib.css" />
+  <link rel="stylesheet" href="/premium.css" />
+  <link rel="stylesheet" href="/soft.css" />
+<link rel="stylesheet" href="/pages/tt-merge.css" />
+</head>
+<body class="tt-body" data-nav-active="tiktok-collect" data-rail-active="tiktok-collect">
+<div class="page-shell">
+  <aside id="rail" aria-label="分区导航"></aside>
+  <main class="main tt-main">
+    <div class="tt-wrap">
+      <header class="tt-hero">
+        <div class="tt-hero-main">
+          <div class="tt-eyebrow">TIKTOK COLLECT · SNAPSHOT &amp; LIBRARY</div>
+          <h1 class="tt-title">TikTok 采集台</h1>
+          <p class="tt-lede">采集条目与封面素材库合并在这一页：公开快照入库只存元数据与封面，不补 0、不下载原片；看完素材再回采集收件箱扩量。</p>
+          <div class="tt-statline" id="statline" aria-live="polite"></div>
+        </div>
+        <div class="tt-hero-actions">
+          <button class="tt-btn primary" id="btn-import" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            导入快照
+          </button>
+          <button class="tt-btn ghost" id="btn-url" type="button" aria-disabled="true" title="当前版本未接入单链接采集；请使用快照导入">单链接 · 未接入</button>
+          <div class="tt-viewtoggle" id="view-toggle" aria-label="视图切换">
+            <button type="button" data-view="cards" class="on" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
+            </button>
+            <button type="button" data-view="table" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+          </div>
+          <button class="tt-btn ghost" id="btn-export" type="button">导出 CSV</button>
+        </div>
+      </header>
+
+      <div class="tt-searchrow">
+        <label class="tt-search" for="q">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="q" type="search" autocomplete="off" placeholder="搜索视频标题、作者、商品、类目、hashtag" />
+          <kbd>/</kbd>
+        </label>
+        <button class="tt-btn filter" id="btn-filter" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+          筛选 <span class="tt-filter-count" id="filter-count" hidden>0</span>
+        </button>
+        <div class="tt-items-meta" id="items-meta"></div>
+      </div>
+
+      <div class="tt-chips-wrap" id="chips-wrap">
+        <div class="tt-chips" id="chips" aria-label="快捷筛选"></div>
+      </div>
+
+      <div class="tt-tabs" role="tablist" aria-label="采集台视图">
+        <button class="tt-tab on" type="button" role="tab" data-tab="items" aria-selected="true">采集条目 <span class="tt-count" id="tab-count-items">—</span></button>
+        <button class="tt-tab" type="button" role="tab" data-tab="library" aria-selected="false">素材库 <span class="tt-count" id="tab-count-library">—</span></button>
+        <button class="tt-tab" type="button" role="tab" data-tab="groups" aria-selected="false">关键词组 <span class="tt-count" id="tab-count-groups">—</span></button>
+        <button class="tt-tab" type="button" role="tab" data-tab="snapshots" aria-selected="false">快照收件箱 <span class="tt-count" id="tab-count-snapshots">—</span></button>
+      </div>
+
+      <div id="notice" class="tt-notice" hidden></div>
+
+      <section id="view-items" class="tt-view">
+        <div id="items" class="tt-content" aria-live="polite"></div>
+        <div id="pager" class="tt-pager"></div>
+      </section>
+
+      <section id="view-groups" class="tt-view" hidden>
+        <div class="tt-section-head">
+          <div>
+            <h2>关键词组</h2>
+            <p>一轮一个关键词，按快照回填 collected / kept / dup；没有数据就留空。</p>
+          </div>
+          <button class="tt-btn" id="btn-group-new" type="button">＋ 新建关键词组</button>
+        </div>
+        <div id="groups" class="tt-content"></div>
+      </section>
+
+      <section id="view-snapshots" class="tt-view" hidden>
+        <div class="tt-section-head">
+          <div>
+            <h2>快照收件箱</h2>
+            <p id="snapshot-dir" class="tt-muted">扫描 data/collect 下的 JSON；导入前不写库。</p>
+          </div>
+          <div class="tt-section-actions">
+            <button class="tt-btn ghost" id="btn-rescan" type="button">重新扫描</button>
+            <button class="tt-btn" id="btn-backfill" type="button" title="只重试已有封面 URL，失败保留缺封面，不补占位图">重试封面</button>
+            <button class="tt-btn" id="btn-dedupe" type="button">重跑去重</button>
+            <button class="tt-btn primary" id="btn-import-2" type="button">导入快照</button>
+          </div>
+        </div>
+        <div id="snapshots" class="tt-content"></div>
+      </section>
+
+      <section id="view-library" class="tt-view" hidden>
+        <div class="tt-section-head tt-libhead">
+          <div>
+            <h2>素材库</h2>
+            <p>采集条目里已下载到本地的封面都在这一屏；点开看大图，原片去 TikTok，只做学习参考。</p>
+          </div>
+          <div class="tt-section-actions">
+            <span class="tt-items-meta" id="lib-meta">—</span>
+          </div>
+        </div>
+        <div id="lib-grid" class="ttl-grid" aria-live="polite"></div>
+        <div class="ttl-empty" id="lib-empty" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+          <h3>素材库还是空的</h3>
+          <p>先在「采集条目」导入一份快照，或给缺封面的条目补一次封面；有本地封面后这里才会出现。</p>
+          <button class="tt-btn" id="btn-lib-empty" type="button">去采集条目</button>
+        </div>
+        <p class="ttl-foot">只展示已下载到本地的封面；原片在 TikTok，仅学习参考，不二次发布。</p>
+      </section>
+
+      <footer class="tt-source-note">
+        <strong>数据口径</strong>
+        <span>快照来自 KOLSprite / TikTok 公开页面元数据；缺封面、缺商品卡、缺类目都按原样标注「待补 / 缺失」，不补 0、不拿占位图冒充。</span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="drawer-root"></div>
+
+<div class="ttl-viewer" id="lib-viewer" hidden>
+  <div class="ttl-viewer-bg" data-lib-close="1"></div>
+  <button class="ttl-nav prev" id="lib-btn-prev" type="button" aria-label="上一张">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
+  </button>
+  <button class="ttl-nav next" id="lib-btn-next" type="button" aria-label="下一张">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+  </button>
+  <button class="ttl-viewer-close" id="lib-btn-close" type="button" aria-label="关闭">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12" /></svg>
+  </button>
+  <div id="lib-viewer-stage"></div>
+</div>
+
+<script type="module" src="/pages/TikTok采集台.js"></script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+/* 产品发布队列 · 一张表 + 一个开始按钮
+ * 沿用 v3 色板：暖白 #F7F5F0 / 墨蓝 #16283C / 琥珀 #C9A66B。
+ * 禁渐变、禁投影；圆角最多 3px。
+ */
+
+/* 去掉左栏后 page-shell 只剩主区，别落到 220px 的第一列 */
+.queue-shell { display: block; grid-template-columns: none; }
+
+.pq-page {
+  width: min(1280px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 40px 0 56px;
+}
+
+/* ---------------- 页头 ---------------- */
+
+.pq-head { margin-bottom: 22px; }
+.pq-head .v3-eyebrow { margin-bottom: 8px; }
+.pq-head .v3-title { margin: 0 0 10px; }
+.pq-head .v3-lede { max-width: 760px; }
+
+/* ---------------- 控制条 ---------------- */
+
+.pq-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 14px 0;
+  border-top: 1px solid var(--v3-line);
+  border-bottom: 1px solid var(--v3-line);
+}
+
+.pq-pace {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--v3-muted);
+}
+
+.pq-pace .v3-select { height: 30px; padding: 0 8px; font-size: 12px; }
+
+.pq-counts {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--v3-muted);
+  letter-spacing: 0.02em;
+}
+
+.pq-num b {
+  font-family: var(--v3-mono);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--v3-ink);
+  margin-right: 4px;
+}
+
+.pq-num.is-problem b { color: var(--v3-bad); }
+
+.pq-mode {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--v3-line);
+  border-radius: 2px;
+  font-family: var(--v3-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--v3-muted);
+  background: var(--v3-surface-2);
+}
+
+.pq-mode.is-sandbox { color: var(--v3-warn); border-color: #e3d3ae; background: var(--v3-warn-soft); }
+
+/* ---------------- 状态提示 ---------------- */
+
+.pq-tip {
+  margin: 0;
+  padding: 12px 0 4px;
+  min-height: 20px;
+  font-size: 12px;
+  color: var(--v3-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+body.pq-running .pq-tip { color: var(--v3-ink-2); }
+
+/* ---------------- 表 ---------------- */
+
+.pq-list {
+  margin-top: 8px;
+  border: 1px solid var(--v3-line);
+  border-top: 2px solid var(--v3-ink);
+  border-radius: 3px;
+  background: var(--v3-surface);
+  overflow: hidden;
+}
+
+.pq-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+
+.pq-table th {
+  padding: 10px 10px;
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--v3-muted);
+  border-bottom: 1px solid var(--v3-line);
+  white-space: nowrap;
+}
+
+.pq-table td {
+  padding: 14px 10px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--v3-line-soft);
+}
+
+.pq-thumb-col { padding-left: 2px !important; }
+.pq-act-col { text-align: right; padding-right: 2px !important; white-space: nowrap; }
+
+.pq-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border: 1px solid var(--v3-line);
+  border-radius: 2px;
+  background: var(--v3-surface-2);
+}
+
+.pq-thumb.is-empty {
+  font-size: 10px;
+  color: var(--v3-muted);
+}
+
+.pq-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--v3-ink);
+  line-height: 1.45;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.pq-sub {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--v3-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pq-sku { font-family: var(--v3-mono); font-size: 12px; color: var(--v3-ink-2); }
+.pq-time { font-family: var(--v3-mono); font-size: 11px; color: var(--v3-muted); white-space: nowrap; }
+
+/* ---------------- 状态标签 ---------------- */
+
+.pq-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--v3-text);
+  white-space: nowrap;
+}
+
+.pq-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--v3-muted);
+}
+
+.pq-status.t-queue::before { background: var(--v3-amber); }
+.pq-status.t-queue { color: var(--v3-warn); }
+.pq-status.t-run::before { background: var(--v3-ink-2); animation: pq-pulse 1.4s ease-in-out infinite; }
+.pq-status.t-run { color: var(--v3-ink-2); }
+.pq-status.t-ok::before { background: var(--v3-ok); }
+.pq-status.t-ok { color: var(--v3-ok); }
+.pq-status.t-bad::before { background: var(--v3-bad); }
+.pq-status.t-bad { color: var(--v3-bad); }
+.pq-status.t-idle::before { background: #b9b2a2; }
+
+@keyframes pq-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+tr.t-bad .pq-title { color: var(--v3-bad); }
+
+/* ---------------- 按钮 ---------------- */
+
+#btn-run { min-width: 108px; }
+
+#btn-run.is-running {
+  background: var(--v3-ink);
+  border-color: var(--v3-ink);
+  color: var(--v3-bg);
+}
+
+#btn-run:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pq-act-col .v3-btn { margin-left: 6px; }
+.pq-act-col .v3-btn:first-child { margin-left: 0; }
+
+/* ---------------- 空态 ---------------- */
+
+.pq-empty {
+  padding: 56px 0 46px;
+  text-align: center;
+  border-bottom: none;
+}
+
+.pq-empty-k {
+  margin: 0 0 6px;
+  font-family: var(--v3-serif, Georgia, "Songti SC", serif);
+  font-size: 20px;
+  color: var(--v3-ink);
+}
+
+.pq-empty-s {
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  color: var(--v3-muted);
+}
+
+/* ---------------- 口径条 ---------------- */
+
+.pq-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--v3-muted);
+}
+
+.pq-foot span::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--v3-amber);
+}
+
+.pq-foot span:first-child::before { content: ""; margin: 0; }
+
+/* ---------------- 自适应 ---------------- */
+
+@media (max-width: 1180px) {
+  .pq-page { width: calc(100% - 40px); }
+  .pq-counts { gap: 12px; }
+}
+
+@media (max-width: 1020px) {
+  .pq-table { table-layout: auto; }
+  .pq-time { display: none; }
+  .pq-table th:nth-child(5) { display: none; }
+  .pq-table col:nth-child(5) { display: none; }
+}
+
+@media (max-width: 860px) {
+  .pq-page { width: calc(100% - 28px); padding-top: 28px; }
+  .pq-bar { gap: 12px; }
+  .pq-counts { margin-left: 0; width: 100%; }
+  .pq-act-col { padding-right: 0 !important; }
+  .pq-table th:nth-child(3), .pq-table td:nth-child(3) { display: none; }
+  .pq-table col:nth-child(3) { display: none; }
+}
+
+/* 空队列的入队路径：三步说明，平铺细线 */
+.pq-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 760px;
+  margin: 34px auto 0;
+  border-top: 1px solid var(--v3-line-soft);
+}
+.pq-steps .step {
+  padding: 14px 14px 0;
+  border-right: 1px solid var(--v3-line-soft);
+  text-align: left;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.pq-steps .step:last-child { border-right: none; }
+.pq-steps b { font-family: var(--v3-mono); font-size: 9px; letter-spacing: .08em; color: var(--v3-amber, #8c6a32); font-weight: 500; }
+.pq-steps span { font-size: 11px; color: var(--v3-muted); line-height: 1.6; }

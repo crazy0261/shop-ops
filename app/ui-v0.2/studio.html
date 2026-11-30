@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美图工作室 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="studio">
+<main class="page">
+
+  <section class="page-head">
+    <div>
+      <div class="eyebrow">美图工作室 · CONTENT STUDIO</div>
+      <h1 class="page-title" style="font-size:26px">让商品图与短视频，好看又能卖</h1>
+      <p class="page-desc">图片生产与视频创作合并成一条线：先出图，再过 QA，再进图组；视频走八段状态机，回传才放行。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn ghost sm" onclick="checkDK()">DesignKit 检查中</button>
+      <button class="btn" onclick="Shell.openModal('m-newtask')">新建任务</button>
+      <button class="btn" onclick="batchGen()">批量生成</button>
+      <a class="btn ghost" href="https://www.designkit.cn/" target="_blank" rel="noopener">外链 DesignKit ↗</a>
+    </div>
+  </section>
+
+  <div style="display:grid;grid-template-columns:188px minmax(0,1fr);gap:14px;align-items:start">
+
+    <!-- 左侧分区 -->
+    <aside class="card" style="margin-top:0">
+      <div class="card-hd" style="padding:10px 12px"><div class="card-title" style="font-size:12px">内容生产</div></div>
+      <div class="card-bd flush" style="padding:6px">
+        <div class="nav-item active" data-sec="home" style="padding:8px 10px;font-size:12.5px">首页</div>
+        <div class="nav-item" data-sec="tasks" style="padding:8px 10px;font-size:12.5px">设计任务</div>
+        <div class="nav-item" data-sec="suite" style="padding:8px 10px;font-size:12.5px">商品套图</div>
+        <div class="nav-item" data-sec="aplus" style="padding:8px 10px;font-size:12.5px">A+详情</div>
+        <div class="nav-item" data-sec="clone" style="padding:8px 10px;font-size:12.5px">爆款复刻</div>
+        <div class="nav-item" data-sec="post" style="padding:8px 10px;font-size:12.5px">带货图文</div>
+        <div class="nav-item" data-sec="video" style="padding:8px 10px;font-size:12.5px">视频创作</div>
+        <div class="nav-item" data-sec="image" style="padding:8px 10px;font-size:12.5px">图像处理</div>
+        <div class="nav-item" data-sec="assets" style="padding:8px 10px;font-size:12.5px">资产库</div>
+      </div>
+      <div class="card-ft" style="display:block">
+        <div class="label" style="margin-bottom:6px">DesignKit 最近任务</div>
+        <div class="hint" style="line-height:1.8">
+          DK-3091 · 主图 4 张 · <span class="badge ok">已完成</span><br>
+          DK-3088 · 场景图 6 张 · <span class="badge info">生成中</span><br>
+          DK-3082 · A+ 长图 · <span class="badge danger">需充值</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 工具与步骤 / 画布 -->
+    <div class="grid g2" style="align-items:start">
+
+      <!-- 左：工具与步骤 -->
+      <div class="card" style="margin-top:0">
+        <div class="card-hd">
+          <div class="card-title">工具与步骤<span class="sub">当前工具：<b id="curTool">商品套图</b></span></div>
+          <span class="badge info" style="margin-left:auto">停在 04</span>
+        </div>
+        <div class="card-bd">
+
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px">
+            <div class="dim" style="border:1px solid var(--line-soft);border-radius:7px;padding:6px 7px;background:#17171B;cursor:pointer" onclick="stepTip(1)">
+              <div class="mono" style="font-size:9.5px">01</div><div style="font-size:11px;font-weight:600">选商品</div>
+            </div>
+            <div class="dim" style="border:1px solid var(--line-soft);border-radius:7px;padding:6px 7px;background:#17171B;cursor:pointer" onclick="stepTip(2)">
+              <div class="mono" style="font-size:9.5px">02</div><div style="font-size:11px;font-weight:600">选底图</div>
+            </div>
+            <div class="dim" style="border:1px solid var(--line-soft);border-radius:7px;padding:6px 7px;background:#17171B;cursor:pointer" onclick="stepTip(3)">
+              <div class="mono" style="font-size:9.5px">03</div><div style="font-size:11px;font-weight:600">生成设置</div>
+            </div>
+            <div style="border:1px solid var(--pink);border-radius:7px;padding:6px 7px;background:var(--pink-soft)">
+              <div class="mono" style="font-size:9.5px;color:var(--pink)">04</div><div style="font-size:11px;font-weight:650;color:#fff">卖点&amp;要求</div>
+            </div>
+            <div class="dim" style="border:1px solid var(--line-soft);border-radius:7px;padding:6px 7px;background:#17171B;cursor:pointer" onclick="stepTip(5)">
+              <div class="mono" style="font-size:9.5px">05</div><div style="font-size:11px;font-weight:600">包含模块</div>
+            </div>
+          </div>
+
+          <div class="label" style="margin-bottom:6px">04 商品卖点 <span class="dim" style="font-weight:400">（只写档案事实，未编造）</span></div>
+          <div class="row tight" style="margin-bottom:10px">
+            <span class="tag">55L 大容量</span>
+            <span class="tag">折叠后 6cm</span>
+            <span class="tag">600D 防水牛津布</span>
+            <span class="tag">免安装展开</span>
+            <span class="tag">侧面提手</span>
+            <span class="badge warn">承重待补</span>
+          </div>
+          <div class="field">
+            <label class="label">生成要求</label>
+            <textarea class="textarea" id="genReq" style="min-height:66px">英文；突出 55L 容量与折叠厚度；主图干净棚拍，第二张给使用场景；不要出现价格、折扣与绝对化用语。</textarea>
+          </div>
+          <label class="check" style="margin-bottom:10px"><input type="checkbox" checked> AI 生成必须披露（画面角标 + 文案声明）</label>
+          <div class="row">
+            <button class="btn primary sm" id="genBtn" onclick="genTool()">开始生成商品套图</button>
+            <button class="btn ghost sm" onclick="stepTip(5)">下一步：包含模块</button>
+            <span class="hint">底图一生一次，用过不能再次进入生成。</span>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <div class="label" style="margin:0">工具库<span class="dim" style="font-weight:400"> · 5 个已接入 / 1 个待补</span></div>
+            <span class="hint">选中后用上方步骤继续</span>
+          </div>
+          <div class="grid g2" style="gap:8px">
+            <div class="mx" data-tool="商品套图" data-ratio="1:1" onclick="pickTool(this)" style="padding:9px 10px">
+              <div class="mx-hd" style="font-size:12px">商品套图<span class="badge ok" style="margin-left:auto">1:1</span></div>
+              <div class="mx-desc" style="min-height:0;font-size:11px">白底 + 场景 + 细节，一套 6 张</div>
+              <div class="row tight"><span class="badge info">已接入</span><span class="dim" style="font-size:10.5px">已选</span></div>
+            </div>
+            <div class="mx" data-tool="A+/详情页" data-ratio="16:9" onclick="pickTool(this)" style="padding:9px 10px">
+              <div class="mx-hd" style="font-size:12px">A+ / 详情页<span class="badge ok" style="margin-left:auto">16:9</span></div>
+              <div class="mx-desc" style="min-height:0;font-size:11px">长图模块串起来，适合详情页</div>
+              <div class="row tight"><span class="badge info">已接入</span></div>
+            </div>
+            <div class="mx" data-tool="爆款图复刻" data-ratio="1:1" onclick="pickTool(this)" style="padding:9px 10px">
+              <div class="mx-hd" style="font-size:12px">爆款图复刻<span class="badge ok" style="margin-left:auto">1:1</span></div>
+              <div class="mx-desc" style="min-height:0;font-size:11px">参考图只拆结构，不直接发布</div>
+              <div class="row tight"><span class="badge info">已接入</span></div>
+            </div>
+            <div class="mx" data-tool="带货图文" data-ratio="4:5" onclick="pickTool(this)" style="padding:9px 10px">
+              <div class="mx-hd" style="font-size:12px">带货图文<span class="badge ok" style="margin-left:auto">4:5</span></div>
+              <div class="mx-desc" style="min-height:0;font-size:11px">图组直接进发布工作台</div>
+              <div class="row tight"><span class="badge info">已接入</span></div>
+            </div>
+            <div class="mx" data-tool="带货短视频" data-ratio="9:16" onclick="pickTool(this)" style="padding:9px 10px">
+              <div class="mx-hd" style="font-size:12px">带货短视频<span class="badge ok" style="margin-left:auto">9:16</span></div>
+              <div class="mx-desc" style="min-height:0;font-size:11px">八段状态机，回传校验才放行</div>
+              <div class="row tight"><span class="badge info">已接入</span><span class="badge muted">视频</span></div>
+            </div>
+            <div class="mx" data-tool="360° 旋转视频" data-ratio="1:1" onclick="Shell.toast('360° 旋转视频：待补，等模型与转台素材就位再接','warn')" style="padding:9px 10px;opacity:.7">
+              <div class="mx-hd" style="font-size:12px">360° 旋转视频<span class="badge muted" style="margin-left:auto">待补</span></div>
+              <div class="mx-desc" style="min-height:0;font-size:11px">需要多角度实拍或转台素材</div>
+              <div class="row tight"><span class="badge warn">未接入</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：画布 -->
+      <div class="card" style="margin-top:0">
+        <div class="card-hd">
+          <div class="card-title">画布<span class="sub">G-2051 · 商品套图</span></div>
+          <span class="badge ok" style="margin-left:auto"><span class="dot"></span>已同步</span>
+        </div>
+        <div class="card-bd">
+
+          <div class="row" style="gap:10px;align-items:flex-start;flex-wrap:nowrap">
+            <div style="width:64px;height:80px;flex:0 0 auto;background:#242429;border:1px solid #33333C;border-radius:6px;display:grid;place-items:center;font-size:9px;color:#8B8B96;text-align:center;line-height:1.5">商品图<br>占位</div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="justify-content:space-between;gap:6px">
+                <b style="font-size:13.5px">户外折叠收纳箱 55L</b>
+                <span class="badge muted">SKU-5510</span>
+              </div>
+              <div class="hint" style="margin-top:3px">美区 · 家居收纳 / 户外收纳 · 来源 1688 款 8821</div>
+              <div class="row tight" style="margin-top:6px">
+                <span class="badge ok">商品档案已同步</span>
+                <span class="badge warn">1 项待补</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+          <div class="kv" style="grid-template-columns:58px minmax(0,1fr) 58px minmax(0,1fr);font-size:12px">
+            <dt>尺寸</dt><dd>55×35×30 cm</dd>
+            <dt>材质</dt><dd>600D 牛津布</dd>
+            <dt>容量</dt><dd>55 L</dd>
+            <dt>颜色</dt><dd>炭黑 / 沙色</dd>
+            <dt>重量</dt><dd>1.8 kg</dd>
+            <dt>承重</dt><dd><span class="tbd" title="商品档案缺口径，未编造">待补</span></dd>
+          </div>
+
+          <div class="notice ok" style="margin:12px 0 0">
+            <span class="n-title">✔ 已同步</span>· 7 项事实 · 5 条卖点 · 4 张商品图
+            <div class="hint" style="margin-top:3px">缺「承重」保留待补，不编数字；补档案后回到步骤 01 重同步。</div>
+          </div>
+
+          <div style="border:1px solid var(--line-soft);border-radius:8px;padding:10px 11px;margin-top:12px">
+            <div class="row" style="justify-content:space-between">
+              <span style="font-size:12px;font-weight:600">最近一批 · G-2051</span>
+              <span class="mono dim" style="font-size:10.5px">4 张 · QA 2/4</span>
+            </div>
+            <div style="height:6px;background:#2A2A31;border-radius:99px;overflow:hidden;margin-top:8px"><div style="width:50%;height:100%;background:var(--pink)"></div></div>
+            <div class="row" style="justify-content:space-between;margin-top:6px">
+              <span class="hint">2 张通过 · 1 张待 QA · 1 张未通过</span>
+              <span class="hint mono">14:22 完成</span>
+            </div>
+          </div>
+
+          <div class="row" style="justify-content:space-between;margin:14px 0 8px">
+            <div class="label" style="margin:0">成品区<span class="dim" style="font-weight:400"> · 4 张占位 · 2 张通过</span></div>
+            <button class="linkbtn" onclick="Shell.toast('已按 QA 状态重排成品：通过的排前面','ok')">按 QA 排序</button>
+          </div>
+          <div class="grid g2" style="gap:8px">
+            <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden">
+              <div style="height:104px;background:#242429;border-bottom:1px solid #33333C;display:grid;place-items:center;font-size:10px;color:#8B8B96;text-align:center;line-height:1.6">成品 A-201<br>1080×1080</div>
+              <div style="padding:7px 9px">
+                <div class="row" style="justify-content:space-between"><span class="mono" style="font-size:10.5px">A-201 · 主图</span><span class="badge ok">QA 通过</span></div>
+                <div class="row tight" style="margin-top:6px">
+                  <button class="linkbtn" onclick="openQA('A-201')">六项 QA</button>
+                  <button class="linkbtn" onclick="openRepaint('A-201')">改图父图</button>
+                  <button class="linkbtn" onclick="addToGroup('A-201')">进组</button>
+                </div>
+              </div>
+            </div>
+            <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden">
+              <div style="height:104px;background:#242429;border-bottom:1px solid #33333C;display:grid;place-items:center;font-size:10px;color:#8B8B96;text-align:center;line-height:1.6">成品 A-202<br>1080×1080</div>
+              <div style="padding:7px 9px">
+                <div class="row" style="justify-content:space-between"><span class="mono" style="font-size:10.5px">A-202 · 场景</span><span class="badge ok">QA 通过</span></div>
+                <div class="row tight" style="margin-top:6px">
+                  <button class="linkbtn" onclick="openQA('A-202')">六项 QA</button>
+                  <button class="linkbtn" onclick="openRepaint('A-202')">改图父图</button>
+                  <button class="linkbtn" onclick="addToGroup('A-202')">进组</button>
+                </div>
+              </div>
+            </div>
+            <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden">
+              <div style="height:104px;background:#242429;border-bottom:1px solid #33333C;display:grid;place-items:center;font-size:10px;color:#8B8B96;text-align:center;line-height:1.6">成品 A-203<br>1080×1080</div>
+              <div style="padding:7px 9px">
+                <div class="row" style="justify-content:space-between"><span class="mono" style="font-size:10.5px">A-203 · 细节</span><span class="badge warn">待 QA</span></div>
+                <div class="row tight" style="margin-top:6px">
+                  <button class="linkbtn" onclick="openQA('A-203')">六项 QA</button>
+                  <button class="linkbtn" onclick="openRepaint('A-203')">改图父图</button>
+                  <button class="linkbtn" onclick="addToGroup('A-203')">进组</button>
+                </div>
+              </div>
+            </div>
+            <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden">
+              <div style="height:104px;background:#242429;border-bottom:1px solid #33333C;display:grid;place-items:center;font-size:10px;color:#8B8B96;text-align:center;line-height:1.6">成品 A-204<br>1080×1080</div>
+              <div style="padding:7px 9px">
+                <div class="row" style="justify-content:space-between"><span class="mono" style="font-size:10.5px">A-204 · 尺寸图</span><span class="badge danger">未通过</span></div>
+                <div class="row tight" style="margin-top:6px">
+                  <button class="linkbtn" onclick="openQA('A-204')">六项 QA</button>
+                  <button class="linkbtn" onclick="openRepaint('A-204')">改图父图</button>
+                  <button class="linkbtn" onclick="addToGroup('A-204')">进组</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hint" style="margin-top:7px">AI 不能自己签名；六项 QA 需复核人，全过才能进组与交接。</div>
+
+          <div class="hr"></div>
+
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <div class="label" style="margin:0">图组区<span class="dim" style="font-weight:400"> · 2 组</span></div>
+            <button class="linkbtn" onclick="Shell.toast('已导出图组清单 + 提示词书（原型不落文件）','ok')">导出清单 + 提示词书</button>
+          </div>
+
+          <!-- 图组 A -->
+          <div style="border:1px solid var(--line);border-radius:8px;padding:11px 12px">
+            <div class="row" style="justify-content:space-between">
+              <div style="font-weight:650;font-size:12.5px">户外收纳 · TikTok 主图组 A</div>
+              <span class="badge ok" id="gaBadge"><span class="dot"></span>可交接</span>
+            </div>
+            <div class="row tight" style="margin-top:7px">
+              <span class="tag">4 张成品</span>
+              <span class="badge ok">QA 4/4</span>
+              <span class="badge info">版权 自有</span>
+              <span class="tag" data-store="alias">US-主力店</span>
+              <span class="tag">G-2048</span>
+            </div>
+            <div class="row" style="margin-top:9px">
+              <button class="btn sm primary" id="gaBtn" onclick="openHandoff()">交接发布到 TikTok</button>
+              <button class="btn sm ghost" onclick="Shell.export('图组A清单')">导出清单</button>
+              <span class="hint" id="gaHint" style="margin-left:8px">4 张全过 QA · 版权已确认 · 店铺已选</span>
+            </div>
+          </div>
+
+          <!-- 图组 B -->
+          <div style="border:1px solid var(--line);border-radius:8px;padding:11px 12px;margin-top:8px">
+            <div class="row" style="justify-content:space-between">
+              <div style="font-weight:650;font-size:12.5px">户外收纳 · 场景图组 B</div>
+              <span class="badge warn">不可交接</span>
+            </div>
+            <div class="row tight" style="margin-top:7px">
+              <span class="tag">4 张成品</span>
+              <span class="badge warn">QA 1/4</span>
+              <span class="badge danger">版权未确认</span>
+              <span class="tag" data-store="alias">US-主力店</span>
+              <span class="tag">G-2049</span>
+            </div>
+            <div class="row" style="margin-top:9px">
+              <button class="btn sm primary" disabled title="至少 2 张通过 QA 的成品才能建组并交接；先确认图组版权（自有 / 已授权）">交接发布到 TikTok</button>
+              <button class="btn sm ghost" onclick="Shell.openModal('m-editgroup')">确认版权</button>
+            </div>
+            <div class="hint warn" style="margin-top:7px">· 至少 2 张通过 QA 的成品才能建组并交接</div>
+            <div class="hint warn">· 先确认图组版权（自有 / 已授权）</div>
+          </div>
+
+          <div class="notice warn" style="margin:10px 0 0">
+            <span class="n-title">白名单</span>若「图文白名单未开通」，交接按钮的置灰提示为「图文发布白名单未开通，只能走浏览器交接单」。
+          </div>
+          <div class="hint" style="margin-top:7px">交接只生成计划草稿：不发布、不预检、不占配额。QA 与版权在美图工作室做，发布判定在发布工作台做。</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 视频创作 · 八段状态机（PRD 3.4.4 / 4.12） -->
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">视频创作 · 八段状态机<span class="sub">回传校验通过才放行；任一段阻断都不进发布</span></div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge muted">生产单 2</span>
+        <span class="badge muted">版本 6</span>
+        <span class="badge ok">成片 3</span>
+        <span class="badge danger">阻断 1</span>
+      </div>
+    </div>
+    <div class="card-bd">
+
+      <div class="grid" style="grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin-bottom:14px">
+        <div style="border:1px solid var(--line-soft);border-radius:7px;padding:8px 9px">
+          <div class="mono dim" style="font-size:9.5px">01</div><div style="font-weight:650;font-size:12px">方向</div>
+          <div class="hint" style="font-size:10.5px">3 个并存</div><span class="badge ok" style="margin-top:5px">已选 A</span>
+        </div>
+        <div style="border:1px solid var(--line-soft);border-radius:7px;padding:8px 9px">
+          <div class="mono dim" style="font-size:9.5px">02</div><div style="font-weight:650;font-size:12px">提示词</div>
+          <div class="hint" style="font-size:10.5px">版本链 v3</div><span class="badge ok" style="margin-top:5px">已定稿</span>
+        </div>
+        <div style="border:1px solid var(--line-soft);border-radius:7px;padding:8px 9px">
+          <div class="mono dim" style="font-size:9.5px">03</div><div style="font-weight:650;font-size:12px">质检</div>
+          <div class="hint" style="font-size:10.5px">must-fix 清零</div><span class="badge ok" style="margin-top:5px">清零</span>
+        </div>
+        <div style="border:1px solid var(--line-soft);border-radius:7px;padding:8px 9px">
+          <div class="mono dim" style="font-size:9.5px">04</div><div style="font-weight:650;font-size:12px">生成</div>
+          <div class="hint" style="font-size:10.5px">任务卡 #1824</div><span class="badge info" style="margin-top:5px">已完成</span>
+        </div>
+        <div style="border:1px solid var(--pink);border-radius:7px;padding:8px 9px;background:var(--pink-soft)">
+          <div class="mono" style="font-size:9.5px;color:#FF8C9B">05 · 当前</div><div style="font-weight:650;font-size:12px">回传</div>
+          <div class="hint" style="font-size:10.5px">校验时长/比例/水印</div><span class="badge warn" style="margin-top:5px">校验中</span>
+        </div>
+        <div style="border:1px dashed var(--line);border-radius:7px;padding:8px 9px;opacity:.62">
+          <div class="mono dim" style="font-size:9.5px">06</div><div style="font-weight:650;font-size:12px">诊断</div>
+          <div class="hint" style="font-size:10.5px">人判定</div><span class="badge muted" style="margin-top:5px">待</span>
+        </div>
+        <div style="border:1px dashed var(--line);border-radius:7px;padding:8px 9px;opacity:.62">
+          <div class="mono dim" style="font-size:9.5px">07</div><div style="font-weight:650;font-size:12px">发布</div>
+          <div class="hint" style="font-size:10.5px">交接发布工作台</div><span class="badge muted" style="margin-top:5px">待</span>
+        </div>
+        <div style="border:1px dashed var(--line);border-radius:7px;padding:8px 9px;opacity:.62">
+          <div class="mono dim" style="font-size:9.5px">08</div><div style="font-weight:650;font-size:12px">事件</div>
+          <div class="hint" style="font-size:10.5px">只追加</div><span class="badge muted" style="margin-top:5px">待</span>
+        </div>
+      </div>
+
+      <div class="grid g2" style="gap:14px">
+        <div>
+          <div class="row" style="justify-content:space-between;margin-bottom:7px">
+            <div style="font-weight:650;font-size:12.5px">生产单 P-2041 · 户外收纳箱 55L</div>
+            <span class="badge info">回传中</span>
+          </div>
+          <table class="tbl">
+            <thead><tr><th>段</th><th>结果</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>方向</td><td><span class="badge ok">3 选 1</span></td><td>「开箱 → 展开 → 装满」选 A 版</td></tr>
+              <tr><td>提示词</td><td><span class="badge ok">v3</span></td><td>版本链保留 v1/v2，可回滚</td></tr>
+              <tr><td>质检</td><td><span class="badge ok">must-fix 0</span></td><td>提醒 2 条不阻断</td></tr>
+              <tr><td>生成</td><td><span class="badge ok">1 条成片</span></td><td>任务卡 #1824 · 33 秒 · 9:16</td></tr>
+              <tr><td>回传</td><td><span class="badge warn">校验中</span></td><td>时长 33.2s / 1080×1920 / 无水印</td></tr>
+            </tbody>
+          </table>
+          <div class="row" style="margin-top:9px">
+            <button class="btn sm" onclick="Shell.toast('回传校验重新跑：时长、比例、水印三项','ok')">重跑回传校验</button>
+            <button class="btn sm ghost" onclick="Shell.toast('诊断需要人工判定：先看回传结果，再决定放行或退回','warn')">人工诊断</button>
+            <button class="btn sm primary" disabled title="回传校验未通过前不能交接发布">送到发布工作台</button>
+          </div>
+          <div class="hint" style="margin-top:7px">回传校验没过就交接，等于把没成片的东西排进发布队列；这一步不许跳。</div>
+        </div>
+
+        <div>
+          <div style="font-weight:650;font-size:12.5px;margin-bottom:7px">新建生产单</div>
+          <div class="grid g2" style="gap:0 12px">
+            <div class="field"><span class="label">商品</span><select class="select"><option>户外收纳箱 55L</option><option>折叠衣架</option></select></div>
+            <div class="field"><span class="label">受众</span><input class="input" value="US TikTok shopper"></div>
+            <div class="field"><span class="label">场景</span><input class="input" value="车库 / 露营后备箱整理"></div>
+            <div class="field"><span class="label">卖点（只写档案事实）</span><input class="input" value="55L · 折叠后 6cm · 承重 120kg"></div>
+            <div class="field"><span class="label">时长</span><select class="select"><option>15 秒</option><option selected>33 秒</option><option>45 秒</option></select></div>
+            <div class="field"><span class="label">比例</span><select class="select"><option>9:16</option><option>1:1</option><option>16:9</option></select></div>
+          </div>
+          <button class="btn primary" onclick="Shell.toast('生产单 P-2042 已建：进入 01 方向','ok')">建单</button>
+          <div class="hint" style="margin-top:8px">卖点只从商品档案取；缺的字段标「待补」，不让模型编。</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- 交接弹窗 -->
+<div class="mask" id="m-handoff">
+  <div class="modal" style="width:640px">
+    <div class="modal-hd"><h3>交接到发布工作台</h3><button class="x-close" onclick="Shell.closeModal('m-handoff')">×</button></div>
+    <div class="modal-bd">
+      <div class="notice info" style="margin-bottom:14px">只生成图文计划草稿，不发布、不预检、不占配额；到发布工作台还要过 12 项预检。</div>
+      <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:nowrap">
+        <div style="width:84px;height:105px;flex:0 0 auto;background:#242429;border:1px solid #33333C;border-radius:6px;display:grid;place-items:center;font-size:9.5px;color:#8B8B96;text-align:center;line-height:1.5">首张封面<br>占位</div>
+        <div class="kv" style="flex:1;grid-template-columns:84px minmax(0,1fr);font-size:12px">
+          <dt>图组标题</dt><dd>户外收纳 · TikTok 主图组 A</dd>
+          <dt>图片张数</dt><dd><span class="mono">4</span> 张（首张为封面）</dd>
+          <dt>首张封面</dt><dd class="mono">cover_A-201.jpg · 1080×1080</dd>
+          <dt>版权口径</dt><dd><span class="badge info">自有</span> 自有实拍，可直接发布</dd>
+          <dt>来源商品</dt><dd>户外折叠收纳箱 55L · SKU-5510</dd>
+          <dt>当前店铺</dt><dd><span data-store="alias">US-主力店</span></dd>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="grid g2" style="gap:10px">
+        <div class="field">
+          <label class="label">发布账号<span class="req">*</span></label>
+          <select class="select" id="handoffAcc">
+            <option>@aurora.home.us（本店）</option>
+            <option>@aurora.deals（本店）</option>
+          </select>
+          <div class="hint">只列当前店铺名下的发布账号。</div>
+        </div>
+        <div class="field">
+          <label class="label">目标时间（选填）</label>
+          <input class="input" type="datetime-local" id="handoffTime">
+          <div class="hint">留空则由发布工作台按节奏排期。</div>
+        </div>
+      </div>
+      <div class="notice" style="margin:0">生成后计划号会回到图组卡片；重复点击不会重复建计划。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-handoff')">取消</button>
+      <button class="btn primary" onclick="createPlan()">生成图文发布计划</button>
+    </div>
+  </div>
+</div>
+
+<!-- 六项 QA -->
+<div class="mask" id="m-qa">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd"><h3>六项 QA · 资产 <span id="qaAsset" class="mono" style="font-size:13px">#A-201</span></h3><button class="x-close" onclick="Shell.closeModal('m-qa')">×</button></div>
+    <div class="modal-bd">
+      <div style="display:grid;gap:8px;margin-bottom:14px">
+        <label class="check"><input type="checkbox" data-qa> 主体正确（商品主体无缺失、无变形）</label>
+        <label class="check"><input type="checkbox" data-qa> 尺寸比例（1:1，留白符合平台规范）</label>
+        <label class="check"><input type="checkbox" data-qa> 文字无错（英文拼写、数字、单位）</label>
+        <label class="check"><input type="checkbox" data-qa> 材质可信（牛津布纹理与实物一致）</label>
+        <label class="check"><input type="checkbox" data-qa> 合规无违禁（无绝对化用语、无虚假对比）</label>
+        <label class="check"><input type="checkbox" data-qa> 与商品一致（颜色、结构、配件对得上档案）</label>
+      </div>
+      <div class="field">
+        <label class="label">复核人<span class="req">*</span></label>
+        <input class="input" id="qaReviewer" placeholder="填真实姓名，AI 不能代签">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label class="label">备注（可空）</label>
+        <textarea class="textarea" id="qaNote" style="min-height:54px" placeholder="哪一项有保留、后续怎么处理"></textarea>
+        <div class="hint">六项逐项勾选，全过才算通过；未全过只能记「未通过」。</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-qa')">收起</button>
+      <button class="btn primary" onclick="submitQA()">提交 QA</button>
+    </div>
+  </div>
+</div>
+
+<!-- 局部改图 -->
+<div class="mask" id="m-repaint">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd"><h3>局部改图 · 基于 <span id="rpParent" class="mono" style="font-size:13px">#A-201</span></h3><button class="x-close" onclick="Shell.closeModal('m-repaint')">×</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label class="label">父图</label>
+        <select class="select" id="rpSelect">
+          <option>A-201 · 主图 · QA 通过</option>
+          <option>A-202 · 场景 · QA 通过</option>
+          <option>A-203 · 细节 · 待 QA</option>
+          <option>A-204 · 尺寸图 · 未通过</option>
+        </select>
+        <div class="hint">改图产物是新资产，父图不改，仍要重新走六项 QA。</div>
+      </div>
+      <div class="grid g4" style="gap:8px">
+        <div class="field"><label class="label">x</label><input class="input mono" value="0.20"></div>
+        <div class="field"><label class="label">y</label><input class="input mono" value="0.20"></div>
+        <div class="field"><label class="label">w</label><input class="input mono" value="0.60"></div>
+        <div class="field"><label class="label">h</label><input class="input mono" value="0.40"></div>
+      </div>
+      <div class="hint" style="margin:-6px 0 12px">坐标 0–1，步长 0.01；只改框内区域，框外保持不变。</div>
+      <div class="field" style="margin-bottom:0">
+        <label class="label">提示词</label>
+        <textarea class="textarea" id="rpPrompt" placeholder="只改这块什么，例如：把边缘纹理改细"></textarea>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-repaint')">取消</button>
+      <button class="btn primary" onclick="submitRepaint()">提交改图</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新建 DesignKit 任务 -->
+<div class="mask" id="m-newtask">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd"><h3>新建 DesignKit 任务</h3><button class="x-close" onclick="Shell.closeModal('m-newtask')">×</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label class="label">任务类型预设</label>
+        <select class="select"><option>商品套图 · 1:1</option><option>A+ 详情页 · 16:9</option><option>带货图文 · 4:5</option><option>带货短视频 · 9:16</option></select>
+      </div>
+      <div class="field">
+        <label class="label">选商品</label>
+        <select class="select"><option>户外折叠收纳箱 55L · SKU-5510</option><option>床底收纳袋 90L · SKU-5522</option></select>
+      </div>
+      <div class="field">
+        <label class="label">任务描述</label>
+        <textarea class="textarea" style="min-height:60px" placeholder="给这款户外收纳箱出一套 TikTok 主图，英文，1:1"></textarea>
+      </div>
+      <label class="check" style="margin-bottom:12px"><input type="checkbox"> 我确认发送会创建任务，并按实际账单扣费</label>
+      <div class="notice" style="margin:0">产物是外部生成图：下载回填后要标清来源，并重新走本地 QA，不能当自有实拍。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-newtask')">取消</button>
+      <button class="btn" onclick="Shell.closeModal('m-newtask');Shell.toast('已仅建房间，未发送任务','ok')">仅建房间（不发送）</button>
+      <button class="btn primary" onclick="Shell.closeModal('m-newtask');Shell.toast('已发送任务 DK-3094，产物回来要重新走本地 QA','ok')">发送任务</button>
+    </div>
+  </div>
+</div>
+
+<!-- 确认图组版权 -->
+<div class="mask" id="m-editgroup">
+  <div class="modal" style="width:500px">
+    <div class="modal-hd"><h3>确认图组版权 · 场景图组 B</h3><button class="x-close" onclick="Shell.closeModal('m-editgroup')">×</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label class="label">图组标题（可空）</label>
+        <input class="input" value="户外收纳 · 场景图组 B">
+      </div>
+      <div class="field">
+        <label class="label">版权<span class="req">*</span></label>
+        <select class="select" id="gbAuth"><option value="">未确认</option><option>自有</option><option>已授权</option></select>
+        <div class="hint">自有 / 已授权都要能说清来源；选完仍要 ≥2 张过 QA 才能交接。</div>
+      </div>
+      <div class="notice warn" style="margin:0">当前组只有 1 张过 QA；即使确认版权，交接按钮仍会置灰。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-editgroup')">取消</button>
+      <button class="btn primary" onclick="saveGroup()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+<script>
+(function () {
+  // 分区切换
+  document.querySelectorAll('[data-sec]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var s = el.getAttribute('data-sec');
+      if (s !== 'home' && s !== 'suite') {
+        Shell.toast('「' + el.textContent + '」分区在原型中未展开（PRD 4.12）', 'warn');
+        return;
+      }
+      document.querySelectorAll('[data-sec]').forEach(function (x) { x.classList.toggle('active', x === el); });
+      if (s === 'suite') Shell.toast('已切到商品套图 · 1:1（下方即工具页）', 'ok');
+    });
+  });
+})();
+
+var handed = false;
+
+function stepTip(n) {
+  if (n === 5) { Shell.toast('先补齐 04 的卖点与生成要求，再进 05 选包含模块', 'warn'); return; }
+  if (n === 4) return;
+  Shell.toast('步骤 ' + String(n).padStart(2, '0') + ' 已完成；重跑请从「新建任务」开始', 'ok');
+}
+
+function pickTool(el) {
+  var name = el.getAttribute('data-tool');
+  var ratio = el.getAttribute('data-ratio');
+  document.getElementById('curTool').textContent = name;
+  document.getElementById('genBtn').textContent = '开始生成' + name;
+  Shell.toast('已切到「' + name + '」· ' + ratio + '，底图与设置沿用当前批次', 'ok');
+}
+
+function genTool() {
+  var req = document.getElementById('genReq').value.trim();
+  if (!req) { Shell.toast('生成要求不能空：至少写清楚语言、卖点和禁区', 'danger'); return; }
+  Shell.toast('已建单 G-2052：「' + document.getElementById('curTool').textContent + '」排队中，预计 6 张', 'ok');
+}
+
+function batchGen() {
+  Shell.confirm({
+    title: '批量生成？',
+    body: '将对当前筛选的 <b>4 个商品</b> 各生成 1 套商品套图（6 张 / 套），共 24 张。底图会标记为「已用过」，不能二次进入生成；产物全部待 QA。',
+    okText: '开始批量生成',
+    onOk: function () { Shell.toast('批量任务已排队：4 个商品 · 24 张 · 待 QA', 'ok'); }
+  });
+}
+
+function checkDK() {
+  Shell.toast('正在检查 DesignKit 连接…', '');
+  setTimeout(function () {
+    Shell.toast('DesignKit 未登录：在终端执行登录命令后点右上角刷新。工作台不保存访问密钥。', 'warn', 4600);
+  }, 900);
+}
+
+function openQA(id) {
+  document.getElementById('qaAsset').textContent = '#' + id;
+  document.querySelectorAll('[data-qa]').forEach(function (c) { c.checked = false; });
+  document.getElementById('qaReviewer').value = '';
+  document.getElementById('qaNote').value = '';
+  Shell.openModal('m-qa');
+}
+
+function submitQA() {
+  var rev = document.getElementById('qaReviewer').value.trim();
+  var all = true;
+  document.querySelectorAll('[data-qa]').forEach(function (c) { if (!c.checked) all = false; });
+  if (!rev) { Shell.toast('复核人必填：AI 不能自己签名', 'danger'); document.getElementById('qaReviewer').focus(); return; }
+  if (!all) {
+    Shell.toast('已记为未通过：六项未全过，补齐后重新提交', 'warn');
+    Shell.closeModal('m-qa');
+    return;
+  }
+  Shell.toast('QA 已提交：6/6 通过 · 复核人 ' + rev + '，资产可进组', 'ok');
+  Shell.closeModal('m-qa');
+}
+
+function openRepaint(id) {
+  document.getElementById('rpParent').textContent = '#' + id;
+  document.getElementById('rpSelect').selectedIndex = Math.max(0, ['A-201', 'A-202', 'A-203', 'A-204'].indexOf(id));
+  document.getElementById('rpPrompt').value = '';
+  Shell.openModal('m-repaint');
+}
+
+function submitRepaint() {
+  var p = document.getElementById('rpPrompt').value.trim();
+  if (!p) { Shell.toast('提示词不能空：写清楚只改框内什么', 'danger'); return; }
+  Shell.closeModal('m-repaint');
+  Shell.toast('已提交局部改图任务 R-3091：产物回流成品区，需重新走六项 QA', 'ok');
+}
+
+function addToGroup(id) {
+  Shell.toast('已把 ' + id + ' 加入图组 A 候选；进组需 ≥2 张过 QA + 确认版权', 'ok');
+}
+
+function openHandoff() {
+  if (handed) { Shell.toast('这个图组已经交接过了', 'warn'); return; }
+  Shell.openModal('m-handoff');
+}
+
+function createPlan() {
+  Shell.closeModal('m-handoff');
+  handed = true;
+  var b = document.getElementById('gaBadge');
+  b.className = 'badge info';
+  b.innerHTML = '<span class="dot"></span>已交接 · P-1051';
+  document.getElementById('gaHint').textContent = '计划 P-1051 已生成 · 待预检';
+  Shell.toast('已生成图文计划 P-1051：待预检。到发布工作台完成 12 项预检与确认。', 'ok', 5200);
+}
+
+function saveGroup() {
+  var v = document.getElementById('gbAuth').value;
+  if (!v) { Shell.toast('先确认版权口径（自有 / 已授权）', 'danger'); return; }
+  Shell.closeModal('m-editgroup');
+  Shell.toast('已保存版权「' + v + '」；但只有 1 张过 QA，仍不能建组交接', 'warn', 4200);
+}
+</script>
+</body>
+</html>

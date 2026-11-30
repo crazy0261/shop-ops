@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系统诊断 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="system">
+<main class="page">
+
+  <section class="page-head">
+    <div>
+      <div class="eyebrow">SYSTEM · DIAGNOSTICS</div>
+      <h1 class="page-title">系统诊断</h1>
+      <p class="page-desc">运行状态与事件日志。排查本机为什么不干活时看这一页；配置去「配置管理」。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn" onclick="Shell.toast('已重新读取 Worker 状态与最近 50 条事件','ok')">刷新状态</button>
+      <button class="btn ghost" onclick="location.href='stores.html'">去配置管理</button>
+    </div>
+  </section>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">Worker 与模型通道<span class="sub">本进程 · 127.0.0.1:8790 · 重启后 pending 自动接回</span></div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge ok"><span class="dot"></span>运行中</span>
+        <span class="badge muted">只读</span>
+      </div>
+    </div>
+    <div class="card-bd">
+      <div class="grid g4" style="gap:10px">
+        <div class="stat" style="padding:11px">
+          <div class="stat-k">线程</div>
+          <div class="stat-v" style="font-size:18px">存活</div>
+          <div class="stat-sub">启动 11-30 09:12:04</div>
+        </div>
+        <div class="stat" style="padding:11px">
+          <div class="stat-k">轮询</div>
+          <div class="stat-v" style="font-size:18px">3s</div>
+          <div class="stat-sub">最近一次 17:41:57</div>
+        </div>
+        <div class="stat" style="padding:11px">
+          <div class="stat-k">本进程处理</div>
+          <div class="stat-v" style="font-size:18px">12</div>
+          <div class="stat-sub">今日完成 12 · 失败 1</div>
+        </div>
+        <div class="stat" style="padding:11px">
+          <div class="stat-k">重启中断</div>
+          <div class="stat-v" style="font-size:18px">0</div>
+          <div class="stat-sub">已接回 pending 2</div>
+        </div>
+      </div>
+
+      <div class="grid g2" style="gap:14px;margin-top:12px">
+        <div style="border:1px solid var(--line-soft);border-radius:8px;padding:12px 14px">
+          <div class="label" style="margin-bottom:8px">任务状态</div>
+          <div class="kv" style="grid-template-columns:94px minmax(0,1fr);font-size:12px">
+            <dt>待处理</dt><dd><span class="mono">2</span> 条 · 最早 17:39 入队</dd>
+            <dt>执行中</dt><dd><span class="mono">1</span> 条 · 已跑 42s</dd>
+            <dt>已完成</dt><dd><span class="mono">12</span> 条 · 本进程</dd>
+            <dt>失败</dt><dd><span class="mono">1</span> 条 · 可重试 <span class="badge warn">attempt 1/3</span></dd>
+            <dt>已转人工</dt><dd><span class="mono">0</span> 条</dd>
+          </div>
+        </div>
+        <div style="border:1px solid var(--line-soft);border-radius:8px;padding:12px 14px">
+          <div class="label" style="margin-bottom:8px">模型通道</div>
+          <div class="kv" style="grid-template-columns:94px minmax(0,1fr);font-size:12px">
+            <dt>模式</dt><dd><span class="badge warn">演示模式</span> 未配置模型 Key</dd>
+            <dt>主用 / 备用</dt><dd class="mono" style="font-size:11.5px">gpt-4o → qwen-vl-max</dd>
+            <dt>最近调用</dt><dd>17:41:08 · 成功 <span class="mono dim">1842ms</span></dd>
+            <dt>24h 切备用</dt><dd><span class="mono">2</span> 次 · 限流 1 · 超时 1</dd>
+            <dt>24h 失败</dt><dd><span class="mono">3</span> 条 · 见调用记录</dd>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <span class="badge muted">告警「已转人工」0 条</span>
+        <span class="hint">连续失败 3 次的任务转人工并暂停自动重试，在任务中心处理。</span>
+        <button class="linkbtn" style="margin-left:auto" onclick="location.href='models.html'">看模型调用记录 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">事件日志（最近 50 条）<span class="sub">只追加不修改 · 按时间倒序</span></div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge muted">当前显示 12 条</span>
+      </div>
+    </div>
+    <div class="card-bd" style="padding:12px 16px">
+      <div class="filters">
+        <input class="input mono" id="evKw" placeholder="按类型前缀过滤，如 task." style="width:280px" onkeydown="if(event.key==='Enter')filterEvents()">
+        <button class="btn sm" onclick="filterEvents()">过滤</button>
+        <button class="btn sm ghost" onclick="Shell.export('事件日志')">导出 CSV</button>
+        <span class="hint" id="evCount" style="margin-left:auto">未过滤 · 12 条可见</span>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>时间</th>
+            <th>类型</th>
+            <th>对象</th>
+            <th>操作者</th>
+            <th>载荷</th>
+          </tr>
+        </thead>
+        <tbody id="evRows">
+          <tr data-type="worker.tick">
+            <td class="mono">10298</td>
+            <td class="mono nowrap">11-30 17:41:57</td>
+            <td><span class="badge muted">worker.tick</span></td>
+            <td class="mono">worker:main</td>
+            <td>worker</td>
+            <td class="mono" style="font-size:11.5px">poll=3s; pending=2; running=1</td>
+          </tr>
+          <tr data-type="model.call">
+            <td class="mono">10297</td>
+            <td class="mono nowrap">11-30 17:41:08</td>
+            <td><span class="badge info">model.call</span></td>
+            <td class="mono">task:1842</td>
+            <td>worker</td>
+            <td class="mono" style="font-size:11.5px">ability=文本抽取; model=gpt-4o-mini; ok; 1842ms</td>
+          </tr>
+          <tr data-type="model.failover">
+            <td class="mono">10296</td>
+            <td class="mono nowrap">11-30 17:35:19</td>
+            <td><span class="badge warn">model.failover</span></td>
+            <td class="mono">task:1838</td>
+            <td>worker</td>
+            <td class="mono" style="font-size:11.5px">primary=gpt-4o; fallback=qwen-vl-max; reason=429</td>
+          </tr>
+          <tr data-type="publish.schedule">
+            <td class="mono">10295</td>
+            <td class="mono nowrap">11-30 17:31:20</td>
+            <td><span class="badge muted">publish.schedule</span></td>
+            <td class="mono">plan:P-1042</td>
+            <td>本机:admin</td>
+            <td class="mono" style="font-size:11.5px">account=@aurora.home.us; at=19:00; type=video</td>
+          </tr>
+          <tr data-type="task.done">
+            <td class="mono">10294</td>
+            <td class="mono nowrap">11-30 17:22:41</td>
+            <td><span class="badge ok">task.done</span></td>
+            <td class="mono">task:1836</td>
+            <td>worker</td>
+            <td class="mono" style="font-size:11.5px">type=选品评分; items=30; 2412ms</td>
+          </tr>
+          <tr data-type="plugin.config">
+            <td class="mono">10293</td>
+            <td class="mono nowrap">11-30 17:16:04</td>
+            <td><span class="badge muted">plugin.config</span></td>
+            <td class="mono">plugin:1688</td>
+            <td>本机:admin</td>
+            <td class="mono" style="font-size:11.5px">field=access_token; masked=tk_****9f2a</td>
+          </tr>
+          <tr data-type="store.update">
+            <td class="mono">10292</td>
+            <td class="mono nowrap">11-30 17:09:33</td>
+            <td><span class="badge muted">store.update</span></td>
+            <td class="mono">store:S1</td>
+            <td>本机:admin</td>
+            <td class="mono" style="font-size:11.5px">field=alias; value=US-主力店</td>
+          </tr>
+          <tr data-type="model.call">
+            <td class="mono">10291</td>
+            <td class="mono nowrap">11-30 17:02:33</td>
+            <td><span class="badge info">model.call</span></td>
+            <td class="mono">task:1831</td>
+            <td>worker</td>
+            <td class="mono" style="font-size:11.5px">ability=视频分镜; model=gpt-4o; mock=true</td>
+          </tr>
+          <tr data-type="model.failover">
+            <td class="mono">10290</td>
+            <td class="mono nowrap">11-30 16:58:47</td>
+            <td><span class="badge warn">model.failover</span></td>
+            <td class="mono">task:1829</td>
+            <td>worker</td>
+            <td class="mono" style="font-size:11.5px">primary=gpt-4o; fallback=qwen-vl-max; reason=timeout 60s</td>
+          </tr>
+          <tr data-type="task.failed">
+            <td class="mono">10289</td>
+            <td class="mono nowrap">11-30 16:44:37</td>
+            <td><span class="badge danger">task.failed</span></td>
+            <td class="mono">task:1827</td>
+            <td>worker</td>
+            <td class="mono" style="font-size:11.5px">type=合规检查; code=invalid_json; attempt=1/3</td>
+          </tr>
+          <tr data-type="auth.refresh">
+            <td class="mono">10288</td>
+            <td class="mono nowrap">11-30 16:31:09</td>
+            <td><span class="badge muted">auth.refresh</span></td>
+            <td class="mono">store:S2</td>
+            <td>worker</td>
+            <td class="mono" style="font-size:11.5px">creator=@aurora.deals; status=expired</td>
+          </tr>
+          <tr data-type="task.retry">
+            <td class="mono">10287</td>
+            <td class="mono nowrap">11-30 15:57:02</td>
+            <td><span class="badge muted">task.retry</span></td>
+            <td class="mono">task:1823</td>
+            <td>worker</td>
+            <td class="mono" style="font-size:11.5px">attempt=2/3; backoff=30s; reason=rate_limit</td>
+          </tr>
+          <tr id="evEmpty" style="display:none">
+            <td colspan="6"><div class="tbl-empty">没有匹配的事件。前缀区分大小写，试 `task.` 或清空输入。</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-ft">
+      <span class="hint">50 条事件 · 只追加不修改</span>
+      <span class="badge muted" style="margin-left:auto">最近读取 17:42:08</span>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd">
+        <div class="card-title">店铺配置<span class="sub">已配 3 家</span></div>
+        <span class="badge ok" style="margin-left:auto"><span class="dot"></span>启用 2</span>
+      </div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:78px minmax(0,1fr);font-size:12px">
+          <dt>启用</dt><dd>US-主力店 · US-测试店</dd>
+          <dt>停用</dt><dd>UK-新店（密钥未配置）</dd>
+          <dt>发布账号</dt><dd>3 个 · 已授权 1 · 已过期 1</dd>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn sm" onclick="location.href='stores.html'">去店铺配置 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div class="card-hd">
+        <div class="card-title">插件配置<span class="sub">已配 3/3</span></div>
+        <span class="badge muted" style="margin-left:auto">清单固定</span>
+      </div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:78px minmax(0,1fr);font-size:12px">
+          <dt>启用</dt><dd>1688 开放平台 · 美图工作室</dd>
+          <dt>停用</dt><dd>达人精灵（KOLSprite）</dd>
+          <dt>未配置</dt><dd>0</dd>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn sm" onclick="location.href='plugins.html'">去插件配置 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div class="card-hd">
+        <div class="card-title">模型配置<span class="sub">项目配置文件</span></div>
+        <span class="badge warn" style="margin-left:auto">改完重启生效</span>
+      </div>
+      <div class="card-bd">
+        <div class="hint">每个能力配主用与备用两个模型；主用报错、限流或超时才切备用。本页不提供修改与调试。</div>
+        <div class="row tight" style="margin-top:8px">
+          <span class="mono" style="background:#121216;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11.5px">config/models.yaml</span>
+          <button class="linkbtn" onclick="Shell.toast('已复制配置文件路径','ok')">复制路径</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn sm ghost" onclick="location.href='models.html'">查看调用记录 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint" style="margin-top:12px">凭证与店铺在「配置管理」维护；模型配置在项目配置文件里改；本页只看运行状态。</div>
+
+</main>
+<script src="assets/shell.js"></script>
+<script>
+function filterEvents() {
+  var q = (document.getElementById('evKw').value || '').trim();
+  var rows = document.querySelectorAll('#evRows tr[data-type]');
+  var shown = 0;
+  Array.prototype.forEach.call(rows, function (tr) {
+    var hit = !q || tr.getAttribute('data-type').indexOf(q) === 0;
+    tr.style.display = hit ? '' : 'none';
+    if (hit) shown++;
+  });
+  document.getElementById('evEmpty').style.display = shown ? 'none' : '';
+  document.getElementById('evCount').textContent = (q ? '前缀「' + q + '」· ' : '未过滤 · ') + shown + ' 条可见';
+  if (!q) Shell.toast('已清空过滤，' + shown + ' 条可见', 'ok');
+  else if (shown) Shell.toast('按前缀「' + q + '」过滤，命中 ' + shown + ' 条', 'ok');
+  else Shell.toast('没有以「' + q + '」开头的事件', 'warn');
+}
+</script>
+</body>
+</html>

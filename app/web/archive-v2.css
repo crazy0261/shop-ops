@@ -1,0 +1,613 @@
+/* 商品档案 · TikTok 商家中心商品管理版式（v2）
+ * 只在 .pa-page.pa-tiktok 下覆盖；保留 archive.css 里的表格/抽屉/批量等基础能力。
+ * 参考图只取结构、尺寸与控件关系，不写入图内商品业务数据。
+ */
+
+.pa-page.pa-tiktok {
+  max-width: none;
+  padding: 26px 30px 44px;
+  background: #f7f7f7;
+  min-height: calc(100vh - var(--nav-h, 60px));
+}
+
+/* ---------- 页头：标题 + 副标题 + 右侧操作 ---------- */
+.pa-page.pa-tiktok .pa-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 2px 22px;
+  min-height: 84px;
+}
+.pa-page.pa-tiktok .pa-head-main { min-width: 0; position: relative; }
+.pa-page.pa-tiktok .pa-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.pa-page.pa-tiktok .pa-head h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #171718;
+}
+.pa-page.pa-tiktok .pa-help-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #777;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+  border-bottom: 1px solid #d8d8d8;
+  white-space: nowrap;
+}
+.pa-page.pa-tiktok .pa-help-link:hover { color: #171718; border-color: #999; }
+.pa-page.pa-tiktok .pa-lede {
+  margin: 7px 0 0;
+  max-width: 760px;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.pa-page.pa-tiktok .pa-alert {
+  padding: 8px 0 0;
+  font-size: 12px;
+}
+.pa-page.pa-tiktok .pa-alert[hidden] { display: none; }
+
+.pa-page.pa-tiktok .pa-head-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+.pa-page.pa-tiktok .pa-sync-line {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-right: 2px;
+  color: #8a8a8b;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.pa-page.pa-tiktok .pa-sync-line b {
+  color: #555557;
+  font-weight: 500;
+}
+.pa-page.pa-tiktok .pa-mini-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #006b68;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pa-page.pa-tiktok .pa-mini-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.pa-page.pa-tiktok .pa-mini-icon {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #8a8a8b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.pa-page.pa-tiktok .pa-mini-icon:hover { background: #ececec; color: #171718; }
+.pa-page.pa-tiktok .pa-mini-icon svg { width: 15px; height: 15px; }
+
+.pa-page.pa-tiktok .pa-ref-btn {
+  height: 48px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #f1f1f1;
+  color: #171718;
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.pa-page.pa-tiktok .pa-ref-btn:hover { background: #e8e8e8; }
+.pa-page.pa-tiktok .pa-ref-btn svg { width: 17px; height: 17px; flex: none; }
+.pa-page.pa-tiktok .pa-ref-btn.primary {
+  background: #009995;
+  border-color: #009995;
+  color: #fff;
+}
+.pa-page.pa-tiktok .pa-ref-btn.primary:hover { background: #00827f; border-color: #00827f; }
+
+/* 功能说明浮层 */
+.pa-page.pa-tiktok .pa-help-pop {
+  position: absolute;
+  left: 0;
+  top: 46px;
+  z-index: 80;
+  width: min(860px, calc(100vw - 60px));
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .14);
+}
+.pa-page.pa-tiktok .pa-help-head {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid #f1f1f1;
+}
+.pa-page.pa-tiktok .pa-help-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 26px;
+  padding: 18px 20px;
+}
+.pa-page.pa-tiktok .pa-help-grid b { font-size: 13px; }
+.pa-page.pa-tiktok .pa-help-grid p { font-size: 12px; color: #777; line-height: 1.65; margin: 5px 0 0; }
+.pa-page.pa-tiktok .pa-help-foot {
+  padding: 13px 20px 17px;
+  border-top: 1px solid #f1f1f1;
+  font-size: 12px;
+  color: #777;
+  line-height: 1.65;
+}
+
+/* ---------- 主卡：状态页签 + 工具条 + 表格 ---------- */
+.pa-page.pa-tiktok .pa-board {
+  background: #fff;
+  border: 1px solid #e9e9e9;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .02);
+}
+.pa-page.pa-tiktok .pa-board-tabs {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 64px;
+  padding: 0 24px;
+  border-bottom: 1px solid #f1f1f1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.pa-page.pa-tiktok .pa-board-tabs::-webkit-scrollbar { display: none; }
+.pa-page.pa-tiktok .pa-board-tabs button {
+  position: relative;
+  height: 64px;
+  border: 0;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #555557;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pa-page.pa-tiktok .pa-board-tabs button:hover { color: #171718; }
+.pa-page.pa-tiktok .pa-board-tabs button .count {
+  color: #9a9a9b;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.pa-page.pa-tiktok .pa-board-tabs button.on { color: #171718; font-weight: 600; }
+.pa-page.pa-tiktok .pa-board-tabs button.on .count { color: #555557; }
+.pa-page.pa-tiktok .pa-board-tabs button.on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #171718;
+}
+
+/* ---------- 工具条 ---------- */
+.pa-page.pa-tiktok .pa-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  border-bottom: 1px solid #f1f1f1;
+}
+.pa-page.pa-tiktok .pa-search {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+.pa-page.pa-tiktok .pa-search svg {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: #8c8c8d;
+  pointer-events: none;
+}
+.pa-page.pa-tiktok .pa-search input {
+  width: 100%;
+  height: 48px;
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  padding: 0 14px 0 43px;
+  font-size: 14px;
+  color: #171718;
+  background: #fff;
+  outline: none;
+}
+.pa-page.pa-tiktok .pa-search input::placeholder { color: #9a9a9b; }
+.pa-page.pa-tiktok .pa-search input:focus { border-color: #009995; box-shadow: 0 0 0 2px rgba(0, 153, 149, .1); }
+
+.pa-page.pa-tiktok .pa-category {
+  flex: 0 0 188px;
+  height: 48px;
+  min-width: 0;
+  max-width: 188px;
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  padding: 0 34px 0 14px;
+  font-size: 14px;
+  color: #555557;
+  background: #fff;
+  outline: none;
+  cursor: pointer;
+}
+.pa-page.pa-tiktok .pa-category:focus { border-color: #009995; }
+
+.pa-page.pa-tiktok .pa-ref-chip {
+  flex: none;
+  height: 48px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #f3f3f3;
+  color: #555557;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pa-page.pa-tiktok .pa-ref-chip:hover { background: #ebebeb; }
+.pa-page.pa-tiktok .pa-ref-chip.on { border-color: #009995; background: #e9f7f6; color: #006b68; }
+.pa-page.pa-tiktok .pa-ref-chip .n { color: #9a9a9b; font-variant-numeric: tabular-nums; }
+.pa-page.pa-tiktok .pa-ref-chip.on .n { color: #006b68; }
+
+.pa-page.pa-tiktok .pa-filter-select,
+.pa-page.pa-tiktok .pa-sort-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 48px;
+  padding: 0 10px 0 14px;
+  border-radius: 8px;
+  background: #f3f3f3;
+  color: #555557;
+  gap: 7px;
+}
+.pa-page.pa-tiktok .pa-filter-select svg,
+.pa-page.pa-tiktok .pa-sort-select svg { width: 18px; height: 18px; flex: none; }
+.pa-page.pa-tiktok .pa-filter-select select,
+.pa-page.pa-tiktok .pa-sort-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  height: 46px;
+  padding: 0 18px 0 0;
+  color: #555557;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  max-width: 180px;
+}
+.pa-page.pa-tiktok .pa-filter-select::after,
+.pa-page.pa-tiktok .pa-sort-select::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid #8a8a8b;
+  border-bottom: 1.5px solid #8a8a8b;
+  transform: translateY(-65%) rotate(45deg);
+  pointer-events: none;
+}
+.pa-page.pa-tiktok .pa-filter-select { max-width: 190px; }
+.pa-page.pa-tiktok .pa-sort-select { max-width: 190px; }
+
+.pa-page.pa-tiktok .pa-view-toggle {
+  flex: none;
+  height: 48px;
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: stretch;
+}
+.pa-page.pa-tiktok .pa-view-toggle button {
+  width: auto;
+  height: 46px;
+  border: 0;
+  background: #fff;
+  color: #6f6f70;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+  flex: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pa-page.pa-tiktok .pa-view-toggle button + button { border-left: 1px solid #ededed; }
+.pa-page.pa-tiktok .pa-view-toggle button svg { width: 16px; height: 16px; }
+.pa-page.pa-tiktok .pa-view-toggle button.on { background: #171718; color: #fff; font-weight: 500; }
+.pa-page.pa-tiktok .pa-spacer { flex: 1; min-width: 10px; }
+
+/* ---------- 表格：贴近参考图 ---------- */
+.pa-page.pa-tiktok .pa-table-wrap { overflow-x: auto; }
+.pa-page.pa-tiktok .pa-table {
+  width: 100%;
+  min-width: 1120px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 14px;
+  color: #333335;
+}
+.pa-page.pa-tiktok .pa-table thead th {
+  height: 60px;
+  padding: 0 16px;
+  background: #fff;
+  color: #333335;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  border-top: 1px solid #f1f1f1;
+  border-bottom: 1px solid #f1f1f1;
+  white-space: nowrap;
+  position: static;
+}
+.pa-page.pa-tiktok .pa-table thead th:first-child,
+.pa-page.pa-tiktok .pa-table thead th:last-child { border-radius: 0; }
+.pa-page.pa-tiktok .pa-table tbody td {
+  padding: 32px 16px;
+  border-bottom: 1px dashed #e8e8e8;
+  vertical-align: middle;
+  background: #fff;
+}
+.pa-page.pa-tiktok .pa-table tbody tr:hover td { background: #fafafa; }
+.pa-page.pa-tiktok .pa-table tbody tr[data-row] { cursor: pointer; }
+.pa-page.pa-tiktok .pa-table tbody tr.is-selected td { background: #f2fbfa; }
+.pa-page.pa-tiktok .pa-table tbody tr.is-selected:hover td { background: #ecf9f8; }
+.pa-page.pa-tiktok .pa-table .c-check { width: 4.5%; }
+.pa-page.pa-tiktok .pa-table .c-prod { width: 32%; }
+.pa-page.pa-tiktok .pa-table .c-perf { width: 13%; }
+.pa-page.pa-tiktok .pa-table .c-status { width: 10.5%; }
+.pa-page.pa-tiktok .pa-table .c-stock { width: 8.2%; }
+.pa-page.pa-tiktok .pa-table .c-price { width: 12.5%; }
+.pa-page.pa-tiktok .pa-table .c-growth { width: 10.8%; }
+.pa-page.pa-tiktok .pa-table .c-ops { width: 8%; }
+.pa-page.pa-tiktok .pa-check { text-align: center !important; }
+.pa-page.pa-tiktok .pa-table input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #009995;
+  cursor: pointer;
+  margin: 0;
+}
+
+.pa-page.pa-tiktok .pa-prod { display: flex; gap: 16px; align-items: flex-start; min-width: 0; }
+.pa-page.pa-tiktok .pa-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  border: 1px solid #ededed;
+  background: #f3f3f3;
+  flex: none;
+}
+.pa-page.pa-tiktok .pa-thumb.empty { font-size: 11px; color: #a6a6a6; }
+.pa-page.pa-tiktok .pa-prod-main { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-top: 1px; }
+.pa-page.pa-tiktok .pa-title {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1.4;
+  color: #171718;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pa-page.pa-tiktok .pa-title:hover { color: #006b68; }
+.pa-page.pa-tiktok .pa-sub { font-size: 13px; line-height: 1.55; color: #8a8a8b; gap: 7px; }
+.pa-page.pa-tiktok .pa-sub .mono { font-size: 12px; color: #777; }
+.pa-page.pa-tiktok .pa-src.s-tiktok_shop { background: #e8f7f5; color: #007b74; }
+.pa-page.pa-tiktok .pa-prod .pa-sub > span.pa-src-ref,
+.pa-page.pa-tiktok .pa-prod .pa-copy,
+.pa-page.pa-tiktok .pa-tags { display: none; }
+
+.pa-page.pa-tiktok .pa-perf { display: flex; flex-direction: column; gap: 5px; }
+.pa-page.pa-tiktok .pa-perf .pa-perf-line { font-size: 14px; color: #555557; gap: 6px; }
+.pa-page.pa-tiktok .pa-perf .pa-perf-line b { font-size: 16px; font-weight: 600; color: #171718; }
+.pa-page.pa-tiktok .pa-perf .pa-sub { font-size: 13px; }
+.pa-page.pa-tiktok .pa-perf .pa-link { color: #2864dc; font-size: 13px; margin-top: 1px; }
+.pa-page.pa-tiktok .pa-meter { width: 58px; height: 4px; }
+.pa-page.pa-tiktok .pa-status-cell { display: flex; flex-direction: column; gap: 5px; }
+.pa-page.pa-tiktok .pa-status-line { font-size: 15px; color: #171718; gap: 7px; }
+.pa-page.pa-tiktok .pa-dot { width: 8px; height: 8px; }
+.pa-page.pa-tiktok .pa-status-cell .pa-sub { font-size: 13px; }
+.pa-page.pa-tiktok .pa-stock-line { font-size: 16px; color: #171718; gap: 6px; }
+.pa-page.pa-tiktok .pa-stock-line .unit { font-size: 12px; color: #8a8a8b; }
+.pa-page.pa-tiktok .pa-stock-line .pa-icon-btn { display: none; }
+.pa-page.pa-tiktok .pa-stock-cell .pa-sub,
+.pa-page.pa-tiktok .pa-stock-line + .pa-sub { font-size: 13px; color: #8a8a8b; }
+.pa-page.pa-tiktok .pa-price-main { font-size: 15px; font-weight: 600; color: #171718; white-space: nowrap; }
+.pa-page.pa-tiktok .pa-price-main small { font-size: 12px; font-weight: 400; color: #8a8a8b; margin-left: 4px; }
+.pa-page.pa-tiktok .pa-price-main + .pa-sub { font-size: 13px; color: #8a8a8b; }
+.pa-page.pa-tiktok .pa-growth { gap: 5px; }
+.pa-page.pa-tiktok .pa-growth .pa-tag { height: 20px; font-size: 11px; }
+.pa-page.pa-tiktok .pa-growth .pa-sub { font-size: 12.5px; }
+.pa-page.pa-tiktok .pa-table .pa-col-ops { text-align: center !important; }
+.pa-page.pa-tiktok .pa-table tbody td.pa-col-ops { padding-left: 8px; padding-right: 8px; }
+.pa-page.pa-tiktok .pa-ops { justify-content: center; gap: 8px; }
+.pa-page.pa-tiktok .pa-table .pa-icon-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  background: #fff;
+  color: #555557;
+}
+.pa-page.pa-tiktok .pa-table .pa-icon-btn:hover { background: #f5f5f5; color: #171718; border-color: #d3d3d3; }
+.pa-page.pa-tiktok .pa-table .pa-icon-btn svg { width: 17px; height: 17px; }
+
+/* 库存单位展开条 */
+.pa-page.pa-tiktok .pa-expand-row td {
+  padding: 0 !important;
+  background: #fff !important;
+  border-bottom: 1px dashed #e8e8e8;
+}
+.pa-page.pa-tiktok .pa-vbar {
+  width: 100%;
+  height: 42px;
+  padding: 0 16px 0 74px;
+  background: #f7f7f7;
+  color: #555557;
+  font-size: 13px;
+  gap: 8px;
+}
+.pa-page.pa-tiktok .pa-vbar:hover { background: #f2f2f2; }
+.pa-page.pa-tiktok .pa-vbar .chev { width: 13px; height: 13px; }
+.pa-page.pa-tiktok .pa-vbar .muted { display: none; }
+.pa-page.pa-tiktok .pa-vbar::after {
+  content: "展开";
+  margin-left: auto;
+  color: #8a8a8b;
+  font-size: 12.5px;
+}
+.pa-page.pa-tiktok .pa-vbar.open::after { content: "收起"; }
+.pa-page.pa-tiktok .pa-vbar.open .chev { transform: rotate(180deg); }
+.pa-page.pa-tiktok .pa-subtable-wrap {
+  padding: 8px 16px 12px 74px;
+  max-height: 356px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.pa-page.pa-tiktok .pa-subtable th { background: #f7f7f7; }
+.pa-page.pa-tiktok .pa-subtable th { height: 36px; font-size: 12px; position: sticky; top: 0; z-index: 2; box-shadow: 0 1px 0 #ededed; }
+.pa-page.pa-tiktok .pa-subtable td { padding: 7px 10px; }
+.pa-page.pa-tiktok .pa-subtable-wrap::-webkit-scrollbar { width: 9px; }
+.pa-page.pa-tiktok .pa-subtable-wrap::-webkit-scrollbar-thumb { background: #d8d8d8; border-radius: 8px; }
+.pa-page.pa-tiktok .pa-subtable-wrap::-webkit-scrollbar-track { background: #f7f7f7; }
+
+/* 空库：保留表头，不塞示例行 */
+.pa-page.pa-tiktok .pa-empty-row td {
+  padding: 0 !important;
+  border-bottom: 0;
+  background: #fff;
+}
+.pa-page.pa-tiktok .pa-empty {
+  padding: 74px 20px 82px;
+  color: #8a8a8b;
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+.pa-page.pa-tiktok .pa-empty strong { display: block; color: #171718; font-size: 16px; font-weight: 500; margin-bottom: 7px; }
+
+/* 分页 / 卡片视图 */
+.pa-page.pa-tiktok .pa-pager {
+  padding: 14px 18px;
+  border-top: 1px solid #f1f1f1;
+  font-size: 12.5px;
+}
+.pa-page.pa-tiktok .pa-grid { padding: 18px; gap: 16px; }
+.pa-page.pa-tiktok .pa-pcard { border-radius: 10px; }
+.pa-page.pa-tiktok .pa-pcard:hover { border-color: #d0d0d0; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1450px) {
+  .pa-page.pa-tiktok { padding: 22px 24px 38px; }
+  .pa-page.pa-tiktok .pa-head { gap: 18px; }
+  .pa-page.pa-tiktok .pa-head h1 { font-size: 28px; }
+  .pa-page.pa-tiktok .pa-ref-btn { padding: 0 14px; font-size: 13px; }
+  .pa-page.pa-tiktok .pa-sync-line { font-size: 12px; gap: 8px; }
+  .pa-page.pa-tiktok .pa-board-tabs { gap: 24px; padding: 0 20px; }
+  .pa-page.pa-tiktok .pa-board-tabs button { font-size: 15px; }
+  .pa-page.pa-tiktok .pa-toolbar { padding: 15px 20px; gap: 8px; }
+  .pa-page.pa-tiktok .pa-search { max-width: 300px; flex-basis: 230px; }
+  .pa-page.pa-tiktok .pa-category { flex-basis: 158px; max-width: 158px; }
+  .pa-page.pa-tiktok .pa-ref-chip { padding: 0 12px; }
+  .pa-page.pa-tiktok .pa-filter-select { max-width: 168px; }
+  .pa-page.pa-tiktok .pa-sort-select { max-width: 162px; }
+  .pa-page.pa-tiktok .pa-filter-select select,
+  .pa-page.pa-tiktok .pa-sort-select select { max-width: 140px; }
+  .pa-page.pa-tiktok .pa-view-toggle button { padding: 0 11px; }
+  .pa-page.pa-tiktok .pa-table .c-prod { width: 33%; }
+  .pa-page.pa-tiktok .pa-table tbody td { padding: 28px 16px; }
+  .pa-page.pa-tiktok .pa-title { font-size: 16px; }
+  .pa-page.pa-tiktok .pa-thumb { width: 64px; height: 64px; }
+}
+
+@media (max-width: 1180px) {
+  .pa-page.pa-tiktok { padding: 18px 16px 32px; }
+  .pa-page.pa-tiktok .pa-head { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  .pa-page.pa-tiktok .pa-head-actions { justify-content: flex-end; margin-top: 0; }
+  .pa-page.pa-tiktok .pa-sync-line { margin-right: 0; }
+  .pa-page.pa-tiktok .pa-board-tabs { height: 62px; gap: 20px; padding: 0 16px; }
+  .pa-page.pa-tiktok .pa-board-tabs button { height: 62px; font-size: 14px; }
+  .pa-page.pa-tiktok .pa-toolbar { padding: 14px 16px; }
+  .pa-page.pa-tiktok .pa-search { max-width: 260px; flex: 1 1 220px; }
+  .pa-page.pa-tiktok .pa-category { flex: 0 0 160px; max-width: 160px; }
+  .pa-page.pa-tiktok .pa-ref-chip { flex: 0 0 auto; padding: 0 10px; }
+  .pa-page.pa-tiktok .pa-filter-select { max-width: 150px; }
+  .pa-page.pa-tiktok .pa-sort-select { max-width: 150px; }
+  .pa-page.pa-tiktok .pa-filter-select select,
+  .pa-page.pa-tiktok .pa-sort-select select { max-width: 126px; }
+  .pa-page.pa-tiktok .pa-view-toggle { margin-left: auto; }
+  .pa-page.pa-tiktok .pa-view-toggle button { padding: 0 8px; }
+  .pa-page.pa-tiktok .pa-table { min-width: 1080px; }
+  .pa-page.pa-tiktok .pa-vbar { padding-left: 60px; }
+  .pa-page.pa-tiktok .pa-subtable-wrap { padding-left: 60px; }
+}
+
+@media (min-width: 1181px) {
+  .pa-page.pa-tiktok .pa-ref-btn.primary { min-width: 124px; }
+}
+
+/* TikTok 商城导入弹窗：正文滚动，底部按钮始终留在视口内 */
+.pa-import-modal { display: flex; flex-direction: column; overflow: hidden; }
+.pa-import-modal .v3-modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.pa-import-modal .v3-modal-head,
+.pa-import-modal .v3-modal-foot { flex: 0 0 auto; background: #fff; }

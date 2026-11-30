@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>任务中心 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="tasks">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">TASKS · 单进程 Worker</div>
+      <h1 class="page-title">任务中心</h1>
+      <p class="page-desc">tasks 表 + 单进程 worker：pending → running → done / failed，失败最多重试 3 次；重启把 running 标 interrupted，确认后人工重试。</p>
+    </div>
+    <div class="page-actions">
+      <span class="badge ok"><span class="dot"></span>Worker 运行中</span>
+      <span class="badge muted">每 3s 自动刷新</span>
+      <button class="btn ghost" onclick="Shell.export('任务清单')">导出 CSV</button>
+    </div>
+  </div>
+
+  <div class="notice info">
+    <span class="n-title">v0.2</span>列表里会出现类型「执行定时发布」的任务（每 30 秒扫描产生）；定时扫描不进人工队列，不占重试次数。
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">新建任务<span class="sub">只有已注册 handler 的类型能入队</span></div></div>
+    <div class="card-bd">
+      <div class="grid g2" style="gap:0 16px">
+        <div class="field"><span class="label">任务类型</span>
+          <select class="select">
+            <option>core.echo　·　回声测试，验证队列通不通</option>
+            <option>publish.scan_due　·　执行定时发布（扫描到期计划）</option>
+            <option>publish.run　·　发布一条计划</option>
+            <option>publish.precheck_platform　·　跑平台预检（仅视频）</option>
+            <option>collect.snapshot_import　·　导入采集快照</option>
+            <option>collect.dedupe　·　重跑去重</option>
+            <option>media.qa_recheck　·　重跑六项 QA</option>
+            <option>finance.reconcile　·　跑对账（30 笔）</option>
+            <option>metrics.backfill　·　回填 T-1 指标</option>
+          </select>
+        </div>
+        <div class="field"><span class="label">任务载荷（英文标识 payload）</span>
+          <textarea class="textarea" style="min-height:62px">{}</textarea>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn primary" onclick="Shell.toast('任务 #1832 已入队','ok')">创建任务</button>
+        <button class="btn ghost" onclick="Shell.toast('已建必失败任务 #1833：用于验证 3 次重试与最终失败','warn')">建一个必失败任务（验证重试）</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">任务列表<span class="sub">共 24 条 · 过滤：全部</span></div>
+      <div class="filters" style="margin-left:auto">
+        <button class="chip active">全部 <span class="n">24</span></button>
+        <button class="chip">pending <span class="n">2</span></button>
+        <button class="chip">running <span class="n">1</span></button>
+        <button class="chip">done <span class="n">19</span></button>
+        <button class="chip">failed <span class="n">2</span></button>
+      </div>
+    </div>
+    <div class="card-bd flush">
+      <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr>
+          <th>ID</th><th>类型</th><th>状态</th><th>尝试</th><th>创建</th><th>更新</th><th>载荷</th><th>操作</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="mono">#1831</td><td class="mono">publish.scan_due</td>
+            <td><span class="badge ok"><span class="dot"></span>done</span></td><td class="mono">1/3</td>
+            <td class="mono">17:44:00</td><td class="mono">17:44:01</td>
+            <td class="mono dim">{"due":2,"sent":1,"missed":1}</td>
+            <td class="dim">—</td>
+          </tr>
+          <tr>
+            <td class="mono">#1830</td><td class="mono">publish.run</td>
+            <td><span class="badge info"><span class="dot"></span>running</span></td><td class="mono">1/3</td>
+            <td class="mono">17:43:58</td><td class="mono">17:43:59</td>
+            <td class="mono dim">{"plan":"P-1048"}</td>
+            <td class="dim">—</td>
+          </tr>
+          <tr>
+            <td class="mono">#1829</td><td class="mono">publish.run</td>
+            <td><span class="badge danger"><span class="dot"></span>failed</span></td><td class="mono">3/3</td>
+            <td class="mono">17:31:02</td><td class="mono">17:33:44</td>
+            <td class="mono dim">{"plan":"P-1045","error":"401"}</td>
+            <td><button class="btn sm" onclick="Shell.toast('任务 #1829 已重排为 pending','ok')">重排</button></td>
+          </tr>
+          <tr>
+            <td class="mono">#1828</td><td class="mono">media.qa_recheck</td>
+            <td><span class="badge ok"><span class="dot"></span>done</span></td><td class="mono">1/3</td>
+            <td class="mono">17:20:11</td><td class="mono">17:20:19</td>
+            <td class="mono dim">{"assets":4,"passed":4}</td>
+            <td class="dim">—</td>
+          </tr>
+          <tr>
+            <td class="mono">#1827</td><td class="mono">collect.snapshot_import</td>
+            <td><span class="badge ok"><span class="dot"></span>done</span></td><td class="mono">1/3</td>
+            <td class="mono">16:58:40</td><td class="mono">16:59:12</td>
+            <td class="mono dim">{"new":21,"updated":0}</td>
+            <td class="dim">—</td>
+          </tr>
+          <tr>
+            <td class="mono">#1826</td><td class="mono">finance.reconcile</td>
+            <td><span class="badge ok"><span class="dot"></span>done</span></td><td class="mono">1/3</td>
+            <td class="mono">16:40:00</td><td class="mono">16:40:06</td>
+            <td class="mono dim">{"matched":29,"total":30}</td>
+            <td class="dim">—</td>
+          </tr>
+          <tr>
+            <td class="mono">#1825</td><td class="mono">core.echo</td>
+            <td><span class="badge muted"><span class="dot"></span>interrupted</span></td><td class="mono">2/3</td>
+            <td class="mono">15:12:03</td><td class="mono">15:12:09</td>
+            <td class="mono dim">{}</td>
+            <td><button class="btn sm" onclick="Shell.toast('任务 #1825 已重排为 pending','ok')">重排</button></td>
+          </tr>
+          <tr>
+            <td class="mono">#1824</td><td class="mono">publish.precheck_platform</td>
+            <td><span class="badge warn"><span class="dot"></span>pending</span></td><td class="mono">0/3</td>
+            <td class="mono">15:02:00</td><td class="mono">15:02:00</td>
+            <td class="mono dim">{"plan":"P-1050"}</td>
+            <td><button class="btn sm" onclick="Shell.toast('任务 #1824 已重排为 pending','ok')">重排</button></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="card-ft" style="justify-content:space-between;font-size:11.5px;color:var(--ink-3)">
+        <span>重启不自动重跑：残留的 running 标 interrupted，等人工确认再重排。</span>
+        <span>每次状态变化都记事件，事件表只增不改</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+<script src="assets/shell.js"></script>
+</body>
+</html>

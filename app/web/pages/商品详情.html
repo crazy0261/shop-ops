@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- 演示数据：前端写死，不依赖后端；加 ?live=1 可关闭 -->
+  <script src="/mock-data.js"></script>
+  <script src="/mock.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>商品详情 · 电商工作台</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/pages/g1.css" />
+  <link rel="stylesheet" href="/premium.css" />
+  <link rel="stylesheet" href="/soft.css" />
+</head>
+<body data-nav-active="products" data-rail-active="products" class="wb-soft">
+  <div class="page-shell">
+    <aside id="rail"></aside>
+    <main class="main">
+      <div class="g1-page-head">
+        <div class="left">
+          <h1 id="product-title">商品详情</h1>
+          <p class="sub" id="product-sub">加载中…</p>
+        </div>
+        <div class="right">
+          <a class="btn ghost" href="/pages/商品档案.html">返回列表</a>
+          <select id="status-select" class="btn ghost" style="height:30px;border:1px solid var(--line);background:#fff;padding:0 8px">
+            <option value="draft">draft</option>
+            <option value="enriched">enriched</option>
+            <option value="ready">ready</option>
+            <option value="locked">locked</option>
+            <option value="listed">listed</option>
+            <option value="archived">archived</option>
+          </select>
+          <button class="btn" id="apply-status" type="button">改状态</button>
+        </div>
+      </div>
+
+      <div id="detail-error"></div>
+
+      <div class="g1-kv" id="kv">
+        <div class="cell"><div class="k">来源</div><div class="v">—</div><div class="n">—</div></div>
+        <div class="cell"><div class="k">状态</div><div class="v">—</div><div class="n">—</div></div>
+        <div class="cell"><div class="k">完整度</div><div class="v">—</div><div class="n">—</div></div>
+        <div class="cell"><div class="k">素材</div><div class="v">—</div><div class="n">—</div></div>
+      </div>
+
+      <div id="missing-alert"></div>
+      <div id="guard-box" class="panel"><div class="panel-head"><h2>属性来源自检（guard.product_attrs）</h2></div><div class="panel-body" id="guard-body">加载中…</div></div>
+
+      <div class="g1-split">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>字段与来源</h2>
+            <span class="hint">source 可为 1688 / own / erp / manual / missing；点「证据」看单字段来源</span>
+          </div>
+          <div class="panel-body flush" id="fields-table"></div>
+          <div class="panel-body">
+            <div class="g1-form-row">
+              <div class="f"><label for="edit-key">字段</label><input id="edit-key" type="text" placeholder="如 material" style="width:130px" /></div>
+              <div class="f grow"><label for="edit-value">新值</label><input id="edit-value" type="text" placeholder="改完保存会写 product.field_changed" /></div>
+              <div class="f"><label for="edit-note">备注</label><input id="edit-note" type="text" placeholder="可空" style="width:160px" /></div>
+              <button class="btn" id="save-field" type="button">保存字段</button>
+            </div>
+            <p class="g1-note">点表格里的「改」会把字段和新值填进上面；标题/成本/重量/尺寸走商品列，其余走 product_fields。保存后来源一律变 manual，并落一条事件。</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>素材墙</h2>
+            <span class="hint" id="asset-hint">—</span>
+          </div>
+          <div class="panel-body" id="asset-wall"></div>
+          <div class="panel-body" style="border-top:1px solid var(--line)">
+            <div class="g1-form-row">
+              <div class="f grow"><label for="attach-path">本地图片路径</label><input id="attach-path" type="text" placeholder="data/uploads/a.jpg（相对项目根）" /></div>
+              <div class="f"><label for="attach-origin">来源</label>
+                <select id="attach-origin">
+                  <option value="own">own</option>
+                  <option value="generated">generated</option>
+                  <option value="1688">1688</option>
+                  <option value="pinterest">pinterest</option>
+                  <option value="tiktok">tiktok</option>
+                  <option value="erp">erp</option>
+                </select>
+              </div>
+              <div class="f"><label for="attach-license">license_note *</label><input id="attach-license" type="text" placeholder="授权/来源说明，必填" style="width:220px" /></div>
+              <button class="btn ghost" id="attach-media" type="button">挂接图片</button>
+            </div>
+            <p class="g1-note">图片会复制进 data/uploads/&lt;product_id&gt;/，算 pHash；同商品同图只留一份。</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-top:18px">
+        <div class="panel-head">
+          <h2>图片记录 / SKU 变体</h2>
+          <span class="hint" id="images-variants-hint">product_images / product_variants</span>
+        </div>
+        <div class="panel-body flush" id="images-variants"></div>
+      </section>
+
+      <section class="panel" style="margin-top:18px">
+        <div class="panel-head">
+          <h2>事件时间线（只追加）</h2>
+          <span class="hint" id="timeline-hint">—</span>
+        </div>
+        <div class="panel-body flush" id="timeline"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="g1-dialog" id="evidence-dialog" aria-hidden="true">
+    <div class="box">
+      <div class="hd"><h2 id="evidence-title">字段证据</h2><button class="btn ghost small" id="close-evidence" type="button">关闭</button></div>
+      <div class="bd" id="evidence-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-root"></div>
+  <script type="module" src="/nav.js"></script>
+  <script type="module" src="/pages/商品详情.js"></script>
+</body>
+</html>

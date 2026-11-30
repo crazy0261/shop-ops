@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ins 采集台 · 采集与素材库 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="collect-ins">
+<main class="page">
+
+  <section class="page-head">
+    <div>
+      <div class="eyebrow">INSTAGRAM COLLECT · LIBRARY</div>
+      <h1 class="page-title">ins 采集台 · 采集与素材库</h1>
+      <p class="page-desc">ins 采集台和 ins素材库合并在这一页：把 Instagram 上公开的帖子抓下来，样本、批次、同图和采集入口都在这里。</p>
+      <p class="page-desc" style="margin-top:4px">点赞、评论、作者、时间、原图都会存下。收藏和分享 Instagram 不公开，这里就空着，不编数字；参考原图只能拆结构，不能直接发布。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn primary" onclick="goCollect()">开始采集</button>
+      <button class="btn" onclick="Shell.openModal('m-login')">连小号</button>
+      <button class="btn ghost" onclick="Shell.openModal('m-help')">使用说明</button>
+      <span class="badge ok" id="insSession"><span class="dot"></span>已连 @aurora.ins</span>
+      <button class="btn ghost sm" onclick="Shell.toast('已按本机库重新拉取 148 条素材','ok')">刷新</button>
+      <button class="btn ghost sm" onclick="Shell.export('ins-material')">导出 CSV</button>
+    </div>
+  </section>
+
+  <div class="stat-grid" style="margin-bottom:14px">
+    <div class="stat"><div class="stat-k">采集批次</div><div class="stat-v">12<small>批</small></div><div class="stat-sub">最近一批 B-0712 · 07-13 21:40</div></div>
+    <div class="stat"><div class="stat-k">有原图</div><div class="stat-v">148<small>条</small></div><div class="stat-sub">覆盖率 82% · 180 条中 148 条带原图</div></div>
+    <div class="stat"><div class="stat-k">可能重复</div><div class="stat-v">9<small>组</small></div><div class="stat-sub">画面指纹接近，建议去重</div></div>
+    <div class="stat"><div class="stat-k">仅参考</div><div class="stat-v">63<small>条</small></div><div class="stat-sub">占 35% · 不可直接发布</div></div>
+  </div>
+
+  <div class="notice info">
+    <span class="n-title">新手引导</span>第一次用？先连个小号，抓一批图，再挑图标版权。三步就好。
+    <button class="linkbtn" onclick="Shell.openModal('m-help')">看看怎么弄</button>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="tabs" style="padding:0 10px">
+      <button class="tab active" data-tab="ins" data-paneid="material">素材<span class="n">148</span></button>
+      <button class="tab" data-tab="ins" data-paneid="dupe">同图<span class="n">9</span></button>
+      <button class="tab" data-tab="ins" data-paneid="batch">批次<span class="n">12</span></button>
+      <button class="tab" data-tab="ins" data-paneid="collect">采集</button>
+    </div>
+
+    <!-- 素材 -->
+    <div class="card-bd" data-pane-group="ins" data-pane="material">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div class="filters">
+          <select class="select" style="width:150px" onchange="Shell.toast('已按批次筛选：' + this.value,'ok')">
+            <option>全部批次</option>
+            <option>B-0712 · 3 个标签</option>
+            <option>B-0711 · 2 个账号</option>
+            <option>B-0710 · 公开数据集</option>
+          </select>
+          <select class="select" style="width:126px" onchange="Shell.toast('已按类型筛选：' + this.value,'ok')">
+            <option>全部类型</option>
+            <option>单图</option>
+            <option>多图</option>
+            <option>Reels</option>
+          </select>
+          <select class="select" style="width:126px" onchange="Shell.toast('已按尺寸筛选：' + this.value,'ok')">
+            <option>全部尺寸</option>
+            <option>竖图 4:5</option>
+            <option>方图 1:1</option>
+            <option>长竖图 9:16</option>
+          </select>
+        </div>
+        <div class="row tight">
+          <span class="dim" style="font-size:11.5px">视图</span>
+          <button class="chip active" data-view="grid">网格</button>
+          <button class="chip" data-view="feed">信息流</button>
+          <button class="chip" data-view="list">列表</button>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="row" style="gap:8px">
+        <span class="label nowrap" style="margin:0">导入单帖</span>
+        <input class="input" id="insUrl" style="flex:1;min-width:260px" placeholder="https://www.instagram.com/p/&lt;shortcode&gt;/">
+        <button class="btn sm" onclick="importPost()">抓公开图并入库</button>
+      </div>
+      <div class="hint" style="margin-top:6px">只抓公开帖子；需要先连小号。导入后进「素材」并标「仅参考」，版权要人工确认。</div>
+
+      <div id="view-grid" class="grid g4" style="margin-top:14px;gap:10px">
+        <article class="card" style="margin-top:0;cursor:pointer" onclick="openPost('@aurora.ins','12.4K','1080×1350','仅参考')">
+          <div style="height:132px;background:#242429;border-bottom:1px solid #33333C;display:grid;place-items:center;font-size:10px;color:#8B8B96;letter-spacing:.08em">原图占位 · 1080×1350</div>
+          <div style="padding:9px 10px">
+            <div class="row" style="justify-content:space-between;gap:6px"><span style="font-size:12px;font-weight:600">@aurora.ins</span><span class="mono" style="font-size:10.5px;color:var(--ink-2)">12.4K 赞</span></div>
+            <div class="row tight" style="margin-top:6px"><span class="badge muted">1080×1350</span><span class="badge warn">仅参考</span></div>
+          </div>
+        </article>
+        <article class="card" style="margin-top:0;cursor:pointer" onclick="openPost('@home.storage.co','8.9K','1080×1350','已授权')">
+          <div style="height:132px;background:#242429;border-bottom:1px solid #33333C;display:grid;place-items:center;font-size:10px;color:#8B8B96;letter-spacing:.08em">原图占位 · 1080×1350</div>
+          <div style="padding:9px 10px">
+            <div class="row" style="justify-content:space-between;gap:6px"><span style="font-size:12px;font-weight:600">@home.storage.co</span><span class="mono" style="font-size:10.5px;color:var(--ink-2)">8.9K 赞</span></div>
+            <div class="row tight" style="margin-top:6px"><span class="badge muted">1080×1350</span><span class="badge ok">已授权</span></div>
+          </div>
+        </article>
+        <article class="card" style="margin-top:0;cursor:pointer" onclick="openPost('@closet.ideas','21.7K','1080×1080','仅参考')">
+          <div style="height:132px;background:#242429;border-bottom:1px solid #33333C;display:grid;place-items:center;font-size:10px;color:#8B8B96;letter-spacing:.08em">原图占位 · 1080×1080</div>
+          <div style="padding:9px 10px">
+            <div class="row" style="justify-content:space-between;gap:6px"><span style="font-size:12px;font-weight:600">@closet.ideas</span><span class="mono" style="font-size:10.5px;color:var(--ink-2)">21.7K 赞</span></div>
+            <div class="row tight" style="margin-top:6px"><span class="badge muted">1080×1080</span><span class="badge warn">仅参考</span></div>
+          </div>
+        </article>
+        <article class="card" style="margin-top:0;cursor:pointer" onclick="openPost('@aurora.ins','3.2K','1080×1350','仅参考')">
+          <div style="height:132px;background:#242429;border-bottom:1px solid #33333C;display:grid;place-items:center;font-size:10px;color:#8B8B96;letter-spacing:.08em">多图占位 · 6 张</div>
+          <div style="padding:9px 10px">
+            <div class="row" style="justify-content:space-between;gap:6px"><span style="font-size:12px;font-weight:600">@aurora.ins</span><span class="mono" style="font-size:10.5px;color:var(--ink-2)">3.2K 赞</span></div>
+            <div class="row tight" style="margin-top:6px"><span class="badge muted">1080×1350</span><span class="badge warn">仅参考</span></div>
+          </div>
+        </article>
+        <article class="card" style="margin-top:0;cursor:pointer" onclick="openPost('@organize.daily','5.6K','1080×1920','自有')">
+          <div style="height:132px;background:#242429;border-bottom:1px solid #33333C;display:grid;place-items:center;font-size:10px;color:#8B8B96;letter-spacing:.08em">Reels 封面占位</div>
+          <div style="padding:9px 10px">
+            <div class="row" style="justify-content:space-between;gap:6px"><span style="font-size:12px;font-weight:600">@organize.daily</span><span class="mono" style="font-size:10.5px;color:var(--ink-2)">5.6K 赞</span></div>
+            <div class="row tight" style="margin-top:6px"><span class="badge muted">1080×1920</span><span class="badge info">自有</span></div>
+          </div>
+        </article>
+        <article class="card" style="margin-top:0;cursor:pointer" onclick="openPost('@box.lab','14.1K','1080×1350','已授权')">
+          <div style="height:132px;background:#242429;border-bottom:1px solid #33333C;display:grid;place-items:center;font-size:10px;color:#8B8B96;letter-spacing:.08em">原图占位 · 1080×1350</div>
+          <div style="padding:9px 10px">
+            <div class="row" style="justify-content:space-between;gap:6px"><span style="font-size:12px;font-weight:600">@box.lab</span><span class="mono" style="font-size:10.5px;color:var(--ink-2)">14.1K 赞</span></div>
+            <div class="row tight" style="margin-top:6px"><span class="badge muted">1080×1350</span><span class="badge ok">已授权</span></div>
+          </div>
+        </article>
+        <article class="card" style="margin-top:0;cursor:pointer" onclick="openPost('@minimal.setup','7.7K','1080×1080','仅参考')">
+          <div style="height:132px;background:#242429;border-bottom:1px solid #33333C;display:grid;place-items:center;font-size:10px;color:#8B8B96;letter-spacing:.08em">原图占位 · 1080×1080</div>
+          <div style="padding:9px 10px">
+            <div class="row" style="justify-content:space-between;gap:6px"><span style="font-size:12px;font-weight:600">@minimal.setup</span><span class="mono" style="font-size:10.5px;color:var(--ink-2)">7.7K 赞</span></div>
+            <div class="row tight" style="margin-top:6px"><span class="badge muted">1080×1080</span><span class="badge warn">仅参考</span></div>
+          </div>
+        </article>
+        <article class="card" style="margin-top:0;cursor:pointer" onclick="openPost('@aurora.ins','2.1K','1080×1350','仅参考')">
+          <div style="height:132px;background:#242429;border-bottom:1px solid #33333C;display:grid;place-items:center;font-size:10px;color:#8B8B96;letter-spacing:.08em">原图占位 · 1080×1350</div>
+          <div style="padding:9px 10px">
+            <div class="row" style="justify-content:space-between;gap:6px"><span style="font-size:12px;font-weight:600">@aurora.ins</span><span class="mono" style="font-size:10.5px;color:var(--ink-2)">2.1K 赞</span></div>
+            <div class="row tight" style="margin-top:6px"><span class="badge muted">1080×1350</span><span class="badge warn">仅参考</span></div>
+          </div>
+        </article>
+      </div>
+
+      <div id="view-feed" style="display:none;margin-top:14px">
+        <div class="grid" style="gap:10px">
+          <div class="card" style="margin-top:0">
+            <div class="card-bd" style="display:flex;gap:12px;align-items:flex-start">
+              <div style="width:96px;height:120px;flex:0 0 auto;background:#242429;border:1px solid #33333C;border-radius:6px;display:grid;place-items:center;font-size:9.5px;color:#8B8B96;text-align:center;line-height:1.5">原图占位<br>1080×1350</div>
+              <div style="flex:1;min-width:0">
+                <div class="row" style="justify-content:space-between"><b>@aurora.ins</b><span class="mono dim" style="font-size:11px">07-13 21:40</span></div>
+                <div class="muted" style="font-size:12px;margin-top:4px">折叠收纳箱 · 55L · 户外场景，多图轮播第 1 张。正文只留公开可见部分，未抓评论内容。</div>
+                <div class="row tight" style="margin-top:8px"><span class="badge muted">多图 6 张</span><span class="badge warn">仅参考</span><span class="tag">赞 12.4K</span><span class="tag">评 318</span><span class="tag">B-0712</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:0">
+            <div class="card-bd" style="display:flex;gap:12px;align-items:flex-start">
+              <div style="width:96px;height:120px;flex:0 0 auto;background:#242429;border:1px solid #33333C;border-radius:6px;display:grid;place-items:center;font-size:9.5px;color:#8B8B96;text-align:center;line-height:1.5">原图占位<br>1080×1350</div>
+              <div style="flex:1;min-width:0">
+                <div class="row" style="justify-content:space-between"><b>@home.storage.co</b><span class="mono dim" style="font-size:11px">07-13 19:02</span></div>
+                <div class="muted" style="font-size:12px;margin-top:4px">白底棚拍单图，已取得作者书面授权；授权截图存在素材附件里，发布前仍要再核一次。</div>
+                <div class="row tight" style="margin-top:8px"><span class="badge muted">单图</span><span class="badge ok">已授权</span><span class="tag">赞 8.9K</span><span class="tag">评 204</span><span class="tag">B-0711</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:0">
+            <div class="card-bd" style="display:flex;gap:12px;align-items:flex-start">
+              <div style="width:96px;height:120px;flex:0 0 auto;background:#242429;border:1px solid #33333C;border-radius:6px;display:grid;place-items:center;font-size:9.5px;color:#8B8B96;text-align:center;line-height:1.5">原图占位<br>1080×1080</div>
+              <div style="flex:1;min-width:0">
+                <div class="row" style="justify-content:space-between"><b>@closet.ideas</b><span class="mono dim" style="font-size:11px">07-12 11:26</span></div>
+                <div class="muted" style="font-size:12px;margin-top:4px">方图构图参考：左下角放产品，右上留白放卖点。只拆结构，不复制画面。</div>
+                <div class="row tight" style="margin-top:8px"><span class="badge muted">单图</span><span class="badge warn">仅参考</span><span class="tag">赞 21.7K</span><span class="tag">评 742</span><span class="tag">B-0710</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-list" style="display:none;margin-top:14px">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>素材</th><th>账号</th><th>类型</th><th class="num">赞</th><th class="num">评论</th><th>尺寸</th><th>版权</th><th>批次</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="mono">IG-8821</td><td>@aurora.ins</td><td>多图</td><td class="num">12.4K</td><td class="num">318</td><td class="mono">1080×1350</td><td><span class="badge warn">仅参考</span></td><td class="mono">B-0712</td><td><button class="linkbtn" onclick="openPost('@aurora.ins','12.4K','1080×1350','仅参考')">详情</button></td></tr>
+              <tr><td class="mono">IG-8819</td><td>@home.storage.co</td><td>单图</td><td class="num">8.9K</td><td class="num">204</td><td class="mono">1080×1350</td><td><span class="badge ok">已授权</span></td><td class="mono">B-0711</td><td><button class="linkbtn" onclick="openPost('@home.storage.co','8.9K','1080×1350','已授权')">详情</button></td></tr>
+              <tr><td class="mono">IG-8804</td><td>@closet.ideas</td><td>单图</td><td class="num">21.7K</td><td class="num">742</td><td class="mono">1080×1080</td><td><span class="badge warn">仅参考</span></td><td class="mono">B-0710</td><td><button class="linkbtn" onclick="openPost('@closet.ideas','21.7K','1080×1080','仅参考')">详情</button></td></tr>
+              <tr><td class="mono">IG-8798</td><td>@aurora.ins</td><td>多图</td><td class="num">3.2K</td><td class="num">88</td><td class="mono">1080×1350</td><td><span class="badge warn">仅参考</span></td><td class="mono">B-0712</td><td><button class="linkbtn" onclick="openPost('@aurora.ins','3.2K','1080×1350','仅参考')">详情</button></td></tr>
+              <tr><td class="mono">IG-8791</td><td>@organize.daily</td><td>Reels</td><td class="num">5.6K</td><td class="num">126</td><td class="mono">1080×1920</td><td><span class="badge info">自有</span></td><td class="mono">B-0711</td><td><button class="linkbtn" onclick="openPost('@organize.daily','5.6K','1080×1920','自有')">详情</button></td></tr>
+              <tr><td class="mono">IG-8784</td><td>@box.lab</td><td>单图</td><td class="num">14.1K</td><td class="num">402</td><td class="mono">1080×1350</td><td><span class="badge ok">已授权</span></td><td class="mono">B-0710</td><td><button class="linkbtn" onclick="openPost('@box.lab','14.1K','1080×1350','已授权')">详情</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 同图 -->
+    <div class="card-bd" data-pane-group="ins" data-pane="dupe" style="display:none">
+      <div class="notice info" style="margin-bottom:14px">
+        <span class="n-title">同图</span>画面指纹撞上的相似图并排放在这里，只留原图那张，不重复占位。指纹阈值固定，界面上不能临时改。
+      </div>
+      <div class="grid g2">
+        <div class="card" style="margin-top:0">
+          <div class="card-hd">
+            <div class="card-title">组 01<span class="sub">B-0712 · 2 张 · 存储箱白底图</span></div>
+            <span class="badge warn" style="margin-left:auto">相似</span>
+          </div>
+          <div class="card-bd">
+            <div class="grid g2" style="gap:10px">
+              <div>
+                <div style="height:150px;background:#242429;border:1px solid #33333C;border-radius:6px;display:grid;place-items:center;font-size:10px;color:#8B8B96;text-align:center;line-height:1.6">原图占位<br>1080×1350</div>
+                <div class="row tight" style="margin-top:7px"><span class="badge ok">原图</span><span class="dim mono" style="font-size:10.5px">@aurora.ins · 12.4K 赞</span></div>
+              </div>
+              <div>
+                <div style="height:150px;background:#242429;border:1px solid #33333C;border-radius:6px;display:grid;place-items:center;font-size:10px;color:#8B8B96;text-align:center;line-height:1.6">相似图占位<br>1080×1350</div>
+                <div class="row tight" style="margin-top:7px"><span class="badge muted">距离 4</span><span class="dim mono" style="font-size:10.5px">@box.lab · 3.1K 赞</span></div>
+              </div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn sm" onclick="Shell.toast('已保留原图 IG-8821，相似图 IG-8776 移入重复区','ok')">保留原图</button>
+              <button class="btn sm ghost" onclick="Shell.toast('已打开并排对比（原型）')">并排查看</button>
+              <span class="hint">距离越小越像；≤8 视为同图。</span>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:0">
+          <div class="card-hd">
+            <div class="card-title">组 02<span class="sub">B-0710 · 2 张 · 场景构图</span></div>
+            <span class="badge warn" style="margin-left:auto">相似</span>
+          </div>
+          <div class="card-bd">
+            <div class="grid g2" style="gap:10px">
+              <div>
+                <div style="height:150px;background:#242429;border:1px solid #33333C;border-radius:6px;display:grid;place-items:center;font-size:10px;color:#8B8B96;text-align:center;line-height:1.6">原图占位<br>1080×1080</div>
+                <div class="row tight" style="margin-top:7px"><span class="badge ok">原图</span><span class="dim mono" style="font-size:10.5px">@closet.ideas · 21.7K 赞</span></div>
+              </div>
+              <div>
+                <div style="height:150px;background:#242429;border:1px solid #33333C;border-radius:6px;display:grid;place-items:center;font-size:10px;color:#8B8B96;text-align:center;line-height:1.6">相似图占位<br>1080×1080</div>
+                <div class="row tight" style="margin-top:7px"><span class="badge muted">距离 4</span><span class="dim mono" style="font-size:10.5px">@minimal.setup · 7.7K 赞</span></div>
+              </div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn sm" onclick="Shell.toast('已保留原图 IG-8804，相似图 IG-8788 移入重复区','ok')">保留原图</button>
+              <button class="btn sm ghost" onclick="Shell.toast('已打开并排对比（原型）')">并排查看</button>
+              <span class="hint">原图带完整 EXIF，相似图无。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:10px">原图与相似图都保留记录，只是相似图不再占用素材展示位；导出 CSV 仍会带上「可能是重复」列。</div>
+    </div>
+
+    <!-- 批次 -->
+    <div class="card-bd" data-pane-group="ins" data-pane="batch" style="display:none">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <div class="hint">每批采集单独留档；失败也落库，不补 0。</div>
+        <button class="btn sm ghost" onclick="Shell.export('ins-batches')">导出批次</button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>批次</th><th>来源</th><th>开始时间</th><th>条数 · 图数</th><th>状态</th><th>说明</th><th></th></tr></thead>
+          <tbody id="batchRows">
+            <tr><td class="mono">B-0712</td><td>按标签找 · 3 个标签</td><td class="mono">07-13 21:40</td><td>63 条 · 71 张图</td><td><span class="badge ok"><span class="dot"></span>抓完了</span></td><td class="dim">21:44 结束 · 2 条原图缺失</td><td><button class="linkbtn" onclick="Shell.toast('已按批次 B-0712 过滤素材，共 63 条','ok')">查看</button></td></tr>
+            <tr><td class="mono">B-0711</td><td>按账号找 · 2 个账号</td><td class="mono">07-12 10:15</td><td>48 条 · 52 张图</td><td><span class="badge ok"><span class="dot"></span>抓完了</span></td><td class="dim">10:21 结束 · 1 条版权已授权</td><td><button class="linkbtn" onclick="Shell.toast('已按批次 B-0711 过滤素材，共 48 条','ok')">查看</button></td></tr>
+            <tr><td class="mono">B-0710</td><td>公开数据集导入</td><td class="mono">07-10 16:02</td><td>37 条 · 37 张图</td><td><span class="badge danger"><span class="dot"></span>没抓成</span></td><td class="dim">login_required · 已换小号后可重试</td><td><button class="linkbtn" onclick="Shell.confirm({title:'重试批次 B-0710？',body:'将用当前小号 @aurora.ins 重新抓取 37 条；已入库的记录按帖子编号更新，不新增行。',okText:'重新抓取',onOk:function(){Shell.toast('批次 B-0710 已重新排队','ok')}})">查看</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pager"><span>共 12 批</span><span class="pg on">1</span><span class="pg" onclick="Shell.toast('原型只有第 1 页数据','warn')">2</span><span class="pg" onclick="Shell.toast('原型只有第 1 页数据','warn')">3</span></div>
+    </div>
+
+    <!-- 采集 -->
+    <div class="card-bd" data-pane-group="ins" data-pane="collect" style="display:none">
+      <div class="filters" style="margin-bottom:12px">
+        <button class="chip active" data-mode="tag" onclick="setMode('tag')">按标签找</button>
+        <button class="chip" data-mode="account" onclick="setMode('account')">按账号找</button>
+        <span class="hint">两种模式的入库结构一致，只是入口不同。</span>
+      </div>
+      <div class="notice warn">
+        <span class="n-title">注意</span>Instagram 最近收紧了采集接口，按标签找可能报 404，按账号找也可能提示 feedback_required。这不是你填错，先看「使用说明」里的“抓不到怎么办”，不要连续点。
+      </div>
+      <div class="grid g2" style="align-items:start">
+        <div>
+          <div class="field">
+            <label class="label" id="modeLabel">填标签<span class="req">*</span></label>
+            <textarea class="textarea" id="modeInput" placeholder="一行一个，最多 5 个&#10;例如：storagebox / organizers / smallspaces"></textarea>
+            <div class="hint">一行一个，最多 5 个；空格和 # 会自动去掉。</div>
+          </div>
+          <div class="grid g2" style="gap:10px">
+            <div class="field">
+              <label class="label">每个抓多少条</label>
+              <input class="input mono" id="perCount" value="50">
+              <div class="hint">默认 50，最多 200。</div>
+            </div>
+            <div class="field">
+              <label class="label">至少多少赞</label>
+              <input class="input mono" id="minLike" value="0">
+              <div class="hint">默认 0，含等于；要 &gt;1000 填 1001。</div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label">给这批起个名</label>
+            <input class="input" id="batchName" placeholder="例如：0713 收纳箱美国区">
+            <div class="hint">只在批次列表里显示，不写入帖子。</div>
+          </div>
+          <div class="row">
+            <button class="btn primary" onclick="startCollect()">开始采集</button>
+            <span class="hint">点完就自己跑，关掉页面也不影响。</span>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-top:0">
+            <div class="card-hd"><div class="card-title">最近 3 批<span class="sub">用于判断大致产出</span></div></div>
+            <div class="card-bd" style="padding:0">
+              <table class="tbl">
+                <thead><tr><th>批次</th><th class="num">条数</th><th>状态</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">B-0712</td><td class="num">63</td><td><span class="badge ok">抓完了</span></td></tr>
+                  <tr><td class="mono">B-0711</td><td class="num">48</td><td><span class="badge ok">抓完了</span></td></tr>
+                  <tr><td class="mono">B-0710</td><td class="num">0</td><td><span class="badge danger">没抓成</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card-ft"><span class="hint">失败原因和重试入口在「批次」页签。</span></div>
+          </div>
+          <div class="notice" style="margin:12px 0 0">
+            <span class="n-title">采集边界</span>只抓公开内容，不抓私密帖、不抓评论作者隐私；收藏和分享数不公开，字段直接留空。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- 登录弹窗 -->
+<div class="mask" id="m-login">
+  <div class="modal" style="width:520px">
+    <div class="modal-hd"><h3>登录一次，后面就能自动抓</h3><button class="x-close" onclick="Shell.closeModal('m-login')">×</button></div>
+    <div class="modal-bd">
+      <div class="notice info" style="margin-bottom:14px">用专用小号登录。密码只在这次请求里用一下，由本机直接发给 Instagram 换会话文件；我们不保存、不打日志。</div>
+      <div class="field">
+        <label class="label">小号用户名（不带 @）<span class="req">*</span></label>
+        <input class="input" id="loginUser" placeholder="aurora.ins" value="aurora.ins">
+      </div>
+      <div class="field">
+        <label class="label">密码<span class="req">*</span></label>
+        <input class="input" type="password" placeholder="只用于换取会话文件">
+      </div>
+      <div class="field">
+        <label class="label">两步验证码</label>
+        <input class="input mono" placeholder="6 位数字，需验证码时才填">
+        <div class="hint">如果账号没开两步验证，留空即可。</div>
+      </div>
+      <div class="notice warn" style="margin:0">
+        <span class="n-title">提醒</span>别用主号。采集在 Instagram 看来就是账号在快速刷页，主号被限流不值当。
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-login')">取消</button>
+      <button class="btn primary" onclick="doLogin()">登录并保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 帖子详情弹窗 -->
+<div class="mask" id="m-post">
+  <div class="modal" style="width:720px">
+    <div class="modal-hd">
+      <h3>帖子详情 · <span class="mono" id="postId" style="font-size:13px">IG-8821</span></h3>
+      <span class="badge warn" id="postCopy" style="margin-left:6px">仅参考</span>
+      <button class="x-close" onclick="Shell.closeModal('m-post')">×</button>
+    </div>
+    <div class="modal-bd">
+      <div class="row" style="align-items:flex-start;gap:14px;flex-wrap:nowrap">
+        <div style="width:150px;height:188px;flex:0 0 auto;background:#242429;border:1px solid #33333C;border-radius:6px;display:grid;place-items:center;font-size:10px;color:#8B8B96;text-align:center;line-height:1.6">原图占位<br><span id="postSize">1080×1350</span></div>
+        <div style="flex:1;min-width:0">
+          <div class="row" style="justify-content:space-between">
+            <b id="postAccount" style="font-size:14px">@aurora.ins</b>
+            <span class="hint">公开帖子 · 已抓取</span>
+          </div>
+          <div class="row tight" style="margin-top:6px">
+            <span class="tag">粉丝 12.4万</span>
+            <span class="tag">类型 多图 6 张</span>
+            <span class="tag" id="postSizeTag">尺寸 1080×1350</span>
+          </div>
+          <div class="hr"></div>
+          <div class="label" style="margin-bottom:8px">基本信息</div>
+          <div class="kv" style="grid-template-columns:72px minmax(0,1fr);font-size:12px">
+            <dt>帖子编号</dt><dd class="mono">IG-8821 · shortcode Cx8pQ2rLm9</dd>
+            <dt>原帖</dt><dd class="mono" style="word-break:break-all">instagram.com/p/Cx8pQ2rLm9/</dd>
+            <dt>批次</dt><dd class="mono">B-0712 · 0713 收纳标签</dd>
+            <dt>标签</dt><dd>#storagebox · #organizers · #smallspaces</dd>
+          </div>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+      <div class="label" style="margin-bottom:8px">指标快照</div>
+      <div class="grid g3" style="gap:10px">
+        <div class="stat" style="padding:10px"><div class="stat-k">采集时间</div><div class="stat-v" style="font-size:14px;font-family:inherit">07-13 21:41</div></div>
+        <div class="stat" style="padding:10px"><div class="stat-k">赞</div><div class="stat-v" style="font-size:18px">12.4K</div></div>
+        <div class="stat" style="padding:10px"><div class="stat-k">评论</div><div class="stat-v" style="font-size:18px">318</div></div>
+      </div>
+      <div class="hint" style="margin-top:6px">收藏和分享数 Instagram 不公开，这里不显示，也不按 0 处理。</div>
+
+      <div class="hr"></div>
+      <div class="grid g2" style="gap:12px">
+        <div class="field">
+          <label class="label">授权状态</label>
+          <select class="select" id="postAuth" onchange="document.getElementById('postNoteHint').style.display=(this.value==='已授权'||this.value==='自有')?'block':'none'">
+            <option>未知</option>
+            <option>仅参考</option>
+            <option>已授权</option>
+            <option>自有</option>
+          </select>
+          <div class="hint">只标「仅参考」不用备注；标「已授权 / 自有」必须写来源。</div>
+        </div>
+        <div class="field">
+          <label class="label">处理状态</label>
+          <select class="select" id="postState">
+            <option>新入库</option>
+            <option>已复核</option>
+            <option>已选中</option>
+            <option>已弃用</option>
+            <option>已转图组</option>
+          </select>
+          <div class="hint">转图组后会出现在美图工作室的底图里。</div>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label class="label">备注</label>
+        <textarea class="textarea" id="postNote" style="min-height:60px" placeholder="授权来源、可用范围、到期时间…"></textarea>
+        <div class="hint warn" id="postNoteHint" style="display:none">选「已授权 / 自有」必须写备注，否则存不了。公开帖子随手标「自有」等于伪造授权。</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-post')">返回</button>
+      <button class="btn ghost" onclick="Shell.toast('已在系统浏览器打开原帖（原型不跳外链）')">打开原帖</button>
+      <button class="btn" onclick="Shell.toast('已转图组：6 张原图进入美图工作室 → 商品套图底图','ok');Shell.closeModal('m-post')">转图组</button>
+      <button class="btn primary" onclick="savePost()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 使用说明弹窗 -->
+<div class="mask" id="m-help">
+  <div class="modal" style="width:720px">
+    <div class="modal-hd"><h3>使用说明 · 三步走</h3><button class="x-close" onclick="Shell.closeModal('m-help')">×</button></div>
+    <div class="modal-bd">
+      <div class="grid g3" style="gap:10px;margin-bottom:16px">
+        <div class="stat" style="padding:11px"><div class="stat-k">01 连小号</div><div class="stat-sub" style="margin-top:6px">用专用小号换会话文件；主号不要碰采集。</div></div>
+        <div class="stat" style="padding:11px"><div class="stat-k">02 抓一批</div><div class="stat-sub" style="margin-top:6px">按标签或账号，先抓 50 条看结构，别连续点。</div></div>
+        <div class="stat" style="padding:11px"><div class="stat-k">03 标版权</div><div class="stat-sub" style="margin-top:6px">参考图标「仅参考」；要发布必须拿到授权。</div></div>
+      </div>
+      <div class="label" style="margin-bottom:6px">抓不到怎么办</div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge danger">404</span></td><td>标签页被限流或标签不存在</td><td>换账号找，或隔 30 分钟再试</td></tr>
+            <tr><td><span class="badge warn">feedback_required</span></td><td>账号被判定操作过快</td><td>停 1–2 小时，不要连续点「开始采集」</td></tr>
+            <tr><td><span class="badge muted">login_required</span></td><td>会话文件过期</td><td>重新「连小号」，换完再抓</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice danger" style="margin:12px 0 0">
+        <span class="n-title">红线</span>公开帖子随手标「自有」，等于伪造授权，别这么干。
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-help')">收起</button>
+      <button class="btn primary" onclick="Shell.closeModal('m-help');Shell.openModal('m-login')">去连小号</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+<script>
+(function () {
+  // 页签
+  document.querySelectorAll('[data-tab="ins"]').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('[data-tab="ins"]').forEach(function (x) { x.classList.toggle('active', x === t); });
+      document.querySelectorAll('[data-pane-group="ins"]').forEach(function (p) {
+        p.style.display = p.getAttribute('data-pane') === t.getAttribute('data-paneid') ? '' : 'none';
+      });
+    });
+  });
+
+  // 视图切换
+  document.querySelectorAll('[data-view]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-view]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      var v = b.getAttribute('data-view');
+      document.getElementById('view-grid').style.display = v === 'grid' ? '' : 'none';
+      document.getElementById('view-feed').style.display = v === 'feed' ? '' : 'none';
+      document.getElementById('view-list').style.display = v === 'list' ? '' : 'none';
+    });
+  });
+
+  window.goCollect = function () {
+    document.querySelectorAll('[data-tab="ins"]').forEach(function (x) {
+      x.classList.toggle('active', x.getAttribute('data-paneid') === 'collect');
+    });
+    document.querySelectorAll('[data-pane-group="ins"]').forEach(function (p) {
+      p.style.display = p.getAttribute('data-pane') === 'collect' ? '' : 'none';
+    });
+    document.getElementById('modeInput').focus();
+  };
+})();
+
+var mode = 'tag';
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('[data-mode]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mode') === m); });
+  var lab = document.getElementById('modeLabel');
+  var inp = document.getElementById('modeInput');
+  if (m === 'tag') {
+    lab.innerHTML = '填标签<span class="req">*</span>';
+    inp.placeholder = '一行一个，最多 5 个\n例如：storagebox / organizers / smallspaces';
+  } else {
+    lab.innerHTML = '填账号<span class="req">*</span>';
+    inp.placeholder = '一行一个，最多 5 个\n例如：aurora.ins / home.storage.co';
+  }
+  inp.value = '';
+}
+
+function importPost() {
+  var v = document.getElementById('insUrl').value.trim();
+  if (!v) { Shell.toast('先粘贴一条公开帖子链接', 'warn'); return; }
+  if (v.indexOf('instagram.com/') < 0) { Shell.toast('链接不像 Instagram 帖子地址，检查一下', 'danger'); return; }
+  Shell.toast('已抓取公开图并入库：IG-8822 · 标为「仅参考」，版权待人工确认', 'ok');
+  document.getElementById('insUrl').value = '';
+}
+
+function startCollect() {
+  var v = document.getElementById('modeInput').value.trim();
+  if (!v) { Shell.toast(mode === 'tag' ? '至少填一个标签' : '至少填一个账号', 'danger'); return; }
+  var name = document.getElementById('batchName').value.trim() || '未命名批次';
+  var n = document.getElementById('perCount').value;
+  var tb = document.getElementById('batchRows');
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td class="mono">B-0713</td><td>按' + (mode === 'tag' ? '标签' : '账号') + '找 · ' + v.split('\n').filter(Boolean).length + ' 个</td><td class="mono">刚刚</td><td>0 条 · 0 张图</td><td><span class="badge info"><span class="dot"></span>排队中</span></td><td class="dim">' + name + ' · 每个 ' + n + ' 条</td><td><span class="dim">刚入队</span></td>';
+  tb.insertBefore(tr, tb.firstChild);
+  Shell.toast('已开始采集「' + name + '」：批次 B-0713 排队中', 'ok');
+  document.getElementById('batchName').value = '';
+}
+
+function openPost(acc, likes, size, copy) {
+  document.getElementById('postAccount').textContent = acc;
+  document.getElementById('postSize').textContent = size;
+  document.getElementById('postSizeTag').textContent = '尺寸 ' + size;
+  document.getElementById('postCopy').textContent = copy;
+  document.getElementById('postCopy').className = 'badge ' + (copy === '已授权' ? 'ok' : copy === '自有' ? 'info' : 'warn');
+  document.getElementById('postAuth').value = copy;
+  document.getElementById('postNoteHint').style.display = (copy === '已授权' || copy === '自有') ? 'block' : 'none';
+  document.getElementById('postNote').value = '';
+  Shell.openModal('m-post');
+}
+
+function savePost() {
+  var auth = document.getElementById('postAuth').value;
+  var note = document.getElementById('postNote').value.trim();
+  if ((auth === '已授权' || auth === '自有') && !note) {
+    Shell.toast('选「已授权 / 自有」必须写备注来源，先补备注', 'danger');
+    document.getElementById('postNote').focus();
+    return;
+  }
+  Shell.toast('已保存：授权状态「' + auth + '」· 处理状态「' + document.getElementById('postState').value + '」', 'ok');
+  Shell.closeModal('m-post');
+}
+
+function doLogin() {
+  var u = document.getElementById('loginUser').value.trim();
+  if (!u) { Shell.toast('填小号用户名，不带 @', 'danger'); return; }
+  Shell.toast('已登录 @' + u + ' 并保存会话文件（密码未落盘）', 'ok');
+  document.getElementById('insSession').innerHTML = '<span class="dot"></span>已连 @' + u;
+  Shell.closeModal('m-login');
+}
+</script>
+</body>
+</html>

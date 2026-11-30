@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品发布队列 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="queue">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">W7 · PUBLISH QUEUE / 串行推进</div>
+      <div class="page-title">产品发布队列</div>
+      <div class="page-desc">按节奏（10 / 20 / 30 / 60 秒每条，默认 20）串行推进 Listing 上架；推进前再跑一次预检，不过就暂停退回。</div>
+    </div>
+    <div class="page-actions">
+      <span class="badge ok"><span class="dot"></span>Worker 3s 轮询</span>
+      <span class="badge muted">本机执行 · 不打线上</span>
+      <a class="btn ghost" href="listing.html">打开上架台</a>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0;margin-bottom:14px">
+    <div class="card-bd" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <div>
+        <div class="stat-k">推进节奏</div>
+        <div class="row tight" style="margin-top:6px" id="qRates">
+          <button class="chip" data-r="10" onclick="qRate(this,10)">10 秒</button>
+          <button class="chip active" data-r="20" onclick="qRate(this,20)">20 秒<span class="n">默认</span></button>
+          <button class="chip" data-r="30" onclick="qRate(this,30)">30 秒</button>
+          <button class="chip" data-r="60" onclick="qRate(this,60)">60 秒</button>
+        </div>
+      </div>
+      <div class="hr" style="width:1px;height:40px;margin:0 4px"></div>
+      <div>
+        <div class="stat-k">队列状态</div>
+        <div class="row tight" style="margin-top:6px">
+          <span class="badge warn" id="qState"><span class="dot"></span>已暂停</span>
+          <span class="dim" style="font-size:11px">上次推进 <span class="mono">17:41:20</span> · 当前 1 条上传中</span>
+        </div>
+      </div>
+      <div class="row end" style="margin-left:auto">
+        <button class="btn primary" id="qStart" onclick="qStart()">开始</button>
+        <button class="btn ghost" onclick="qPause()">暂停</button>
+        <button class="btn" onclick="qRetryAll()">重试失败项</button>
+        <button class="btn ghost" onclick="qSkipCurrent()">跳过当前</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-grid" style="grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:14px">
+    <div class="stat"><div class="stat-k">待修</div><div class="stat-v" style="color:var(--warn)">1<small>条</small></div><div class="stat-sub">预检拦住 · 已退回</div></div>
+    <div class="stat"><div class="stat-k">排队中</div><div class="stat-v">2<small>条</small></div><div class="stat-sub">下一条 17:49:40</div></div>
+    <div class="stat"><div class="stat-k">上传中</div><div class="stat-v" style="color:var(--cyan)">1<small>条</small></div><div class="stat-sub">L-2031 · 图 6/7</div></div>
+    <div class="stat"><div class="stat-k">已上架</div><div class="stat-v" style="color:var(--ok)">2<small>条</small></div><div class="stat-sub">沙箱在线 · 含商品 ID</div></div>
+    <div class="stat"><div class="stat-k">被拒或失败</div><div class="stat-v" style="color:var(--danger)">1<small>条</small></div><div class="stat-sub">CATEGORY_NOT_ELIGIBLE</div></div>
+    <div class="stat"><div class="stat-k">已暂停</div><div class="stat-v" style="color:var(--ink-2)">1<small>条</small></div><div class="stat-sub">人工暂停 · 可恢复</div></div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card-hd">
+      <div class="card-title">队列<span class="sub">串行 · 同一时刻只推进 1 条</span></div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge warn">预检不过 1</span>
+        <span class="badge danger">失败不自动重试</span>
+        <span class="badge muted">队列内 8 条</span>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl" id="qTable">
+        <thead><tr>
+          <th style="width:40px">#</th>
+          <th style="width:150px">商品</th>
+          <th style="width:80px">Listing</th>
+          <th style="width:150px">状态</th>
+          <th style="width:180px">进度</th>
+          <th style="width:150px">下一步时间</th>
+          <th style="width:120px">操作</th>
+        </tr></thead>
+        <tbody>
+          <tr data-key="L-2031">
+            <td class="mono">01</td>
+            <td><div style="font-weight:650;font-size:12px">硅藻土吸水地垫</div><div class="dim mono" style="font-size:10.5px">A-2401</div></td>
+            <td class="mono">L-2031</td>
+            <td><span class="badge info">上传中</span><div class="dim" style="font-size:10.5px;margin-top:3px">图片 6/7 · 上传第 7 张</div></td>
+            <td>
+              <div class="row tight" style="flex-wrap:nowrap">
+                <div style="flex:1;height:5px;background:var(--panel-3);border-radius:3px;overflow:hidden;min-width:64px"><div style="width:62%;height:100%;background:var(--cyan)"></div></div>
+                <span class="mono" style="font-size:10.5px">62%</span>
+              </div>
+              <div class="dim" style="font-size:10.5px;margin-top:3px">预计 17:49:12 完成</div>
+            </td>
+            <td class="mono">17:49:12<div class="dim" style="font-size:10.5px">本单完成</div></td>
+            <td><button class="btn sm ghost" onclick="qSkip('L-2031')">跳过</button></td>
+          </tr>
+          <tr data-key="L-2030">
+            <td class="mono">02</td>
+            <td><div style="font-weight:650;font-size:12px">亚克力三层收纳架</div><div class="dim mono" style="font-size:10.5px">A-2402</div></td>
+            <td class="mono">L-2030</td>
+            <td><span class="badge muted">排队中</span><div class="dim" style="font-size:10.5px;margin-top:3px">位次 2 · 等待上传</div></td>
+            <td>
+              <div class="row tight" style="flex-wrap:nowrap">
+                <div style="flex:1;height:5px;background:var(--panel-3);border-radius:3px;overflow:hidden;min-width:64px"><div style="width:0%;height:100%;background:var(--pink)"></div></div>
+                <span class="mono" style="font-size:10.5px">0%</span>
+              </div>
+              <div class="dim" style="font-size:10.5px;margin-top:3px">未开始 · 预检已通过</div>
+            </td>
+            <td class="mono">17:49:40<div class="dim" style="font-size:10.5px">+20 秒</div></td>
+            <td><button class="btn sm ghost" onclick="qSkip('L-2030')">跳过</button></td>
+          </tr>
+          <tr data-key="L-2029">
+            <td class="mono">03</td>
+            <td><div style="font-weight:650;font-size:12px">伸缩晾衣架 5 杆</div><div class="dim mono" style="font-size:10.5px">A-2409</div></td>
+            <td class="mono">L-2029</td>
+            <td><span class="badge muted">排队中</span><div class="dim" style="font-size:10.5px;margin-top:3px">位次 3 · 等待上传</div></td>
+            <td>
+              <div class="row tight" style="flex-wrap:nowrap">
+                <div style="flex:1;height:5px;background:var(--panel-3);border-radius:3px;overflow:hidden;min-width:64px"><div style="width:0%;height:100%;background:var(--pink)"></div></div>
+                <span class="mono" style="font-size:10.5px">0%</span>
+              </div>
+              <div class="dim" style="font-size:10.5px;margin-top:3px">未开始 · 预检已通过</div>
+            </td>
+            <td class="mono">17:50:00<div class="dim" style="font-size:10.5px">+40 秒</div></td>
+            <td><button class="btn sm ghost" onclick="qSkip('L-2029')">跳过</button></td>
+          </tr>
+          <tr class="hl-danger" data-key="L-2028">
+            <td class="mono">04</td>
+            <td><div style="font-weight:650;font-size:12px">藤编脏衣篮 60L</div><div class="dim mono" style="font-size:10.5px">A-2404</div></td>
+            <td class="mono">L-2028</td>
+            <td><span class="badge danger">被拒或失败</span><div class="dim" style="font-size:10.5px;margin-top:3px">平台拒绝 · 类目不可售</div></td>
+            <td>
+              <div class="row tight" style="flex-wrap:nowrap">
+                <div style="flex:1;height:5px;background:var(--panel-3);border-radius:3px;overflow:hidden;min-width:64px"><div style="width:100%;height:100%;background:var(--danger)"></div></div>
+                <span class="mono" style="font-size:10.5px">失败</span>
+              </div>
+              <div class="dim" style="font-size:10.5px;margin-top:3px">CATEGORY_NOT_ELIGIBLE</div>
+            </td>
+            <td class="mono">不重试<div class="dim" style="font-size:10.5px">需先改类目</div></td>
+            <td>
+              <button class="btn sm" onclick="qRetry('L-2028')">重试</button>
+              <button class="linkbtn" style="margin-left:6px" onclick="location.href='listing.html'">去上架台</button>
+            </td>
+          </tr>
+          <tr data-key="L-2025">
+            <td class="mono">05</td>
+            <td><div style="font-weight:650;font-size:12px">树脂桌面摆件套装</div><div class="dim mono" style="font-size:10.5px">A-2407</div></td>
+            <td class="mono">L-2025</td>
+            <td><span class="badge warn">待修</span><div class="dim" style="font-size:10.5px;margin-top:3px">预检不过 · 已暂停退回</div></td>
+            <td>
+              <div class="row tight" style="flex-wrap:nowrap">
+                <div style="flex:1;height:5px;background:var(--panel-3);border-radius:3px;overflow:hidden;min-width:64px"><div style="width:0%;height:100%;background:var(--warn)"></div></div>
+                <span class="mono" style="font-size:10.5px">0%</span>
+              </div>
+              <div class="dim" style="font-size:10.5px;margin-top:3px">拦住 3 项：类目 / 价格 / 主图</div>
+            </td>
+            <td class="mono">—<div class="dim" style="font-size:10.5px">修完再入队</div></td>
+            <td><button class="btn sm ghost" onclick="location.href='listing.html'">去修</button></td>
+          </tr>
+          <tr data-key="L-2024">
+            <td class="mono">06</td>
+            <td><div style="font-weight:650;font-size:12px">香薰蜡烛礼盒 4 装</div><div class="dim mono" style="font-size:10.5px">A-2408</div></td>
+            <td class="mono">L-2024</td>
+            <td><span class="badge muted">已暂停</span><div class="dim" style="font-size:10.5px;margin-top:3px">人工暂停 · 避让活动价</div></td>
+            <td>
+              <div class="row tight" style="flex-wrap:nowrap">
+                <div style="flex:1;height:5px;background:var(--panel-3);border-radius:3px;overflow:hidden;min-width:64px"><div style="width:40%;height:100%;background:var(--ink-3)"></div></div>
+                <span class="mono" style="font-size:10.5px">40%</span>
+              </div>
+              <div class="dim" style="font-size:10.5px;margin-top:3px">已上传图 4/4 · 未提交</div>
+            </td>
+            <td class="mono">—<div class="dim" style="font-size:10.5px">等待恢复</div></td>
+            <td>
+              <button class="btn sm ghost" onclick="qResume('L-2024')">恢复</button>
+              <button class="linkbtn" style="margin-left:6px" onclick="qSkip('L-2024')">跳过</button>
+            </td>
+          </tr>
+          <tr data-key="L-2027">
+            <td class="mono">07</td>
+            <td><div style="font-weight:650;font-size:12px">毛绒沙发盖毯</div><div class="dim mono" style="font-size:10.5px">A-2406</div></td>
+            <td class="mono">L-2027</td>
+            <td><span class="badge ok"><span class="dot"></span>已上架</span><div class="dim" style="font-size:10.5px;margin-top:3px">沙箱在线 · 已同步 ID</div></td>
+            <td>
+              <div class="row tight" style="flex-wrap:nowrap">
+                <div style="flex:1;height:5px;background:var(--panel-3);border-radius:3px;overflow:hidden;min-width:64px"><div style="width:100%;height:100%;background:var(--ok)"></div></div>
+                <span class="mono" style="font-size:10.5px">100%</span>
+              </div>
+              <div class="dim" style="font-size:10.5px;margin-top:3px">16:20 完成 · ID 1729384210055</div>
+            </td>
+            <td class="mono">已完成<div class="dim" style="font-size:10.5px">进内容排期</div></td>
+            <td><button class="btn sm ghost" onclick="qView('L-2027')">查看</button></td>
+          </tr>
+          <tr data-key="L-2026">
+            <td class="mono">08</td>
+            <td><div style="font-weight:650;font-size:12px">陶瓷香薰夜灯</div><div class="dim mono" style="font-size:10.5px">A-2403</div></td>
+            <td class="mono">L-2026</td>
+            <td><span class="badge ok"><span class="dot"></span>已上架</span><div class="dim" style="font-size:10.5px;margin-top:3px">沙箱在线 · 已同步 ID</div></td>
+            <td>
+              <div class="row tight" style="flex-wrap:nowrap">
+                <div style="flex:1;height:5px;background:var(--panel-3);border-radius:3px;overflow:hidden;min-width:64px"><div style="width:100%;height:100%;background:var(--ok)"></div></div>
+                <span class="mono" style="font-size:10.5px">100%</span>
+              </div>
+              <div class="dim" style="font-size:10.5px;margin-top:3px">15:52 完成 · ID 1729383980041</div>
+            </td>
+            <td class="mono">已完成<div class="dim" style="font-size:10.5px">进内容排期</div></td>
+            <td><button class="btn sm ghost" onclick="qView('L-2026')">查看</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-ft">
+      <span class="hint">入队复用上架台的 Listing，不重造；推进前重跑预检，不过就暂停退回，不跳过硬推。</span>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge muted">队列内 8 条</span>
+        <span class="badge warn">预计 40 秒后清空排队</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);margin-top:14px">
+    <div class="card" style="margin-top:0;background:var(--bg)">
+      <div class="card-hd">
+        <div class="card-title">实时日志<span class="sub">只追加 · 不覆盖</span></div>
+        <div class="row end" style="margin-left:auto">
+          <span class="badge ok"><span class="dot"></span>LIVE</span>
+          <button class="btn sm ghost" onclick="Shell.toast('日志已复制到剪贴板（原型不落文件）','ok')">复制</button>
+        </div>
+      </div>
+      <div class="card-bd" id="qlog" style="max-height:246px;overflow:auto;padding-top:4px">
+        <div class="mono" style="font-size:11px;padding:5px 0;border-bottom:1px dashed var(--line-soft)"><span class="dim">17:41:20</span> <span style="color:var(--warn)">暂停</span> 手动停止，L-2031 上传中断，已完成的 6 张保留</div>
+        <div class="mono" style="font-size:11px;padding:5px 0;border-bottom:1px dashed var(--line-soft)"><span class="dim">17:41:02</span> <span style="color:var(--cyan)">预检</span> L-2030 通过 22/22，进入队列第 2 位</div>
+        <div class="mono" style="font-size:11px;padding:5px 0;border-bottom:1px dashed var(--line-soft)"><span class="dim">17:40:44</span> <span style="color:var(--danger)">退回</span> L-2025 预检拦住 3 项（类目 / 价格 / 主图），移出队列</div>
+        <div class="mono" style="font-size:11px;padding:5px 0;border-bottom:1px dashed var(--line-soft)"><span class="dim">17:40:20</span> <span>推进</span> L-2031 开始上传图片 6/7</div>
+        <div class="mono" style="font-size:11px;padding:5px 0;border-bottom:1px dashed var(--line-soft)"><span class="dim">17:39:58</span> <span style="color:var(--ok)">同步</span> L-2026 平台商品 ID 1729383980041 已回写</div>
+        <div class="mono" style="font-size:11px;padding:5px 0;border-bottom:1px dashed var(--line-soft)"><span class="dim">17:39:30</span> <span style="color:var(--danger)">失败</span> L-2028 CATEGORY_NOT_ELIGIBLE · 标记失败，不自动重试</div>
+        <div class="mono" style="font-size:11px;padding:5px 0"><span class="dim">17:39:02</span> <span>入队</span> L-2029 / L-2030 按节奏 20 秒/条排入</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">推进规则</div><span class="badge muted" style="margin-left:auto">固定</span></div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:64px minmax(0,1fr);font-size:12px">
+          <dt>串行</dt><dd>同一时刻只推进 1 条，单条失败不阻塞后续</dd>
+          <dt>复检</dt><dd>每次推进前重跑 22 项预检，不过就暂停退回</dd>
+          <dt>重试</dt><dd>失败可人工重试 1 次，不无限重试</dd>
+          <dt>同步</dt><dd>沙箱提交后自动同步到在线，写回商品 ID</dd>
+          <dt>节奏</dt><dd>10 / 20 / 30 / 60 秒每条，默认 20</dd>
+          <dt>边界</dt><dd>只打 SBX 回执，不改价 / 不下单</dd>
+        </div>
+        <div class="hr"></div>
+        <div class="hint">上架完成后进入发布工作台的内容排期；队列不负责内容发布时间。</div>
+        <div class="row" style="margin-top:9px">
+          <a class="btn sm primary" href="publish.html">去发布工作台</a>
+          <a class="btn sm ghost" href="listing.html">回上架台</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="assets/shell.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var rate = 20;
+  var running = false;
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function ts() {
+    var d = new Date();
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+  function log(type, msg, color) {
+    var box = document.getElementById('qlog');
+    var el = document.createElement('div');
+    el.className = 'mono';
+    el.style.cssText = 'font-size:11px;padding:5px 0;border-bottom:1px dashed var(--line-soft)';
+    el.innerHTML = '<span class="dim">' + ts() + '</span> <span style="color:' + (color || 'var(--ink-2)') + '">' + type + '</span> ' + msg;
+    box.appendChild(el);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  window.qStart = function () {
+    if (running) { Shell.toast('队列已在运行', 'warn'); return; }
+    running = true;
+    var b = document.getElementById('qState');
+    b.className = 'badge ok';
+    b.innerHTML = '<span class="dot"></span>运行中';
+    log('开始', '队列开始推进 · 节奏 ' + rate + ' 秒/条 · 下一条 L-2030', 'var(--ok)');
+    Shell.toast('队列已开始 · ' + rate + ' 秒/条 · 下一条 L-2030', 'ok');
+  };
+
+  window.qPause = function () {
+    if (!running) { Shell.toast('队列当前已暂停，无需重复操作', 'warn'); return; }
+    running = false;
+    var b = document.getElementById('qState');
+    b.className = 'badge warn';
+    b.innerHTML = '<span class="dot"></span>已暂停';
+    log('暂停', '手动停止，当前 L-2031 上传中断，已完成部分保留', 'var(--warn)');
+    Shell.toast('队列已暂停 · 当前单上传中断，可稍后恢复', 'warn');
+  };
+
+  window.qRate = function (el, sec) {
+    rate = sec;
+    document.querySelectorAll('#qRates .chip').forEach(function (c) { c.classList.remove('active'); });
+    el.classList.add('active');
+    log('节奏', '推进间隔改为 ' + sec + ' 秒/条', 'var(--ink-2)');
+    Shell.toast('节奏已改为 ' + sec + ' 秒/条', 'ok');
+  };
+
+  window.qRetry = function (key) {
+    Shell.confirm({
+      title: '重试 ' + key,
+      body: '重试会先重跑 22 项预检，通过才重新入队；失败项最多人工重试 1 次，不无限重试。<br><br><span class="dim">L-2028 需先改类目，否则会再次被平台拒绝。</span>',
+      okText: '重新入队',
+      onOk: function () {
+        log('重试', key + ' 重新入队，先跑预检', 'var(--warn)');
+        Shell.toast(key + ' 已重新入队 · 预检通过后推进', 'ok');
+      }
+    });
+  };
+
+  window.qRetryAll = function () {
+    log('重试', '失败项 1 条重新入队：L-2028（先跑预检）', 'var(--warn)');
+    Shell.toast('已重排 1 条失败项：L-2028 · 预检通过后推进', 'ok');
+  };
+
+  window.qSkip = function (key) {
+    log('跳过', key + ' 被人工跳过，队列前进一位', 'var(--ink-2)');
+    Shell.toast(key + ' 已跳过，队列前进一位', 'warn');
+  };
+
+  window.qSkipCurrent = function () {
+    Shell.toast('已跳过当前 L-2031 · 已上传的 6 张图保留', 'warn');
+    log('跳过', '人工跳过当前单 L-2031', 'var(--ink-2)');
+  };
+
+  window.qResume = function (key) {
+    log('恢复', key + ' 回到排队中，位次排到队尾', 'var(--ok)');
+    Shell.toast(key + ' 已恢复，排到队尾等待推进', 'ok');
+  };
+
+  window.qView = function (key) {
+    var map = { 'L-2027': '1729384210055', 'L-2026': '1729383980041' };
+    Shell.toast(key + ' 沙箱在线 · 平台商品 ID ' + (map[key] || '待补'), 'ok');
+  };
+})();
+</script>
+</body>
+</html>

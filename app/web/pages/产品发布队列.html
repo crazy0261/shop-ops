@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- 演示数据：前端写死，不依赖后端；加 ?live=1 可关闭 -->
+  <script src="/mock-data.js"></script>
+  <script src="/mock.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>产品发布队列 · 电商工作台</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/v3.css" />
+  <link rel="stylesheet" href="/queue.css?v=20261124t" />
+  <link rel="stylesheet" href="/premium.css" />
+  <link rel="stylesheet" href="/soft.css" />
+</head>
+<body data-nav-active="listing-queue" class="wb-soft">
+  <div class="page-shell queue-shell">
+    <main class="main v3-page pq-page">
+      <header class="pq-head">
+        <div class="v3-eyebrow">Product Publish Queue · 确认一条传一条</div>
+        <h1 class="v3-title">产品发布队列</h1>
+        <p class="v3-lede">商品档案里点「确认并加入发布队列」，商品就排到这里。队列按节奏一条一条传到 TikTok Shop，不并发、不抢跑；失败的停下等你看。</p>
+      </header>
+
+      <section class="pq-bar" aria-label="队列控制">
+        <button class="v3-btn" id="btn-run" type="button">开始上传</button>
+        <label class="pq-pace">
+          <span>节奏</span>
+          <select class="v3-select" id="pace">
+            <option value="10">10 秒 / 条</option>
+            <option value="20" selected>20 秒 / 条</option>
+            <option value="30">30 秒 / 条</option>
+            <option value="60">60 秒 / 条</option>
+          </select>
+        </label>
+        <div class="pq-counts" id="counts">
+          <span class="pq-num"><b id="n-queue">–</b> 排队中</span>
+          <span class="pq-num"><b id="n-running">–</b> 上传中</span>
+          <span class="pq-num"><b id="n-live">–</b> 已上架</span>
+          <span class="pq-num is-problem"><b id="n-problem">–</b> 待处理</span>
+        </div>
+        <span class="pq-mode" id="mode" title="上传落地方式">—</span>
+      </section>
+
+      <p class="pq-tip" id="tip" role="status">点「开始上传」，队列会按上面的节奏逐条上传。</p>
+
+      <section class="pq-list" aria-label="队列清单">
+        <table class="pq-table">
+          <colgroup>
+            <col style="width:56px" />
+            <col />
+            <col style="width:180px" />
+            <col style="width:130px" />
+            <col style="width:150px" />
+            <col style="width:168px" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="pq-thumb-col">图</th>
+              <th>商品</th>
+              <th>SKU / 价格</th>
+              <th>状态</th>
+              <th>更新时间</th>
+              <th class="pq-act-col">操作</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+
+        <div class="pq-empty" id="empty" hidden>
+          <p class="pq-empty-k">队列是空的</p>
+          <p class="pq-empty-s">去商品档案挑一条改好，点「确认并加入发布队列」，它就会出现在这里。</p>
+          <a class="v3-btn ghost" href="/pages/商品档案.html">去商品档案</a>
+          <div class="pq-steps">
+            <div class="step"><b>01</b><span>商品档案补全字段与素材</span></div>
+            <div class="step"><b>02</b><span>勾选并确认加入队列</span></div>
+            <div class="step"><b>03</b><span>按节奏逐条上传，留平台回执</span></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="pq-foot">
+        <span>排队中 = 已确认、等上传</span>
+        <span>上传中 = 已提交、等平台回执</span>
+        <span>已上架 = 平台可售</span>
+        <span>待处理 = 被拒 / 失败 / 已暂停，需要人看</span>
+      </footer>
+    </main>
+  </div>
+  <script type="module" src="/pages/产品发布队列.js?v=20261124t"></script>
+</body>
+</html>

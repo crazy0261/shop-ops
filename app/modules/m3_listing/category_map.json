@@ -1,0 +1,195 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-01-15",
+  "source_note": "类目路径与费率是演示口径，用于流程联调；真实 category_id / 佣金以 TikTok Shop 测试店后台为准，未核对前 category_id 一律留空，不许编造。G1 自有货盘类目（home_storage/home_shelf/auto_storage/kitchen_rack/pet_bed/outdoor_chair）已并入映射。",
+  "markets": {
+    "US": {
+      "lang": "en",
+      "currency": "USD",
+      "title_min": 25,
+      "title_max": 255,
+      "bullet_min": 3,
+      "bullet_max": 5,
+      "bullet_max_chars": 220,
+      "desc_min": 200,
+      "desc_max": 4000,
+      "image_min_px": 600,
+      "image_min_count": 1,
+      "image_max_count": 9,
+      "referral_rate": "0.06",
+      "referral_note": "默认 6%（演示口径，待测试店核对）"
+    }
+  },
+  "categories": [
+    {
+      "key": "home_furniture",
+      "cn": "家居家具",
+      "path": "Home & Kitchen > Furniture",
+      "category_id": null,
+      "referral_rate": "0.06",
+      "required_attrs": [
+        "material",
+        "dimensions",
+        "weight"
+      ],
+      "note": "大件重货，头程按体积重计；category_id 待测试店核对"
+    },
+    {
+      "key": "car_accessories",
+      "cn": "汽车用品",
+      "path": "Automotive > Auto Care & Cleaning",
+      "category_id": null,
+      "referral_rate": "0.08",
+      "required_attrs": [
+        "material",
+        "dimensions"
+      ],
+      "note": "洗车/清洁类；不得宣称杀菌、医疗功效"
+    },
+    {
+      "key": "kitchen",
+      "cn": "厨房用品",
+      "path": "Home & Kitchen > Kitchen & Dining",
+      "category_id": null,
+      "referral_rate": "0.06",
+      "required_attrs": [
+        "material",
+        "dimensions"
+      ],
+      "note": "接触食物类需食品级材质来源，缺来源不许写 food-grade"
+    },
+    {
+      "key": "pet_supplies",
+      "cn": "宠物用品",
+      "path": "Pet Supplies",
+      "category_id": null,
+      "referral_rate": "0.06",
+      "required_attrs": [
+        "material",
+        "dimensions"
+      ],
+      "note": "不得宣称治疗宠物疾病"
+    },
+    {
+      "key": "storage",
+      "cn": "收纳整理",
+      "path": "Home & Kitchen > Storage & Organization",
+      "category_id": null,
+      "referral_rate": "0.06",
+      "required_attrs": [
+        "material",
+        "dimensions"
+      ],
+      "note": "折叠/堆叠类注意承重表述需有来源"
+    },
+    {
+      "key": "outdoor",
+      "cn": "户外露营",
+      "path": "Sports & Outdoors > Camping & Hiking",
+      "category_id": null,
+      "referral_rate": "0.06",
+      "required_attrs": [
+        "material",
+        "dimensions",
+        "weight"
+      ],
+      "note": "便携类以重量与收纳尺寸为主要卖点"
+    },
+    {
+      "key": "home_storage",
+      "cn": "家居收纳",
+      "path": "Home & Kitchen > Storage & Organization",
+      "category_id": null,
+      "referral_rate": "0.06",
+      "required_attrs": [
+        "material",
+        "color",
+        "dimensions"
+      ],
+      "note": "G1 自有货盘类目；类目 ID 待测试店核对"
+    },
+    {
+      "key": "home_shelf",
+      "cn": "家居置物架",
+      "path": "Home & Kitchen > Furniture > Shelving",
+      "category_id": null,
+      "referral_rate": "0.06",
+      "required_attrs": [
+        "material",
+        "color",
+        "dimensions"
+      ],
+      "note": "G1 自有货盘类目；大件按体积重计头程"
+    },
+    {
+      "key": "auto_storage",
+      "cn": "车载收纳",
+      "path": "Automotive > Auto Accessories & Parts",
+      "category_id": null,
+      "referral_rate": "0.08",
+      "required_attrs": [
+        "material",
+        "color",
+        "dimensions"
+      ],
+      "note": "G1 自有货盘类目；不得宣称杀菌/医疗功效"
+    },
+    {
+      "key": "kitchen_rack",
+      "cn": "厨房置物架",
+      "path": "Home & Kitchen > Kitchen & Dining",
+      "category_id": null,
+      "referral_rate": "0.06",
+      "required_attrs": [
+        "material",
+        "color",
+        "dimensions"
+      ],
+      "note": "G1 自有货盘类目；接触食物需材质来源"
+    },
+    {
+      "key": "pet_bed",
+      "cn": "宠物窝",
+      "path": "Pet Supplies > Beds & Furniture",
+      "category_id": null,
+      "referral_rate": "0.06",
+      "required_attrs": [
+        "material",
+        "color",
+        "dimensions"
+      ],
+      "note": "G1 自有货盘类目；承重/尺寸需档案来源"
+    },
+    {
+      "key": "outdoor_chair",
+      "cn": "户外椅",
+      "path": "Sports & Outdoors > Camping & Hiking > Camping Furniture",
+      "category_id": null,
+      "referral_rate": "0.06",
+      "required_attrs": [
+        "material",
+        "color",
+        "dimensions"
+      ],
+      "note": "G1 自有货盘类目；折叠体积与重量是核心参数"
+    }
+  ],
+  "extra_banned_phrases": [
+    {
+      "phrase": "lifetime warranty",
+      "reason": "未提供保修条款，不许承诺"
+    },
+    {
+      "phrase": "free return",
+      "reason": "退货运费政策需与店铺设置一致"
+    },
+    {
+      "phrase": "food-grade",
+      "reason": "必须有材质检测来源，product_fields 无来源时禁用"
+    },
+    {
+      "phrase": "medical-grade",
+      "reason": "医疗级表述属器械宣称"
+    }
+  ]
+}

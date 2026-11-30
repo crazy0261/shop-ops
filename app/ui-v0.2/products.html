@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商品档案 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="products">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Product Archive · 跨店共用</div>
+      <h1 class="page-title">商品档案</h1>
+      <p class="page-desc">本地商品档案；TikTok 店铺未接入时，不伪造同步数据。<br>
+        <span class="dim" style="font-size:11.5px">同步于 <span class="tbd" title="TikTok 店铺未接入">待补</span> · 档案跨店共用，切店后列表不变是设计预期。</span>
+      </p>
+    </div>
+    <div class="page-actions">
+      <button class="btn sm ghost" onclick="Shell.export('商品档案_本地')">导出 CSV</button>
+      <button class="btn sm ghost" onclick="C88.refresh()">刷新页面</button>
+      <button class="btn sm" onclick="C88.syncTikTok()">同步 TikTok 商品</button>
+      <button class="btn sm" onclick="Shell.openModal('mPack')">导入商品资料包</button>
+      <button class="btn sm ghost" onclick="Shell.openModal('mImportTt')">从 TikTok 商城导入</button>
+      <button class="btn primary" onclick="Shell.openModal('mNew')">新建商品</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="tabs" style="padding:0 8px">
+      <button class="tab active" onclick="C88.status(this,'全部')">全部<span class="n">100</span></button>
+      <button class="tab" onclick="C88.status(this,'在售')">在售<span class="n">42</span></button>
+      <button class="tab" onclick="C88.status(this,'审核中')">审核中<span class="n">8</span></button>
+      <button class="tab" onclick="C88.status(this,'需要关注')">需要关注<span class="n">23</span></button>
+      <button class="tab" onclick="C88.status(this,'已下架')">已下架<span class="n">12</span></button>
+      <button class="tab" onclick="C88.status(this,'草稿')">草稿<span class="n">15</span></button>
+      <button class="tab" onclick="C88.status(this,'已删除')">已删除<span class="n">0</span></button>
+    </div>
+
+    <div class="card-bd" style="padding:11px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line-soft)">
+      <input class="input" style="flex:1;min-width:260px" placeholder="搜索商品名称、ID 或 SKU">
+      <select class="select" style="width:140px" onchange="Shell.toast('已按类目「' + this.value + '」过滤','ok')">
+        <option>全部类目</option><option>家居收纳</option><option>户外家具</option><option>厨房用品</option><option>美妆个护</option>
+      </select>
+      <button class="chip" onclick="C88.chip(this,'缺图')">缺图<span class="n">12</span></button>
+      <button class="chip" onclick="C88.chip(this,'待补')">待补<span class="n">23</span></button>
+      <select class="select" style="width:136px" onchange="Shell.toast('已按「' + this.value + '」过滤','ok')">
+        <option>完整度：全部</option><option>完整度 ≥ 90</option><option>完整度 60–89</option><option>完整度 &lt; 60</option>
+      </select>
+      <select class="select" style="width:140px" onchange="Shell.toast('已按「' + this.value + '」排序','ok')">
+        <option>最近更新</option><option>完整度低优先</option><option>标题 A–Z</option>
+      </select>
+      <div class="row tight" style="margin-left:auto">
+        <button class="chip" id="vCard" onclick="C88.view('card')">卡片</button>
+        <button class="chip active" id="vList" onclick="C88.view('list')">列表</button>
+      </div>
+    </div>
+
+    <div class="tbl-wrap" id="c88List">
+      <table class="tbl">
+        <thead><tr>
+          <th style="width:32px"><input type="checkbox" style="accent-color:var(--pink)" onclick="C88.checkAll(this)"></th>
+          <th style="min-width:260px">商品</th>
+          <th style="min-width:190px">表现</th>
+          <th>状态</th>
+          <th style="min-width:150px">库存</th>
+          <th style="min-width:160px">价格</th>
+          <th style="min-width:190px">商品成长状态</th>
+          <th style="width:104px">操作</th>
+        </tr></thead>
+        <tbody>
+
+          <tr>
+            <td><input type="checkbox" data-ck="1" onclick="C88.count()" style="accent-color:var(--pink)"></td>
+            <td>
+              <a href="product-edit.html" style="font-weight:650">折叠户外椅 便携露营款</a>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge muted">示例</span><span class="badge muted">3 SKU</span>
+                <span class="dim mono" style="font-size:10.5px">#1042</span>
+              </div>
+            </td>
+            <td>
+              <div style="font-size:12px">完整度 <b class="mono">92%</b></div>
+              <div class="dim" style="font-size:10.5px">字段 24 · 素材 6</div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge warn">缺失 2</span>
+                <button class="linkbtn" style="font-size:11px" onclick="C88.evidence('折叠户外椅 便携露营款',1042)">字段证据 ›</button>
+              </div>
+            </td>
+            <td><span class="badge ok"><span class="dot"></span>在售</span></td>
+            <td><div>120 件</div><div class="dim" style="font-size:10.5px">3 个库存单位 · 0 个 0 库存</div>
+              <button class="linkbtn" style="font-size:11px" onclick="Shell.toast('已展开库存单位编辑（原型演示）','ok')">改库存 / 看 SKU</button></td>
+            <td><div class="mono" style="font-size:12.5px">$24.90</div><div class="dim" style="font-size:10.5px">SKU 价 · 成本 ¥38.00</div>
+              <div class="dim mono" style="font-size:10.5px">Listing #L-2201</div></td>
+            <td><span class="badge ok">可上架 92%</span><div class="dim" style="font-size:10.5px;margin-top:3px">已建 Listing 草稿</div></td>
+            <td class="nowrap">
+              <button class="btn sm ghost" title="打开商品编辑页" onclick="location.href='product-edit.html'">✎</button>
+              <button class="btn sm ghost" title="更多操作" onclick="C88.row('折叠户外椅 便携露营款')">⋯</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><input type="checkbox" data-ck="1" onclick="C88.count()" style="accent-color:var(--pink)"></td>
+            <td>
+              <a href="product-edit.html" style="font-weight:650">可折叠收纳箱 45L 车载整理箱</a>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge danger">缺图</span><span class="badge muted">2 SKU</span>
+                <span class="dim mono" style="font-size:10.5px">#1041</span>
+              </div>
+            </td>
+            <td>
+              <div style="font-size:12px">完整度 <b class="mono">78%</b></div>
+              <div class="dim" style="font-size:10.5px">字段 20 · 素材 2</div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge warn">缺失 5</span>
+                <button class="linkbtn" style="font-size:11px" onclick="C88.evidence('可折叠收纳箱 45L 车载整理箱',1041)">字段证据 ›</button>
+              </div>
+            </td>
+            <td><span class="badge warn"><span class="dot"></span>需要关注</span></td>
+            <td><div>86 件</div><div class="dim" style="font-size:10.5px">2 个库存单位 · 1 个 0 库存</div>
+              <button class="linkbtn" style="font-size:11px" onclick="Shell.toast('已展开库存单位编辑（原型演示）','ok')">改库存 / 看 SKU</button></td>
+            <td><div class="mono" style="font-size:12.5px">$18.90</div><div class="dim" style="font-size:10.5px">SKU 价 · 成本 ¥22.00</div>
+              <div class="dim mono" style="font-size:10.5px">Listing #L-2202</div></td>
+            <td><span class="badge danger">缺主图</span><div class="dim" style="font-size:10.5px;margin-top:3px">上架前必须补主图</div></td>
+            <td class="nowrap">
+              <button class="btn sm ghost" title="打开商品编辑页" onclick="location.href='product-edit.html'">✎</button>
+              <button class="btn sm ghost" title="更多操作" onclick="C88.row('可折叠收纳箱 45L 车载整理箱')">⋯</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><input type="checkbox" data-ck="1" onclick="C88.count()" style="accent-color:var(--pink)"></td>
+            <td>
+              <a href="product-edit.html" style="font-weight:650">桌面收纳盒 亚克力透明分格</a>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge muted">3 SKU</span>
+                <span class="dim mono" style="font-size:10.5px">#1038</span>
+              </div>
+            </td>
+            <td>
+              <div style="font-size:12px">完整度 <b class="mono">96%</b></div>
+              <div class="dim" style="font-size:10.5px">字段 26 · 素材 8</div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge ok">缺失 1</span>
+                <button class="linkbtn" style="font-size:11px" onclick="C88.evidence('桌面收纳盒 亚克力透明分格',1038)">字段证据 ›</button>
+              </div>
+            </td>
+            <td><span class="badge ok"><span class="dot"></span>在售</span></td>
+            <td><div>240 件</div><div class="dim" style="font-size:10.5px">3 个库存单位 · 0 个 0 库存</div>
+              <button class="linkbtn" style="font-size:11px" onclick="Shell.toast('已展开库存单位编辑（原型演示）','ok')">改库存 / 看 SKU</button></td>
+            <td><div class="mono" style="font-size:12.5px">$14.50</div><div class="dim" style="font-size:10.5px">SKU 价 · 成本 ¥9.60</div>
+              <div class="dim mono" style="font-size:10.5px">2 条 Listing · 2 家店</div></td>
+            <td><span class="badge ok">可上架 96%</span><div class="dim" style="font-size:10.5px;margin-top:3px">可去产品发布队列</div></td>
+            <td class="nowrap">
+              <button class="btn sm ghost" title="打开商品编辑页" onclick="location.href='product-edit.html'">✎</button>
+              <button class="btn sm ghost" title="更多操作" onclick="C88.row('桌面收纳盒 亚克力透明分格')">⋯</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><input type="checkbox" data-ck="1" onclick="C88.count()" style="accent-color:var(--pink)"></td>
+            <td>
+              <a href="product-edit.html" style="font-weight:650">免安装折叠置物架 三层落地架</a>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge warn">待补 4</span><span class="badge muted">2 SKU</span>
+                <span class="dim mono" style="font-size:10.5px">#1035</span>
+              </div>
+            </td>
+            <td>
+              <div style="font-size:12px">完整度 <b class="mono">61%</b></div>
+              <div class="dim" style="font-size:10.5px">字段 15 · 素材 3</div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge warn">缺失 12</span>
+                <button class="linkbtn" style="font-size:11px" onclick="C88.evidence('免安装折叠置物架 三层落地架',1035)">字段证据 ›</button>
+              </div>
+            </td>
+            <td><span class="badge warn"><span class="dot"></span>需要关注</span></td>
+            <td><div>55 件</div><div class="dim" style="font-size:10.5px">2 个库存单位 · 0 个 0 库存</div>
+              <button class="linkbtn" style="font-size:11px" onclick="Shell.toast('已展开库存单位编辑（原型演示）','ok')">改库存 / 看 SKU</button></td>
+            <td><div class="mono" style="font-size:12.5px">$39.00</div><div class="dim" style="font-size:10.5px">SKU 价 · 成本 <span class="tbd" title="平台未提供">待补</span></div></td>
+            <td><span class="badge warn">缺 6 项必填 · 61%</span><div class="dim" style="font-size:10.5px;margin-top:3px">未达上架条件</div></td>
+            <td class="nowrap">
+              <button class="btn sm ghost" title="打开商品编辑页" onclick="location.href='product-edit.html'">✎</button>
+              <button class="btn sm ghost" title="更多操作" onclick="C88.row('免安装折叠置物架 三层落地架')">⋯</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><input type="checkbox" data-ck="1" onclick="C88.count()" style="accent-color:var(--pink)"></td>
+            <td>
+              <a href="product-edit.html" style="font-weight:650">硅胶折叠水杯 户外便携 500ml</a>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge muted">1 SKU</span>
+                <span class="dim mono" style="font-size:10.5px">#1029</span>
+              </div>
+            </td>
+            <td>
+              <div style="font-size:12px">完整度 <b class="mono">84%</b></div>
+              <div class="dim" style="font-size:10.5px">字段 22 · 素材 4</div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge warn">缺失 3</span>
+                <button class="linkbtn" style="font-size:11px" onclick="C88.evidence('硅胶折叠水杯 户外便携 500ml',1029)">字段证据 ›</button>
+              </div>
+            </td>
+            <td><span class="badge info"><span class="dot"></span>审核中</span></td>
+            <td><div>300 件</div><div class="dim" style="font-size:10.5px">1 个库存单位 · 0 个 0 库存</div>
+              <button class="linkbtn" style="font-size:11px" onclick="Shell.toast('已展开库存单位编辑（原型演示）','ok')">改库存 / 看 SKU</button></td>
+            <td><div class="mono" style="font-size:12.5px">$12.90</div><div class="dim" style="font-size:10.5px">SKU 价 · 成本 ¥6.80</div></td>
+            <td><span class="badge ok">可上架 84%</span><div class="dim" style="font-size:10.5px;margin-top:3px">已建 Listing 草稿</div></td>
+            <td class="nowrap">
+              <button class="btn sm ghost" title="打开商品编辑页" onclick="location.href='product-edit.html'">✎</button>
+              <button class="btn sm ghost" title="更多操作" onclick="C88.row('硅胶折叠水杯 户外便携 500ml')">⋯</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><input type="checkbox" data-ck="1" onclick="C88.count()" style="accent-color:var(--pink)"></td>
+            <td>
+              <a href="product-edit.html" style="font-weight:650">折叠晾衣架 阳台隐形伸缩</a>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge muted">示例</span><span class="badge muted">2 SKU</span>
+                <span class="dim mono" style="font-size:10.5px">#1024</span>
+              </div>
+            </td>
+            <td>
+              <div style="font-size:12px">完整度 <b class="mono">100%</b></div>
+              <div class="dim" style="font-size:10.5px">字段 28 · 素材 9</div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge ok">无缺失</span>
+                <button class="linkbtn" style="font-size:11px" onclick="C88.evidence('折叠晾衣架 阳台隐形伸缩',1024)">字段证据 ›</button>
+              </div>
+            </td>
+            <td><span class="badge ok"><span class="dot"></span>在售</span></td>
+            <td><div>64 件</div><div class="dim" style="font-size:10.5px">2 个库存单位 · 0 个 0 库存</div>
+              <button class="linkbtn" style="font-size:11px" onclick="Shell.toast('已展开库存单位编辑（原型演示）','ok')">改库存 / 看 SKU</button></td>
+            <td><div class="mono" style="font-size:12.5px">$32.00</div><div class="dim" style="font-size:10.5px">SKU 价 · 成本 ¥18.40</div>
+              <div class="dim mono" style="font-size:10.5px">Listing #L-2188</div></td>
+            <td><span class="badge ok">可上架 100%</span><div class="dim" style="font-size:10.5px;margin-top:3px">可去产品发布队列</div></td>
+            <td class="nowrap">
+              <button class="btn sm ghost" title="打开商品编辑页" onclick="location.href='product-edit.html'">✎</button>
+              <button class="btn sm ghost" title="更多操作" onclick="C88.row('折叠晾衣架 阳台隐形伸缩')">⋯</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><input type="checkbox" data-ck="1" onclick="C88.count()" style="accent-color:var(--pink)"></td>
+            <td>
+              <a href="product-edit.html" style="font-weight:650">折叠收纳凳 皮革方形</a>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge danger">缺图</span><span class="badge warn">待补 3</span>
+                <span class="dim mono" style="font-size:10.5px">#1018</span>
+              </div>
+            </td>
+            <td>
+              <div style="font-size:12px">完整度 <b class="mono">45%</b></div>
+              <div class="dim" style="font-size:10.5px">字段 11 · 素材 1</div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge danger">缺失 9</span>
+                <button class="linkbtn" style="font-size:11px" onclick="C88.evidence('折叠收纳凳 皮革方形',1018)">字段证据 ›</button>
+              </div>
+            </td>
+            <td><span class="badge muted"><span class="dot"></span>草稿</span></td>
+            <td><div><span class="tbd" title="平台未提供">库存待补</span></div><div class="dim" style="font-size:10.5px">还没有库存单位</div>
+              <button class="linkbtn" style="font-size:11px" onclick="Shell.toast('没有库存单位；可在抽屉「SKU 变体」里新增。','warn')">看 SKU</button></td>
+            <td><div class="dim" style="font-size:11.5px">售价待补</div><div class="dim" style="font-size:10.5px">成本 ¥13.90</div></td>
+            <td><span class="badge danger">缺 9 项必填 · 45%</span><div class="dim" style="font-size:10.5px;margin-top:3px">不能上架</div></td>
+            <td class="nowrap">
+              <button class="btn sm ghost" title="打开商品编辑页" onclick="location.href='product-edit.html'">✎</button>
+              <button class="btn sm ghost" title="更多操作" onclick="C88.row('折叠收纳凳 皮革方形')">⋯</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><input type="checkbox" data-ck="1" onclick="C88.count()" style="accent-color:var(--pink)"></td>
+            <td>
+              <a href="product-edit.html" style="font-weight:650">便携折叠小马扎 承重 150kg</a>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge muted">2 SKU</span>
+                <span class="dim mono" style="font-size:10.5px">#1009</span>
+              </div>
+            </td>
+            <td>
+              <div style="font-size:12px">完整度 <b class="mono">88%</b></div>
+              <div class="dim" style="font-size:10.5px">字段 23 · 素材 5</div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge warn">缺失 2</span>
+                <button class="linkbtn" style="font-size:11px" onclick="C88.evidence('便携折叠小马扎 承重 150kg',1009)">字段证据 ›</button>
+              </div>
+            </td>
+            <td><span class="badge muted"><span class="dot"></span>已下架</span></td>
+            <td><div>12 件</div><div class="dim" style="font-size:10.5px">2 个库存单位 · 0 个 0 库存</div>
+              <button class="linkbtn" style="font-size:11px" onclick="Shell.toast('已展开库存单位编辑（原型演示）','ok')">改库存 / 看 SKU</button></td>
+            <td><div class="mono" style="font-size:12.5px">$9.90</div><div class="dim" style="font-size:10.5px">SKU 价 · 成本 ¥4.90</div>
+              <div class="dim mono" style="font-size:10.5px">Listing #L-2140</div></td>
+            <td><span class="badge ok">可上架 88%</span><div class="dim" style="font-size:10.5px;margin-top:3px">已建 Listing 草稿</div></td>
+            <td class="nowrap">
+              <button class="btn sm ghost" title="打开商品编辑页" onclick="location.href='product-edit.html'">✎</button>
+              <button class="btn sm ghost" title="更多操作" onclick="C88.row('便携折叠小马扎 承重 150kg')">⋯</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><input type="checkbox" data-ck="1" onclick="C88.count()" style="accent-color:var(--pink)"></td>
+            <td>
+              <a href="product-edit.html" style="font-weight:650">车载折叠收纳箱 大号带盖</a>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge warn">待补 2</span><span class="badge muted">1 SKU</span>
+                <span class="dim mono" style="font-size:10.5px">#1002</span>
+              </div>
+            </td>
+            <td>
+              <div style="font-size:12px">完整度 <b class="mono">73%</b></div>
+              <div class="dim" style="font-size:10.5px">字段 18 · 素材 4</div>
+              <div class="row tight" style="margin-top:4px">
+                <span class="badge warn">缺失 4</span>
+                <button class="linkbtn" style="font-size:11px" onclick="C88.evidence('车载折叠收纳箱 大号带盖',1002)">字段证据 ›</button>
+              </div>
+            </td>
+            <td><span class="badge muted"><span class="dot"></span>草稿</span></td>
+            <td><div>40 件</div><div class="dim" style="font-size:10.5px">1 个库存单位 · 0 个 0 库存</div>
+              <button class="linkbtn" style="font-size:11px" onclick="Shell.toast('已展开库存单位编辑（原型演示）','ok')">改库存 / 看 SKU</button></td>
+            <td><div class="mono" style="font-size:12.5px">$21.00</div><div class="dim" style="font-size:10.5px">SKU 价 · 成本 ¥13.90</div></td>
+            <td><span class="badge warn">缺 3 项必填 · 73%</span><div class="dim" style="font-size:10.5px;margin-top:3px">未达上架条件</div></td>
+            <td class="nowrap">
+              <button class="btn sm ghost" title="打开商品编辑页" onclick="location.href='product-edit.html'">✎</button>
+              <button class="btn sm ghost" title="更多操作" onclick="C88.row('车载折叠收纳箱 大号带盖')">⋯</button>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-bd" id="c88CardView" style="display:none;padding:14px 16px">
+      <div class="grid g4" style="gap:12px">
+
+        <div class="card" style="margin-top:0">
+          <div style="height:92px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center"><span class="mono dim" style="font-size:10.5px">主图 已取回</span></div>
+          <div style="padding:10px 12px">
+            <a href="product-edit.html" style="font-weight:650;font-size:12.5px">折叠户外椅 便携露营款</a>
+            <div class="row tight" style="margin-top:5px"><span class="badge ok">在售</span><span class="badge muted">92%</span><span class="badge muted mono">$24.90</span></div>
+            <div class="dim" style="font-size:10.5px;margin-top:5px">#1042 · 3 SKU · 120 件</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:0">
+          <div style="height:92px;background:#1A1A1F;border-bottom:1px solid var(--line-soft);display:grid;place-items:center"><span class="mono" style="font-size:10.5px;color:var(--warn)">主图 待补</span></div>
+          <div style="padding:10px 12px">
+            <a href="product-edit.html" style="font-weight:650;font-size:12.5px">可折叠收纳箱 45L 车载整理箱</a>
+            <div class="row tight" style="margin-top:5px"><span class="badge warn">需要关注</span><span class="badge danger">缺图</span></div>
+            <div class="dim" style="font-size:10.5px;margin-top:5px">#1041 · 2 SKU · 86 件</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:0">
+          <div style="height:92px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center"><span class="mono dim" style="font-size:10.5px">主图 已取回</span></div>
+          <div style="padding:10px 12px">
+            <a href="product-edit.html" style="font-weight:650;font-size:12.5px">桌面收纳盒 亚克力透明分格</a>
+            <div class="row tight" style="margin-top:5px"><span class="badge ok">在售</span><span class="badge muted">96%</span><span class="badge muted mono">$14.50</span></div>
+            <div class="dim" style="font-size:10.5px;margin-top:5px">#1038 · 3 SKU · 2 条 Listing</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:0">
+          <div style="height:92px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center"><span class="mono dim" style="font-size:10.5px">主图 已取回</span></div>
+          <div style="padding:10px 12px">
+            <a href="product-edit.html" style="font-weight:650;font-size:12.5px">免安装折叠置物架 三层落地架</a>
+            <div class="row tight" style="margin-top:5px"><span class="badge warn">需要关注</span><span class="badge warn">待补 4</span></div>
+            <div class="dim" style="font-size:10.5px;margin-top:5px">#1035 · 2 SKU · 55 件</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:0">
+          <div style="height:92px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center"><span class="mono dim" style="font-size:10.5px">主图 已取回</span></div>
+          <div style="padding:10px 12px">
+            <a href="product-edit.html" style="font-weight:650;font-size:12.5px">硅胶折叠水杯 户外便携 500ml</a>
+            <div class="row tight" style="margin-top:5px"><span class="badge info">审核中</span><span class="badge muted">84%</span><span class="badge muted mono">$12.90</span></div>
+            <div class="dim" style="font-size:10.5px;margin-top:5px">#1029 · 1 SKU · 300 件</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:0">
+          <div style="height:92px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center"><span class="mono dim" style="font-size:10.5px">主图 已取回</span></div>
+          <div style="padding:10px 12px">
+            <a href="product-edit.html" style="font-weight:650;font-size:12.5px">折叠晾衣架 阳台隐形伸缩</a>
+            <div class="row tight" style="margin-top:5px"><span class="badge ok">在售</span><span class="badge muted">100%</span><span class="badge muted mono">$32.00</span></div>
+            <div class="dim" style="font-size:10.5px;margin-top:5px">#1024 · 2 SKU · 64 件</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:0">
+          <div style="height:92px;background:#1A1A1F;border-bottom:1px solid var(--line-soft);display:grid;place-items:center"><span class="mono" style="font-size:10.5px;color:var(--warn)">主图 待补</span></div>
+          <div style="padding:10px 12px">
+            <a href="product-edit.html" style="font-weight:650;font-size:12.5px">折叠收纳凳 皮革方形</a>
+            <div class="row tight" style="margin-top:5px"><span class="badge muted">草稿</span><span class="badge danger">45%</span></div>
+            <div class="dim" style="font-size:10.5px;margin-top:5px">#1018 · 库存待补</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:0">
+          <div style="height:92px;background:linear-gradient(135deg,#26262E,#1A1A1F);border-bottom:1px solid var(--line-soft);display:grid;place-items:center"><span class="mono dim" style="font-size:10.5px">主图 已取回</span></div>
+          <div style="padding:10px 12px">
+            <a href="product-edit.html" style="font-weight:650;font-size:12.5px">便携折叠小马扎 承重 150kg</a>
+            <div class="row tight" style="margin-top:5px"><span class="badge muted">已下架</span><span class="badge muted">88%</span><span class="badge muted mono">$9.90</span></div>
+            <div class="dim" style="font-size:10.5px;margin-top:5px">#1009 · 2 SKU · 12 件</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div style="padding:10px 16px;border-top:1px solid var(--line-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="muted" style="font-size:12.5px">已选中 <b class="mono" id="c88Sel">0</b> 项</span>
+      <span class="dim" style="font-size:11.5px">批量改为</span>
+      <select class="select" id="c88BulkStatus" style="width:112px">
+        <option>草稿</option><option>已补全</option><option>可上架</option><option>已归档</option>
+      </select>
+      <button class="btn sm" onclick="C88.bulkApply()">应用</button>
+      <button class="btn sm ghost" onclick="C88.bulkExport()">导出选中</button>
+      <button class="linkbtn" onclick="C88.clearCk()">取消</button>
+      <span class="dim" style="font-size:11px;margin-left:auto">批量只改本地档案状态；不写 TikTok 店铺。</span>
+    </div>
+
+    <div class="pager" style="border-top:1px solid var(--line-soft)">
+      <span style="margin-right:auto">总行数: 100 · 第 1/5 页</span>
+      <span class="pg" onclick="C88.page(0)">‹</span>
+      <span class="pg on">1</span>
+      <span class="pg" onclick="C88.page(2)">2</span>
+      <span class="pg" onclick="C88.page(3)">3</span>
+      <span class="pg" onclick="C88.page(4)">…</span>
+      <span class="pg" onclick="C88.page(5)">5</span>
+      <span class="pg" onclick="C88.page(2)">›</span>
+      <span class="dim" style="margin-left:6px">每页</span>
+      <select class="select" style="width:70px;height:26px;padding:2px 6px;font-size:11.5px" onchange="Shell.toast('每页改为 ' + this.value + ' 条（原型只渲染第 1 页）','ok')">
+        <option>20</option><option>50</option><option>100</option>
+      </select>
+    </div>
+  </div>
+
+</main>
+
+<!-- ================= 字段证据抽屉 ================= -->
+<div class="drawer-mask" id="dEvidenceMask" onclick="Shell.closeDrawer('dEvidence')"></div>
+<div class="drawer" id="dEvidence">
+  <div class="drawer-hd">
+    <h3 id="evTitle">商品档案 #1042</h3>
+    <span class="badge muted">折叠户外椅 便携露营款</span>
+    <span class="badge warn">缺失 2</span>
+    <button class="x-close" onclick="Shell.closeDrawer('dEvidence')">×</button>
+  </div>
+  <div class="drawer-bd">
+
+    <div class="grid g4" style="gap:10px;margin-bottom:14px">
+      <div class="stat" style="padding:10px 12px"><div class="stat-k">档案完整度</div><div class="stat-v" style="font-size:19px">92<small>%</small></div></div>
+      <div class="stat" style="padding:10px 12px"><div class="stat-k">已填字段</div><div class="stat-v" style="font-size:19px">24<small>/ 26</small></div></div>
+      <div class="stat" style="padding:10px 12px"><div class="stat-k">素材图</div><div class="stat-v" style="font-size:19px">6<small>张</small></div></div>
+      <div class="stat" style="padding:10px 12px"><div class="stat-k">SKU 变体</div><div class="stat-v" style="font-size:19px">3<small>个</small></div></div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">档案完整度</div><span class="dim" style="margin-left:auto;font-size:11px">按必填项算 · 不补默认值</span></div>
+      <div class="card-bd">
+        <div style="height:6px;background:#2A2A31;border-radius:3px;overflow:hidden"><div style="width:92%;height:100%;background:var(--pink)"></div></div>
+        <div class="row" style="margin-top:8px">
+          <span class="dim" style="font-size:11.5px">覆盖 24 / 应填 26</span>
+          <span class="badge warn">缺失 2：重量 g · 主图</span>
+          <button class="linkbtn" style="margin-left:auto;font-size:11px" onclick="Shell.toast('已定位到缺失字段：重量 g、主图','warn')">去补</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">官方事实</div>
+        <span class="badge warn" style="margin-left:auto">锁定后 AI 不许改</span>
+      </div>
+      <div class="card-bd flush">
+        <table class="tbl">
+          <thead><tr><th>字段</th><th>值</th><th style="width:64px">锁定</th></tr></thead>
+          <tbody>
+            <tr><td>商品标题 *</td><td>折叠户外椅 便携露营款</td><td><input type="checkbox" checked style="accent-color:var(--pink)"></td></tr>
+            <tr><td>英文标题</td><td>Foldable Camping Chair, Portable Aluminum</td><td><input type="checkbox" style="accent-color:var(--pink)"></td></tr>
+            <tr><td>类目</td><td>家居与户外 / 户外家具 / 折叠椅</td><td><input type="checkbox" checked style="accent-color:var(--pink)"></td></tr>
+            <tr><td>成本 CNY</td><td class="mono">38.00</td><td><input type="checkbox" checked style="accent-color:var(--pink)"></td></tr>
+            <tr><td>重量 g</td><td><span class="tbd" title="平台未提供">待补</span></td><td><input type="checkbox" style="accent-color:var(--pink)"></td></tr>
+            <tr><td>长宽高 mm</td><td class="mono">520 × 480 × 120</td><td><input type="checkbox" style="accent-color:var(--pink)"></td></tr>
+            <tr><td>材质</td><td>铝合金 / 600D 牛津布</td><td><input type="checkbox" style="accent-color:var(--pink)"></td></tr>
+            <tr><td>颜色</td><td>黑色 / 卡其 / 军绿</td><td><input type="checkbox" style="accent-color:var(--pink)"></td></tr>
+            <tr><td>品牌</td><td><span class="tbd" title="平台未提供">待补</span></td><td><input type="checkbox" style="accent-color:var(--pink)"></td></tr>
+            <tr><td>上架状态</td><td><span class="badge ok">可上架</span></td><td><input type="checkbox" style="accent-color:var(--pink)"></td></tr>
+            <tr><td>描述</td><td>铝合金骨架，承重 120kg；折叠后 12cm 厚，附收纳袋。</td><td><input type="checkbox" checked style="accent-color:var(--pink)"></td></tr>
+          </tbody>
+        </table>
+        <div class="hint" style="padding:9px 14px">保存后写入字段记录，来源记为手填、置信度 1.00；被锁定的字段不会被覆盖。</div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="gap:14px">
+      <div class="card" style="margin-top:0">
+        <div class="card-hd"><div class="card-title">字段级证据</div><button class="linkbtn" style="margin-left:auto;font-size:11px" onclick="Shell.toast('已打开补录：来源记为手填，置信度 1.00','ok')">补录</button></div>
+        <div class="card-bd">
+          <div class="empty" style="text-align:left">待补：没有字段级证据。先导入供应商文件或手工补录，不在页面上编参数。</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="card-hd"><div class="card-title">素材图</div>
+          <div class="row tight" style="margin-left:auto"><span class="badge info">主图候选</span><span class="badge muted">图 1</span></div>
+        </div>
+        <div class="card-bd">
+          <div class="empty" style="text-align:left">没有素材图。上架前必须有主图；缺图会标「不能上架」。</div>
+          <button class="btn sm ghost" style="margin-top:9px" onclick="Shell.toast('已打开素材挂接：需上传本地图片并填授权说明','ok')">挂接图片</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">SKU 变体</div>
+        <div class="row tight" style="margin-left:auto">
+          <button class="btn sm ghost" onclick="Shell.toast('已新增一行 SKU，请填变体、SKU 与价格','ok')">新增</button>
+          <button class="btn sm" onclick="Shell.toast('已保存 SKU 变体（3 条）','ok')">保存</button>
+        </div>
+      </div>
+      <div class="card-bd flush">
+        <table class="tbl">
+          <thead><tr><th>编号</th><th>变体</th><th>SKU</th><th class="num">库存</th><th class="num">价格</th><th class="num">活动价</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">V-01</td><td>黑色</td><td class="mono">CHAIR-BLK</td><td class="num">60</td><td class="num">$24.90</td><td class="num"><span class="tbd" title="平台未提供">待补</span></td></tr>
+            <tr><td class="mono">V-02</td><td>卡其</td><td class="mono">CHAIR-KHK</td><td class="num">40</td><td class="num">$24.90</td><td class="num"><span class="tbd" title="平台未提供">待补</span></td></tr>
+            <tr><td class="mono">V-03</td><td>军绿</td><td class="mono">CHAIR-GRN</td><td class="num">20</td><td class="num">$25.90</td><td class="num"><span class="tbd" title="平台未提供">待补</span></td></tr>
+          </tbody>
+        </table>
+        <div class="hint" style="padding:9px 14px">货源文件未带变体时保持空，不编造。</div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="gap:14px">
+      <div class="card" style="margin-top:0">
+        <div class="card-hd"><div class="card-title">近 28 天表现</div><span class="badge muted" style="margin-left:auto">本地无数据</span></div>
+        <div class="card-bd">
+          <div class="grid g3" style="gap:10px;margin-bottom:10px">
+            <div class="stat" style="padding:9px"><div class="stat-k">浏览</div><div class="stat-v" style="font-size:17px"><span class="tbd" title="平台未提供">待补</span></div></div>
+            <div class="stat" style="padding:9px"><div class="stat-k">订单</div><div class="stat-v" style="font-size:17px"><span class="tbd" title="平台未提供">待补</span></div></div>
+            <div class="stat" style="padding:9px"><div class="stat-k">GMV（美元）</div><div class="stat-v" style="font-size:17px"><span class="tbd" title="平台未提供">待补</span></div></div>
+          </div>
+          <div class="empty" style="padding:18px">待补：没有近 28 天数据</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="card-hd"><div class="card-title">TikTok 商品镜像</div><span class="badge muted" style="margin-left:auto">只读</span></div>
+        <div class="card-bd">
+          <div class="empty" style="text-align:left">待补：本机未接入 TikTok，未拉取平台镜像。</div>
+          <div class="row" style="margin-top:9px">
+            <button class="btn sm ghost" onclick="Shell.toast('已跳转系统诊断 → 连接器（原型演示）','ok')">去连接器</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">源文件</div><span class="dim" style="margin-left:auto;font-size:11px">只复制归档，不解析内容</span></div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:96px minmax(0,1fr)">
+          <dt>供应商文件</dt><dd class="mono">1688-6620341888.xlsx <span class="badge muted">已归档</span></dd>
+          <dt>图片目录</dt><dd class="mono">data/media/1042/</dd>
+          <dt>导入时间</dt><dd class="mono">2026-11-28 14:40</dd>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="drawer-ft">
+    <button class="btn ghost" onclick="Shell.toast('已刷新档案：字段与素材重读完成','ok')">刷新</button>
+    <a class="btn ghost" href="product-edit.html">旧详情页</a>
+    <button class="btn" onclick="Shell.toast('已保存修改：来源记为手填、置信度 1.00','ok')">保存修改</button>
+    <button class="btn primary" onclick="Shell.openModal('mQueueBlock')">确认并加入发布队列</button>
+  </div>
+</div>
+
+<!-- ================= 新建商品档案 ================= -->
+<div class="mask" id="mNew">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd"><h3>新建商品档案</h3><span class="badge muted">草稿</span><button class="x-close" onclick="Shell.closeModal('mNew')">×</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label class="label">标题<span class="req">*</span></label>
+        <input class="input" placeholder="中文标题；英文另填">
+      </div>
+      <div class="grid g2" style="gap:12px">
+        <div class="field">
+          <label class="label">来源</label>
+          <select class="select"><option>手工</option><option>1688</option><option>自有</option><option>ERP</option></select>
+        </div>
+        <div class="field">
+          <label class="label">来源编号</label>
+          <input class="input mono" placeholder="如 6620341888">
+        </div>
+        <div class="field">
+          <label class="label">成本 CNY</label>
+          <input class="input" placeholder="不填就留空">
+        </div>
+        <div class="field">
+          <label class="label">重量 g</label>
+          <input class="input" placeholder="不填就留空">
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">类目</label>
+        <input class="input" placeholder="如 家居与户外 / 户外家具 / 折叠椅">
+      </div>
+      <div class="hint">缺的字段先留空，后面在档案里补；不拿行业均值填。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mNew')">取消</button>
+      <button class="btn primary" onclick="Shell.closeModal('mNew');Shell.toast('已新建商品档案 #1043（草稿），字段待补 8 项','ok')">创建草稿</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 从 TikTok 商城导入 ================= -->
+<div class="mask" id="mImportTt">
+  <div class="modal" style="width:580px">
+    <div class="modal-hd"><h3>从 TikTok 商城导入 <span class="dim" style="font-size:12px;font-weight:400">公开商品页</span></h3><button class="x-close" onclick="Shell.closeModal('mImportTt')">×</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label class="label">公开商品详情链接</label>
+        <input class="input mono" placeholder="https://shop.tiktok.com/view/product/...">
+        <div class="hint">页面没给的字段留空，不猜值；同 ID 重复导入不会建第二条。</div>
+      </div>
+      <div class="row tight" style="margin-bottom:12px">
+        <span class="badge info">1 读取商品页</span>
+        <span class="badge muted">2 解析字段</span>
+        <span class="badge muted">3 下载图片写入档案</span>
+      </div>
+      <div class="hr"></div>
+      <div class="kv" style="grid-template-columns:88px minmax(0,1fr)">
+        <dt>图片</dt><dd><span class="tbd" title="平台未提供">待补</span></dd>
+        <dt>SKU</dt><dd><span class="tbd" title="平台未提供">待补</span></dd>
+        <dt>字段</dt><dd><span class="tbd" title="平台未提供">待补</span></dd>
+        <dt>销量</dt><dd><span class="tbd" title="平台未提供">待补</span></dd>
+        <dt>评分</dt><dd><span class="tbd" title="平台未提供">待补</span></dd>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mImportTt')">关闭</button>
+      <button class="btn" onclick="Shell.toast('已读取页面，正在解析；结果出来后到「草稿」里核对','ok')">开始导入</button>
+      <button class="btn primary" onclick="Shell.closeModal('mImportTt');Shell.toast('已导入 1 条草稿：图片 6、SKU 2、字段 18；其余待补','ok')">导入到档案</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 导入商品资料包 ================= -->
+<div class="mask" id="mPack">
+  <div class="modal" style="width:540px">
+    <div class="modal-hd"><h3>导入资料包</h3><button class="x-close" onclick="Shell.closeModal('mPack')">×</button></div>
+    <div class="modal-bd">
+      <div class="hint" style="line-height:1.8">
+        扫描本机资料目录，同目录同文件名主干配对（图 + 表格/文档）；只复制归档，不解析内容。建档后状态为草稿，字段仍需人工核对。
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label class="label">资料目录</label>
+        <input class="input mono" value="data/import/2026-11-30">
+      </div>
+      <div class="kv" style="grid-template-columns:92px minmax(0,1fr)">
+        <dt>扫描到</dt><dd>12 组 · 图片 31 张 · 表格 8 个</dd>
+        <dt>可配对</dt><dd>9 组 <span class="badge warn">3 组缺图</span></dd>
+        <dt>将建档</dt><dd>9 条草稿</dd>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mPack')">取消</button>
+      <button class="btn primary" onclick="Shell.closeModal('mPack');Shell.toast('已导入 9 条草稿；3 组缺图已标「缺图」，请人工核对','ok')">开始导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 行菜单 ================= -->
+<div class="mask" id="mRow">
+  <div class="modal" style="width:420px">
+    <div class="modal-hd"><h3>更多操作</h3><button class="x-close" onclick="Shell.closeModal('mRow')">×</button></div>
+    <div class="modal-bd">
+      <div class="dim" style="font-size:12px;margin-bottom:10px" id="mRowName">折叠户外椅 便携露营款</div>
+      <div class="row" style="gap:8px;flex-direction:column;align-items:stretch">
+        <button class="btn ghost" style="justify-content:flex-start" onclick="Shell.closeModal('mRow');Shell.openDrawer('dEvidence')">打开档案</button>
+        <button class="btn ghost" style="justify-content:flex-start" onclick="Shell.closeModal('mRow');Shell.openModal('mQueueBlock')">确认并加入发布队列</button>
+        <button class="btn ghost" style="justify-content:flex-start" onclick="Shell.closeModal('mRow');C88.exportOne()">导出这条档案</button>
+        <button class="btn danger" style="justify-content:flex-start" onclick="Shell.closeModal('mRow');C88.archive()">归档这条档案</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 还不能进队列 ================= -->
+<div class="mask" id="mQueueBlock">
+  <div class="modal" style="width:520px">
+    <div class="modal-hd"><h3>还不能进队列</h3><span class="badge danger">硬项未过</span><button class="x-close" onclick="Shell.closeModal('mQueueBlock')">×</button></div>
+    <div class="modal-bd">
+      <div class="muted" style="font-size:12.5px;margin-bottom:10px">这些硬项先补齐（缺的字段不补默认值）：</div>
+      <div class="kv" style="grid-template-columns:96px minmax(0,1fr)">
+        <dt>主图</dt><dd><span class="badge danger">缺失</span> 上架前必须有主图</dd>
+        <dt>重量 g</dt><dd><span class="tbd" title="平台未提供">待补</span></dd>
+        <dt>发布店铺</dt><dd><span class="badge warn">未选择</span> 需要当前店铺才能建 Listing</dd>
+      </div>
+      <div class="notice warn" style="margin:12px 0 0">
+        <span class="n-title">兜底</span>预检没通过，但没返回明细；重试一次看日志。
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mQueueBlock')">取消</button>
+      <button class="btn" onclick="Shell.toast('已重试预检：仍缺主图、重量 g，详见任务中心日志','warn')">重试预检</button>
+      <a class="btn primary" href="product-edit.html">去补字段</a>
+    </div>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+<script>
+window.C88 = (function () {
+  function count() {
+    var n = document.querySelectorAll('[data-ck]:checked').length;
+    var el = document.getElementById('c88Sel');
+    if (el) el.textContent = n;
+  }
+  function checkAll(box) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ck]'), function (c) { c.checked = box.checked; });
+    count();
+  }
+  function clearCk() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ck]'), function (c) { c.checked = false; });
+    var all = document.querySelector('thead input[type=checkbox]');
+    if (all) all.checked = false;
+    count();
+    Shell.toast('已取消选择', 'ok');
+  }
+  function bulkApply() {
+    var n = document.querySelectorAll('[data-ck]:checked').length;
+    if (!n) { Shell.toast('还没有选中商品；勾选后再批量改状态', 'warn'); return; }
+    var s = document.getElementById('c88BulkStatus').value;
+    Shell.toast('已将 ' + n + ' 个商品批量改为「' + s + '」（仅本地档案）', 'ok');
+  }
+  function bulkExport() {
+    var n = document.querySelectorAll('[data-ck]:checked').length;
+    if (!n) { Shell.toast('还没有选中商品', 'warn'); return; }
+    Shell.export('商品档案_选中' + n + '条');
+  }
+  function status(el, name) {
+    Array.prototype.forEach.call(el.parentNode.querySelectorAll('.tab'), function (t) { t.classList.remove('active'); });
+    el.classList.add('active');
+    Shell.toast('已切到「' + name + '」：共 ' + (el.querySelector('.n') ? el.querySelector('.n').textContent : '0') + ' 条（本地口径）', 'ok');
+  }
+  function chip(el, name) {
+    el.classList.toggle('active');
+    Shell.toast(el.classList.contains('active') ? '已按「' + name + '」筛选' : '已取消「' + name + '」筛选', 'ok');
+  }
+  function view(kind) {
+    var list = document.getElementById('c88List');
+    var cards = document.getElementById('c88CardView');
+    var vc = document.getElementById('vCard');
+    var vl = document.getElementById('vList');
+    if (kind === 'card') {
+      list.style.display = 'none'; cards.style.display = '';
+      vc.classList.add('active'); vl.classList.remove('active');
+      Shell.toast('已切换到卡片视图', 'ok');
+    } else {
+      list.style.display = ''; cards.style.display = 'none';
+      vl.classList.add('active'); vc.classList.remove('active');
+      Shell.toast('已切换到列表视图', 'ok');
+    }
+  }
+  function evidence(title, id) {
+    document.getElementById('evTitle').textContent = '商品档案 #' + id;
+    Shell.openDrawer('dEvidence');
+  }
+  function row(name) {
+    document.getElementById('mRowName').textContent = name;
+    Shell.openModal('mRow');
+  }
+  function syncTikTok() {
+    Shell.toast('TikTok Shop API 尚未接入；当前不伪造同步结果。店铺授权已接入后，本按钮按当前店铺同步。', 'warn', 4600);
+  }
+  function refresh() {
+    Shell.toast('已重新读取本机档案：100 条', 'ok');
+    setTimeout(function () { location.reload(); }, 420);
+  }
+  function exportOne() { Shell.export('商品档案_单条'); }
+  function page(n) {
+    if (n === 0) { Shell.toast('已经是第 1 页', 'warn'); return; }
+    Shell.toast('已切到第 ' + n + ' 页（原型只渲染第 1 页数据）', 'ok');
+  }
+  function archive() {
+    Shell.confirm({
+      title: '归档这条档案',
+      body: '归档后不在「全部」里显示，可随时恢复。继续？',
+      okText: '归档',
+      danger: true,
+      onOk: function () { Shell.toast('已归档：可在「已下架」页签里恢复', 'ok'); }
+    });
+  }
+  return { count: count, checkAll: checkAll, clearCk: clearCk, bulkApply: bulkApply, bulkExport: bulkExport,
+    status: status, chip: chip, view: view, evidence: evidence, row: row, syncTikTok: syncTikTok,
+    refresh: refresh, exportOne: exportOne, archive: archive, page: page };
+})();
+</script>
+</body>
+</html>

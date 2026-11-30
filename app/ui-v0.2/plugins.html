@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>插件配置 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="plugins">
+<main class="page">
+
+  <section class="page-head">
+    <div>
+      <div class="eyebrow">CONFIGURATION · PLUGINS</div>
+      <h1 class="page-title">插件配置</h1>
+      <p class="page-desc">工作台接入的外部服务。字段按插件固定；可新增、可修改，不可删除。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn primary" disabled title="三个插件都已配置；插件清单本版固定，不能自定义新增">新增插件配置</button>
+      <button class="btn ghost" onclick="Shell.toast('已重新读取插件配置与连接状态','ok')">刷新</button>
+      <button class="btn ghost" onclick="Shell.export('插件配置')">导出 CSV</button>
+    </div>
+  </section>
+
+  <div class="notice info">
+    <span class="n-title">NOTE</span>TikTok Shop 与模型都不在本页：前者归「店铺配置」，后者归项目配置文件。
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">已接入插件<span class="sub">3 个 · 清单固定 · 每条插件只能有一条配置</span></div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge ok"><span class="dot"></span>启用 2</span>
+        <span class="badge muted">停用 1</span>
+        <span class="badge muted">已配 3/3</span>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>名称</th>
+            <th>状态</th>
+            <th>描述</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="nowrap">
+              <b>1688 开放平台</b>
+              <div class="hint mono">open.1688.com · 只读</div>
+            </td>
+            <td><span class="badge ok"><span class="dot"></span>启用</span>
+              <div class="hint">令牌有效</div></td>
+            <td>
+              搜货、看详情、查订单；只读调用，不下单、不改价。
+              <div class="hint">AppKey 8120431 · 已开通 3 个买家接口 · 调用模式：搜索 / 商品详情</div>
+            </td>
+            <td class="nowrap">
+              <button class="linkbtn" onclick="Shell.openDrawer('pl1688')">配置</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" onclick="togglePlugin('1688 开放平台', true)">停用</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="nowrap">
+              <b>达人精灵（KOLSprite）</b>
+              <div class="hint mono">快照导入 · 本地目录</div>
+            </td>
+            <td><span class="badge muted">停用</span>
+              <div class="hint">配置已保存，未启用</div></td>
+            <td>
+              导入达人快照，补齐达人维度数据。
+              <div class="hint">账号 ks_aurora · 目录 data/import/kolsprite · 字段清单 <span class="tbd" title="官方字段清单本版无文档">待补</span></div>
+            </td>
+            <td class="nowrap">
+              <button class="linkbtn" onclick="Shell.openDrawer('plKol')">配置</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" onclick="togglePlugin('达人精灵（KOLSprite）', false)">启用</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="nowrap">
+              <b>美图工作室（DesignKit）</b>
+              <div class="hint mono">出图 / 出片 · 终端命令登录</div>
+            </td>
+            <td><span class="badge ok"><span class="dot"></span>启用</span>
+              <div class="hint">已连接</div></td>
+            <td>
+              出商品图与带货视频，成品交付到素材库。
+              <div class="hint">不保存访问密钥 · 任务配额 <span class="tbd" title="平台未返回配额">待补</span></div>
+            </td>
+            <td class="nowrap">
+              <button class="linkbtn" onclick="Shell.openDrawer('plDesign')">配置</button>
+              <span class="dim">·</span>
+              <button class="linkbtn" onclick="togglePlugin('美图工作室（DesignKit）', true)">停用</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-ft">
+      <span class="hint">插件清单本版固定为三个；同一条插件只能有一条配置，不存在「两个 1688 账号各一条」。</span>
+      <span class="badge muted" style="margin-left:auto">密钥类字段导出只出打码值</span>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">配置边界</div></div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:92px minmax(0,1fr);font-size:12px">
+          <dt>可新增</dt><dd>未配置过的插件</dd>
+          <dt>可修改</dt><dd>字段值与启停状态</dd>
+          <dt>不可删</dt><dd>插件清单固定，配置不可删除</dd>
+          <dt>多账号</dt><dd>不支持，一条插件一条配置</dd>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">凭证存放</div></div>
+      <div class="card-bd">
+        <div class="hint">密钥类字段加密保存在本机库，列表与导出只出打码值。</div>
+        <div class="hr"></div>
+        <div class="kv" style="grid-template-columns:92px minmax(0,1fr);font-size:12px">
+          <dt>1688</dt><dd>应用编号 / 密钥 / 令牌</dd>
+          <dt>达人精灵</dt><dd>账号 + 本地快照目录</dd>
+          <dt>美图</dt><dd>不保存密钥（终端登录）</dd>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">故障时怎么排查</div></div>
+      <div class="card-bd">
+        <div class="hint">插件调用失败先看「系统诊断 → 事件日志」，按类型前缀 <span class="mono">plugin.</span> 过滤。</div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn sm ghost" onclick="location.href='system.html'">去系统诊断</button>
+          <button class="btn sm ghost" onclick="Shell.toast('已复制 event 类型前缀 plugin.','ok')">复制前缀</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- 1688 开放平台 -->
+<div class="drawer-mask" id="pl1688Mask" onclick="Shell.closeDrawer('pl1688')"></div>
+<aside class="drawer" id="pl1688">
+  <div class="drawer-hd">
+    <div>
+      <h3>1688 开放平台</h3>
+      <div class="hint" style="margin-top:4px">只读调用：搜货、看详情、查订单。状态 启用 · AppKey 8120431</div>
+    </div>
+    <button class="x-close" onclick="Shell.closeDrawer('pl1688')" title="关闭">×</button>
+  </div>
+  <div class="drawer-bd">
+    <div class="grid g2" style="gap:0 20px">
+      <div class="field">
+        <span class="label">应用编号（AppKey）<span class="req">*</span></span>
+        <input class="input mono" value="8120431">
+        <span class="hint">开放平台应用编号，非账号名。</span>
+      </div>
+      <div class="field">
+        <span class="label">应用密钥（AppSecret）<span class="req">*</span></span>
+        <input class="input mono" type="password" autocomplete="new-password" placeholder="已保存 · 留空表示不修改">
+        <span class="hint">密码型，列表与导出只显示打码值。</span>
+      </div>
+      <div class="field">
+        <span class="label">访问令牌（AccessToken）<span class="req">*</span></span>
+        <input class="input mono" type="password" autocomplete="new-password" placeholder="已保存 · 约 10 小时过期">
+        <span class="hint warn">剩余有效期约 8 小时 40 分；过期后靠刷新令牌自动换新。</span>
+      </div>
+      <div class="field">
+        <span class="label">刷新令牌（RefreshToken）</span>
+        <input class="input mono" type="password" autocomplete="new-password" placeholder="已保存 · 可空">
+        <span class="hint">有刷新令牌时，访问令牌过期会自动换新。</span>
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <span class="label">网关地址<span class="req">*</span></span>
+        <input class="input mono" value="https://gw.open.1688.com/openapi">
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <span class="label">已开通的买家接口</span>
+        <input class="input mono" style="font-size:11.5px" value="alibaba.product.search, alibaba.offer.get, alibaba.trade.getBuyerOrderList">
+        <span class="hint">逗号分隔；未开通的接口调用会返回权限错误，原样显示不吞错。</span>
+      </div>
+      <div class="field">
+        <span class="label">调用模式 · 搜索功能名<span class="req">*</span></span>
+        <input class="input mono" value="alibaba.product.search">
+      </div>
+      <div class="field">
+        <span class="label">调用模式 · 商品详情功能名<span class="req">*</span></span>
+        <input class="input mono" value="alibaba.offer.get">
+      </div>
+    </div>
+
+    <div class="notice info">
+      <span class="n-title">四步引导</span>
+      <div class="row tight" style="align-items:flex-start;margin-top:6px"><span class="tag">1</span><span>登录开放平台，打开应用，复制应用编号和密钥。</span></div>
+      <div class="row tight" style="align-items:flex-start"><span class="tag">2</span><span>确认已开通搜商品、看详情、查订单功能。</span></div>
+      <div class="row tight" style="align-items:flex-start"><span class="tag">3</span><span>完成授权拿到访问令牌；有刷新令牌可自动换新。</span></div>
+      <div class="row tight" style="align-items:flex-start"><span class="tag">4</span><span>回来粘贴，点保存并连接。</span></div>
+    </div>
+    <div class="hint">连接测试会真实发一次只读搜索，成功提示「连接正常，试搜返回 N 条」；失败原样显示 1688 的错误。</div>
+
+    <div class="hr"></div>
+    <div class="label" style="margin-bottom:6px">最近连接记录</div>
+    <div class="kv" style="grid-template-columns:110px minmax(0,1fr);font-size:12px">
+      <dt>上次测试</dt><dd>11-30 17:16:04 · <span class="badge ok">连接正常</span> · 试搜 3 条 · 620ms</dd>
+      <dt>令牌刷新</dt><dd>11-30 09:12:41 · 成功 · 新令牌约 10 小时有效</dd>
+      <dt>上次失败</dt><dd class="dim">11-28 21:04 · 权限不足：alibaba.trade.getBuyerOrderList 未开通</dd>
+      <dt>调用统计</dt><dd>今日 <span class="mono">18</span> 次 · 成功 18 · 失败 0</dd>
+    </div>
+  </div>
+  <div class="drawer-ft">
+    <button class="btn ghost" onclick="Shell.closeDrawer('pl1688')">取消</button>
+    <button class="btn primary" onclick="test1688()">保存并测试连接</button>
+  </div>
+</aside>
+
+<!-- 达人精灵 -->
+<div class="drawer-mask" id="plKolMask" onclick="Shell.closeDrawer('plKol')"></div>
+<aside class="drawer" id="plKol" style="width:720px">
+  <div class="drawer-hd">
+    <div>
+      <h3>达人精灵（KOLSprite）</h3>
+      <div class="hint" style="margin-top:4px">快照导入 · 当前状态 停用 · 配置已保存</div>
+    </div>
+    <button class="x-close" onclick="Shell.closeDrawer('plKol')" title="关闭">×</button>
+  </div>
+  <div class="drawer-bd">
+    <div class="field">
+      <span class="label">账号<span class="req">*</span></span>
+      <input class="input mono" value="ks_aurora">
+      <span class="hint">工具内登录账号，不是店铺账号。</span>
+    </div>
+    <div class="field">
+      <span class="label">导出快照目录<span class="req">*</span></span>
+      <input class="input mono" value="data/import/kolsprite">
+      <span class="hint">本机绝对或相对路径；导入时按目录内最新快照读。</span>
+    </div>
+    <div class="field">
+      <span class="label">工具版本</span>
+      <input class="input mono" value="4.2.1">
+      <span class="hint">可空；用于对齐快照字段，版本不符时导入会提示字段缺失。</span>
+    </div>
+    <div class="field">
+      <span class="label">授权状态</span>
+      <div class="row"><span class="badge ok">已授权</span><span class="hint">只读 · 由工具登录状态回传，最近校验 11-29 18:20</span></div>
+    </div>
+
+    <div class="hr"></div>
+    <div class="notice warn">
+      <span class="n-title">待补</span>官方字段清单本版无文档，不猜。以下字段确认后再补，不按猜测值写入配置。
+    </div>
+    <div class="kv" style="grid-template-columns:132px minmax(0,1fr);font-size:12px">
+      <dt>API 地址</dt><dd><span class="tbd" title="官方字段清单本版无文档">待补</span></dd>
+      <dt>签名方式</dt><dd><span class="tbd" title="官方字段清单本版无文档">待补</span></dd>
+      <dt>回调 / 轮询</dt><dd><span class="tbd" title="官方字段清单本版无文档">待补</span></dd>
+      <dt>快照字段映射</dt><dd><span class="tbd" title="官方字段清单本版无文档">待补</span></dd>
+    </div>
+
+    <div class="hr"></div>
+    <div class="label" style="margin-bottom:6px">导入规则</div>
+    <div class="kv" style="grid-template-columns:132px minmax(0,1fr);font-size:12px">
+      <dt>读取范围</dt><dd>目录内最新一份快照文件，按修改时间取</dd>
+      <dt>去重</dt><dd>按达人平台号合并；已有字段不覆盖人工改过的值</dd>
+      <dt>字段缺失</dt><dd>记入导入报告，不中断整批</dd>
+      <dt>输出</dt><dd>达人档案 + 快照明细，写入本机库</dd>
+    </div>
+  </div>
+  <div class="drawer-ft">
+    <button class="btn ghost" onclick="Shell.closeDrawer('plKol')">取消</button>
+    <button class="btn primary" onclick="Shell.closeDrawer('plKol');Shell.toast('达人精灵配置已保存','ok')">保存</button>
+  </div>
+</aside>
+
+<!-- 美图工作室 -->
+<div class="drawer-mask" id="plDesignMask" onclick="Shell.closeDrawer('plDesign')"></div>
+<aside class="drawer" id="plDesign" style="width:720px">
+  <div class="drawer-hd">
+    <div>
+      <h3>美图工作室（DesignKit）</h3>
+      <div class="hint" style="margin-top:4px">出图 / 出片 · 当前状态 启用 · 已连接</div>
+    </div>
+    <button class="x-close" onclick="Shell.closeDrawer('plDesign')" title="关闭">×</button>
+  </div>
+  <div class="drawer-bd">
+    <div class="field">
+      <span class="label">登录方式</span>
+      <div class="hint" style="font-size:12.5px;color:var(--ink)">终端命令登录，工作台不保存访问密钥。</div>
+      <div class="row tight" style="margin-top:6px">
+        <span class="mono" style="background:#121216;border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:11.5px">designkit login --workspace shop-ops</span>
+        <button class="linkbtn" onclick="Shell.toast('已复制登录命令','ok')">复制</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="label">连接状态</span>
+      <div class="row"><span class="badge ok"><span class="dot"></span>已连接</span><span class="hint">只读 · 最近握手 11-30 17:38</span></div>
+    </div>
+    <div class="field">
+      <span class="label">任务配额</span>
+      <div class="row"><span class="tbd" title="平台返回后才能显示">待补</span><span class="hint">平台返回后显示；本页不估。</span></div>
+    </div>
+
+    <div class="hr"></div>
+    <div class="notice warn">
+      <span class="n-title">待补</span>官方字段清单本版无文档，不猜。当前只维护登录方式与连接状态。
+    </div>
+    <div class="kv" style="grid-template-columns:132px minmax(0,1fr);font-size:12px">
+      <dt>出图接口</dt><dd><span class="tbd" title="官方字段清单本版无文档">待补</span></dd>
+      <dt>出片接口</dt><dd><span class="tbd" title="官方字段清单本版无文档">待补</span></dd>
+      <dt>成品回传</dt><dd>写入素材库 <span class="mono dim">data/media</span></dd>
+    </div>
+
+    <div class="hr"></div>
+    <div class="label" style="margin-bottom:6px">最近产出（只读）</div>
+    <div class="kv" style="grid-template-columns:132px minmax(0,1fr);font-size:12px">
+      <dt>今日出图</dt><dd><span class="mono">12</span> 张 · 成功 12 · 失败 0</dd>
+      <dt>今日出片</dt><dd><span class="mono">2</span> 条 · 成功 2 · 失败 0</dd>
+      <dt>最近交付</dt><dd>17:36:20 · <span class="mono">data/media/designkit</span></dd>
+      <dt>配额</dt><dd><span class="tbd" title="平台未返回配额">待补</span> · 未返回不估算</dd>
+    </div>
+    <div class="hint" style="margin-top:8px">登录失效后重新在终端执行上面的命令；工作台不保存访问密钥，也不在页面展示。</div>
+  </div>
+  <div class="drawer-ft">
+    <button class="btn ghost" onclick="Shell.closeDrawer('plDesign')">取消</button>
+    <button class="btn primary" onclick="Shell.closeDrawer('plDesign');Shell.toast('美图工作室配置已保存','ok')">保存</button>
+  </div>
+</aside>
+
+<script src="assets/shell.js"></script>
+<script>
+function test1688() {
+  Shell.toast('正在试搜「收纳盒」…', 'info', 900);
+  setTimeout(function () {
+    Shell.closeDrawer('pl1688');
+    Shell.toast('连接正常，试搜返回 3 条', 'ok');
+  }, 900);
+}
+
+function togglePlugin(name, isOn) {
+  if (isOn) {
+    Shell.confirm({
+      title: '停用插件 · ' + name,
+      body: '停用后相关入口会置灰，已产生的数据保留。继续？',
+      okText: '停用',
+      onOk: function () { Shell.toast(name + ' 已停用', 'warn'); }
+    });
+  } else {
+    Shell.toast(name + ' 已启用', 'ok');
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>发布工作台 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="publish">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">P5 · Content Publish（图文 / 视频）</div>
+      <h1 class="page-title">发布工作台</h1>
+      <p class="page-desc">只管图文 / 视频内容发布，不处理商品 Listing。发布计划：本地 12 项预检、平台预检（仅视频）、定时自动发布、漏发留痕、证据回读。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn" onclick="Shell.openModal('mNewPlan')">新建发布草稿</button>
+      <button class="btn ghost" onclick="Shell.export('发布计划')">导出 CSV</button>
+    </div>
+  </div>
+
+  <!-- 顶部渠道总览（替换 v0.1 沙箱警示块；警示块改在计划详情里按轨显示） -->
+  <div class="notice info" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+    <div style="min-width:250px">
+      <div style="font-size:11px;color:var(--ink-3)">当前店铺</div>
+      <div style="font-weight:700;font-size:13.5px;color:var(--ink)"><span data-store="alias"></span> · <span data-store="country"></span></div>
+    </div>
+    <div>
+      <div style="font-size:11px;color:var(--ink-3)">发布账号池</div>
+      <div><span class="badge ok"><span class="dot"></span>2 个可用</span> <span class="badge danger"><span class="dot"></span>1 个授权过期</span></div>
+    </div>
+    <div style="flex:1;min-width:280px;border-left:1px solid rgba(37,244,238,.25);padding-left:18px">
+      <b>发布即公开，不可撤回为草稿。</b><br>
+      视频：平台返回帖子编号与处理状态；图文：平台不返回结果，发完转「待核对」。
+    </div>
+  </div>
+
+  <!-- 能力缺项常驻提示（可收起） -->
+  <div class="notice warn" id="capBar">
+    <span class="n-title">平台侧不支持</span>
+    ① 无「仅自己可见」 ② 视频无 AI 生成标识字段 ③ 无付费合作披露参数。见计划详情「能力缺项」区。
+    <button class="linkbtn" style="margin-left:6px" onclick="toggleCap()" id="capToggle">收起</button>
+  </div>
+
+  <div class="stat-grid" style="margin-bottom:14px">
+    <div class="stat"><div class="stat-k">计划总数<span class="badge muted">本店</span></div><div class="stat-v">8<small>条</small></div><div class="stat-sub">视频 5 · 图文 3</div></div>
+    <div class="stat"><div class="stat-k">已发布</div><div class="stat-v">2<small>条</small></div><div class="stat-sub">远端 PUBLISH_COMPLETE / PROCESSING_COMPLETE</div></div>
+    <div class="stat"><div class="stat-k">待核对</div><div class="stat-v">1<small>条</small></div><div class="stat-sub">图文无状态接口，需人工看后台</div></div>
+    <div class="stat"><div class="stat-k">漏发</div><div class="stat-v" style="color:#FF8C9B">1<small>条</small></div><div class="stat-sub">只标记，不自动补发</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">7 天发布日历<span class="sub">按排期本地日期 · 靠标签区分平台，不把两平台并成一个数</span></div>
+      <div class="row end" style="margin-left:auto">
+        <input class="input" style="width:150px" value="2026-11-30" type="date">
+        <button class="btn sm" onclick="Shell.toast('已刷新这 7 天','ok')">看这 7 天</button>
+      </div>
+    </div>
+    <div class="card-bd">
+      <div class="grid" style="grid-template-columns:repeat(7,minmax(0,1fr));gap:8px">
+        <div style="border:1px solid var(--line-soft);border-radius:8px;padding:8px 9px;min-height:104px">
+          <div class="mono" style="font-size:10.5px;color:var(--ink-3)">11-30 周一</div>
+          <div style="margin-top:6px"><span class="badge pink">视频 17:31</span></div>
+          <div style="margin-top:5px;font-size:11px;color:var(--ink-2)">@aurora.deals<br>P-1048 已发布</div>
+        </div>
+        <div style="border:1px solid rgba(255,84,104,.35);border-radius:8px;padding:8px 9px;min-height:104px;background:rgba(255,84,104,.06)">
+          <div class="mono" style="font-size:10.5px;color:#FF8C9B">12-01 周二</div>
+          <div style="margin-top:6px"><span class="badge pink">图文 09:00</span></div>
+          <div style="margin-top:3px;font-size:11px;color:var(--ink-2)">@aurora.home.us · P-1051 待发</div>
+          <div style="margin-top:6px"><span class="badge pink">视频 13:00</span></div>
+          <div style="margin-top:3px;font-size:11px;color:var(--ink-2)">@aurora.home.us · P-1050 已授权</div>
+        </div>
+        <div style="border:1px solid var(--line-soft);border-radius:8px;padding:8px 9px;min-height:104px">
+          <div class="mono" style="font-size:10.5px;color:var(--ink-3)">12-02 周三</div>
+          <div style="margin-top:6px"><span class="badge pink">图文 09:00</span></div>
+          <div style="margin-top:5px;font-size:11px;color:var(--ink-2)">@aurora.home.us<br>P-1046 草稿</div>
+        </div>
+        <div style="border:1px dashed var(--line);border-radius:8px;padding:8px 9px;min-height:104px;display:grid;place-items:center;color:var(--ink-3);font-size:11px">空</div>
+        <div style="border:1px dashed var(--line);border-radius:8px;padding:8px 9px;min-height:104px;display:grid;place-items:center;color:var(--ink-3);font-size:11px">空</div>
+        <div style="border:1px dashed var(--line);border-radius:8px;padding:8px 9px;min-height:104px;display:grid;place-items:center;color:var(--ink-3);font-size:11px">空</div>
+        <div style="border:1px dashed var(--line);border-radius:8px;padding:8px 9px;min-height:104px;display:grid;place-items:center;color:var(--ink-3);font-size:11px">空</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">发布计划</div>
+      <div class="row end" style="margin-left:auto">
+        <select class="select" style="width:120px"><option>全部类型</option><option>视频</option><option>图文</option></select>
+        <select class="select" style="width:132px"><option>全部状态</option><option>草稿</option><option>已预检</option><option>待发</option><option>已授权</option><option>发布中</option><option>已发布</option><option>待核对</option><option>漏发</option><option>失败</option></select>
+        <select class="select" style="width:150px"><option>全部发布账号</option><option>@aurora.home.us</option><option>@aurora.deals</option><option>@aurora.old</option></select>
+        <button class="btn sm" onclick="Shell.toast('计划列表已刷新','ok')">刷新</button>
+      </div>
+    </div>
+    <div class="card-bd flush">
+      <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr>
+          <th>计划号</th><th>类型</th><th>店铺</th><th>账号</th><th>排期</th>
+          <th>本地状态</th><th>远端状态</th><th>预检</th><th>证据</th><th>操作</th>
+        </tr></thead>
+        <tbody>
+          <tr class="hl-danger">
+            <td class="mono"><span class="badge danger">漏发</span> P-1047</td>
+            <td>视频</td><td><span data-store="alias"></span></td><td>@aurora.home.us</td>
+            <td class="mono">11-30 15:00</td>
+            <td><span class="badge danger"><span class="dot"></span>漏发</span></td>
+            <td class="dim">—</td><td><span class="badge ok">12/12</span></td><td class="dim">无</td>
+            <td class="nowrap">
+              <button class="btn sm" onclick="Shell.openModal('mReplan')">重新排期并发</button>
+              <button class="linkbtn" onclick="openPlan('P-1047','视频','漏发')">查看</button>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">P-1051</td><td>图文</td><td><span data-store="alias"></span></td><td>@aurora.home.us</td>
+            <td class="mono">12-01 09:00</td>
+            <td><span class="badge warn"><span class="dot"></span>待发</span></td><td class="dim">—</td>
+            <td><span class="badge ok">12/12</span></td><td class="dim">无</td>
+            <td class="nowrap">
+              <button class="btn sm primary" onclick="openConfirm('P-1051')">确认发布</button>
+              <button class="linkbtn" onclick="openPlan('P-1051','图文','待发')">查看</button>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">P-1050</td><td>视频</td><td><span data-store="alias"></span></td><td>@aurora.home.us</td>
+            <td class="mono">12-01 13:00</td>
+            <td><span class="badge info"><span class="dot"></span>已授权</span></td><td class="dim">—</td>
+            <td><span class="badge ok">12/12 + 平台通过</span></td><td class="dim">授权于 17:02 · 版本 v3</td>
+            <td class="nowrap"><button class="linkbtn" onclick="openPlan('P-1050','视频','已授权')">查看</button></td>
+          </tr>
+          <tr>
+            <td class="mono">P-1049</td><td>图文</td><td><span data-store="alias"></span></td><td>@aurora.deals</td>
+            <td class="mono">11-30 16:40</td>
+            <td><span class="badge warn"><span class="dot"></span>待核对</span></td>
+            <td class="mono">已提交 · 1807…</td><td><span class="badge ok">12/12</span></td>
+            <td class="mono">图片帖编号</td>
+            <td class="nowrap">
+              <button class="btn sm" onclick="Shell.openModal('mBackfill')">回填人工结果</button>
+              <button class="linkbtn" onclick="openPlan('P-1049','图文','待核对')">查看</button>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">P-1048</td><td>视频</td><td><span data-store="alias"></span></td><td>@aurora.deals</td>
+            <td class="mono">11-30 17:31</td>
+            <td><span class="badge ok"><span class="dot"></span>已发布</span></td>
+            <td class="mono">PROCESSING_COMPLETE</td><td><span class="badge ok">12/12</span></td>
+            <td class="mono">视频编号</td>
+            <td class="nowrap"><button class="linkbtn" onclick="openPlan('P-1048','视频','已发布')">查看</button></td>
+          </tr>
+          <tr>
+            <td class="mono">P-1046</td><td>图文</td><td><span data-store="alias"></span></td><td>@aurora.home.us</td>
+            <td class="mono">12-02 09:00</td>
+            <td><span class="badge muted">草稿</span></td><td class="dim">—</td>
+            <td><span class="badge muted">未跑</span></td><td class="dim">无</td>
+            <td class="nowrap">
+              <button class="btn sm" onclick="Shell.toast('12 项预检已跑：通过 11，提醒 1','ok')">预检</button>
+              <button class="linkbtn" onclick="openPlan('P-1046','图文','草稿')">查看</button>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">P-1045</td><td>视频</td><td><span data-store="alias"></span></td><td>@aurora.old</td>
+            <td class="mono">11-29 13:00</td>
+            <td><span class="badge danger"><span class="dot"></span>失败</span></td>
+            <td class="mono">FAILED · 401</td><td><span class="badge ok">12/12</span></td>
+            <td class="mono">错误原文</td>
+            <td class="nowrap">
+              <button class="btn sm" onclick="Shell.openModal('mReplan')">重新排期并发</button>
+              <button class="linkbtn" onclick="openPlan('P-1045','视频','失败')">查看</button>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">P-1044</td><td>视频</td><td><span data-store="alias"></span></td><td>@aurora.home.us</td>
+            <td class="mono">11-29 09:00</td>
+            <td><span class="badge ok"><span class="dot"></span>已发布</span></td>
+            <td class="mono">PUBLISH_COMPLETE</td><td><span class="badge ok">12/12</span></td>
+            <td class="mono">视频编号</td>
+            <td class="nowrap"><button class="linkbtn" onclick="openPlan('P-1044','视频','已发布')">查看</button></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="card-ft" style="justify-content:space-between;font-size:11.5px;color:var(--ink-3)">
+        <span>本机每 30 秒扫描一次到期计划；服务没开就是漏发，不补发。</span>
+        <span>共 8 条 · 第 1/1 页</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">账号日配额<span class="sub">以平台返回为准，本地不写死 15 条</span></div></div>
+      <div class="card-bd flush">
+        <table class="tbl">
+          <thead><tr><th>平台</th><th>账号</th><th class="num">店铺配额</th><th class="num">账号配额</th><th class="num">已用</th><th class="num">剩余</th><th>来源</th></tr></thead>
+          <tbody>
+            <tr><td>TikTok</td><td>@aurora.home.us</td><td class="num">12/日</td><td class="num">3/日</td><td class="num">1</td><td class="num">2</td><td><span class="badge ok">平台返回</span></td></tr>
+            <tr><td>TikTok</td><td>@aurora.deals</td><td class="num">12/日</td><td class="num">3/日</td><td class="num">2</td><td class="num">1</td><td><span class="badge ok">平台返回</span></td></tr>
+            <tr><td>TikTok</td><td>@aurora.old</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="tbd" title="授权过期，平台不返回配额">待补</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">授权与失效规则<span class="sub">实现时必须收敛到一处判定</span></div></div>
+      <div class="card-bd">
+        <ul style="margin:0;padding-left:18px;color:var(--ink-2);font-size:12.5px;line-height:1.9">
+          <li>确认发生在<b>排期阶段</b>，不在到点那一刻；授权只对这一次排期有效。</li>
+          <li>任一变动作废授权：改文案 / 改话题 / 换素材 / 改音乐 / 改时间 / 改时区 / 换店铺 / 换发布账号 / 预检计划值变化。</li>
+          <li>失效后退回「待发」，提示 <span class="mono">内容或排期已变更，请重新确认</span>。</li>
+          <li>漏发只记录不补发；重发要重新排期 → 重新预检 → 重新确认。</li>
+        </ul>
+        <div class="hr"></div>
+        <div class="hint">图文白名单未开通时，「确认发布」置灰，只提供浏览器交接单兜底。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">错误文案口径<span class="sub">页面校验与提示按此照录</span></div></div>
+    <div class="card-bd flush">
+      <table class="tbl">
+        <thead><tr><th style="width:150px">场景</th><th>文案</th></tr></thead>
+        <tbody>
+          <tr><td>预检未过</td><td><span class="mono">发布前检查未通过</span> / 按 fix 修；不要跳过阻断</td></tr>
+          <tr><td>未确认</td><td><span class="mono">定时发布必须先确认</span> / 页面点「确认发布」并勾选已知悉；代码不替人做最终发布</td></tr>
+          <tr><td>未选店铺</td><td><span class="mono">先选店铺</span> / 发布计划必须归属一个店铺</td></tr>
+          <tr><td>授权过期</td><td><span class="mono">发布账号授权已过期</span> / 到配置管理重新授权</td></tr>
+          <tr><td>白名单未开通</td><td><span class="mono">图文发布白名单未开通</span> / 申请开通，或改用浏览器交接单</td></tr>
+          <tr><td>配额不足</td><td><span class="mono">配额不足</span> / 换账号、推到次日或降低频率；不要改本地时间绕过</td></tr>
+          <tr><td>漏发</td><td><span class="mono">漏发不补发</span> / 重新排期并发，需要重新确认</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- ============ 计划详情抽屉 ============ -->
+<div class="drawer-mask" id="dPlanMask" onclick="Shell.closeDrawer('dPlan')"></div>
+<div class="drawer" id="dPlan">
+  <div class="drawer-hd">
+    <h3>发布计划 <span id="planId">P-1051</span></h3>
+    <span class="badge warn" id="planState" style="margin-left:6px">待发</span>
+    <button class="x-close" style="margin-left:auto" onclick="Shell.closeDrawer('dPlan')">×</button>
+  </div>
+  <div class="drawer-bd">
+
+    <div id="missBlock" style="display:none" class="notice danger">
+      <b>漏发 · 服务未运行</b><br>
+      漏发不自动补发：原来的黄金时段已经过去，系统不会把计划悄悄挪到别的时间发出去。
+      <button class="btn sm" style="margin-left:8px" onclick="Shell.closeDrawer('dPlan');Shell.openModal('mReplan')">重新排期并发</button>
+    </div>
+
+    <!-- 1 归属区 -->
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">归属</div><span class="badge muted" style="margin-left:auto">换店铺或换号会作废授权</span></div>
+      <div class="card-bd">
+        <div class="kv">
+          <dt>店铺</dt><dd><span data-store="alias"></span> · <span data-store="country"></span></dd>
+          <dt>发布账号</dt><dd>@aurora.home.us <span class="badge ok">已授权</span></dd>
+          <dt>创作者授权</dt><dd>与店铺侧应用密钥是两套凭据，不可混用</dd>
+          <dt>排期</dt><dd>2026-12-01 09:00（美国太平洋时间）· 北京时间 12-02 01:00</dd>
+          <dt>授权</dt><dd>授权于 17:02 · 版本 v3 <span class="badge muted">只对本次排期有效</span></dd>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 预检区 -->
+    <div class="card">
+      <div class="card-hd"><div class="card-title">预检</div>
+        <div class="row end" style="margin-left:auto">
+          <button class="btn sm" onclick="Shell.toast('12 项预检已跑：通过 12，提醒 0','ok')">跑 12 项预检</button>
+          <button class="btn sm ghost" onclick="Shell.toast('平台预检已提交，结果稍后回写','ok')">重跑平台预检</button>
+        </div>
+      </div>
+      <div class="card-bd">
+        <div class="notice ok" style="margin-bottom:8px">12 项通过（待确认项单独标注，不算阻断）</div>
+        <table class="tbl">
+          <thead><tr><th style="width:28px">#</th><th>检查项</th><th style="width:64px">结果</th><th>计划值</th><th>修法</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">1</td><td>账号可用</td><td><span class="badge ok">通过</span></td><td>@aurora.home.us 已授权</td><td class="dim">—</td></tr>
+            <tr><td class="mono">2</td><td>店铺归属</td><td><span class="badge ok">通过</span></td><td><span data-store="alias"></span></td><td class="dim">—</td></tr>
+            <tr><td class="mono">3</td><td>媒体存在</td><td><span class="badge ok">通过</span></td><td>4 张图 · 校验值一致</td><td class="dim">—</td></tr>
+            <tr><td class="mono">4</td><td>媒体格式</td><td><span class="badge ok">通过</span></td><td>JPG / PNG / WEBP</td><td class="dim">—</td></tr>
+            <tr><td class="mono">5</td><td>文案非空且不超长</td><td><span class="badge ok">通过</span></td><td>图文标题 ≤5000 · 实际 412 字</td><td class="dim">—</td></tr>
+            <tr><td class="mono">6</td><td>话题数量</td><td><span class="badge warn">提醒</span></td><td>4 个（建议 3–5）</td><td class="dim">不阻断</td></tr>
+            <tr><td class="mono">7</td><td>音乐已确认</td><td><span class="badge ok">通过</span></td><td>无（图文不适用）</td><td class="dim">—</td></tr>
+            <tr><td class="mono">8</td><td>商业披露</td><td><span class="badge warn">提醒</span></td><td>无 · 真实链路不传披露参数</td><td>需到平台后台补标</td></tr>
+            <tr><td class="mono">9</td><td>AI 标签</td><td><span class="badge ok">通过</span></td><td>is_ai_generated=true（图文可传）</td><td class="dim">—</td></tr>
+            <tr><td class="mono">10</td><td>排期在未来</td><td><span class="badge ok">通过</span></td><td>12-01 09:00 PT</td><td class="dim">—</td></tr>
+            <tr><td class="mono">11</td><td>配额未超</td><td><span class="badge ok">通过</span></td><td>本日已用 1 / 3</td><td class="dim">—</td></tr>
+            <tr><td class="mono">12</td><td>同账号同素材未重复</td><td><span class="badge ok">通过</span></td><td>素材哈希首次出现</td><td class="dim">—</td></tr>
+          </tbody>
+        </table>
+        <div class="notice info" style="margin-top:10px">
+          <b>平台预检：图文无平台预检</b>，仅本地 12 项 + 人工核对。视频计划才有第二道闸（返回 SUCCESS 才允许确认，结果有有效期，过期必须重跑）。
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 能力缺项 -->
+    <div class="card">
+      <div class="card-hd"><div class="card-title">能力缺项<span class="sub">平台侧不支持，不许隐藏</span></div></div>
+      <div class="card-bd flush">
+        <table class="tbl">
+          <thead><tr><th style="width:28px">#</th><th>缺什么</th><th>后果</th><th>本版处理</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">1</td><td>无隐私级别参数</td><td>发出去即公开，无「仅自己可见」兜底，撤不回草稿</td><td>确认弹窗强制勾选；本区常驻提示</td></tr>
+            <tr><td class="mono">2</td><td>视频无 AI 生成标识字段</td><td>AI 素材无法通过平台字段披露（图文有，视频没有）</td><td>写进标题文案；预检第 9 项提示</td></tr>
+            <tr><td class="mono">3</td><td>无付费合作披露参数</td><td>商业合作无法通过接口标注</td><td>本地留痕；提示到平台后台补标</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4 证据 -->
+    <div class="card">
+      <div class="card-hd"><div class="card-title">证据</div><span class="badge info" style="margin-left:auto">回读自平台</span></div>
+      <div class="card-bd">
+        <div class="kv">
+          <dt>用哪条轨</dt><dd>真实发布（创作者授权 + 平台接口）</dd>
+          <dt>simulated</dt><dd class="mono">false</dd>
+          <dt>平台帖子编号</dt><dd class="mono">1807…（图文为图片帖编号）</dd>
+          <dt>平台状态</dt><dd class="mono">—（图文不返回）</dd>
+          <dt>发布时刻</dt><dd class="mono">2026-12-01 09:00:04 PT</dd>
+          <dt>证据文件</dt><dd class="mono">data/evidence/P-1051.json</dd>
+        </div>
+        <div class="notice warn" style="margin-top:10px">
+          图文接口返回成功只记「待核对」，人工去后台确认公开可见后才置「已发布」。接口成功 ≠ 平台已公开。
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="drawer-ft">
+    <button class="btn ghost" onclick="Shell.closeDrawer('dPlan')">关闭</button>
+    <button class="btn" onclick="Shell.toast('已生成浏览器交接单，停在待人工确认','ok')">生成浏览器交接单</button>
+    <button class="btn primary" onclick="Shell.closeDrawer('dPlan');openConfirm(document.getElementById('planId').textContent)">确认发布</button>
+  </div>
+</div>
+
+<!-- ============ 确认定时发布 ============ -->
+<div class="mask" id="mConfirm">
+  <div class="modal">
+    <div class="modal-hd"><h3>确认定时发布</h3><button class="x-close" onclick="Shell.closeModal('mConfirm')">×</button></div>
+    <div class="modal-bd">
+      <div class="kv" style="grid-template-columns:96px minmax(0,1fr);margin-bottom:14px">
+        <dt>店铺</dt><dd><span data-store="alias"></span> · <span data-store="country"></span></dd>
+        <dt>发布账号</dt><dd>@aurora.home.us</dd>
+        <dt>发布时间</dt><dd>2026-12-01 09:00（美国太平洋时间）· 北京时间 12-02 01:00</dd>
+        <dt>内容摘要</dt><dd>图文 · 4 张（首张为封面）· 「Bring order to a 42-inch closet in one afternoon…」· 商品：折叠收纳箱</dd>
+      </div>
+      <label class="check" style="border:1px solid #5A2330;background:rgba(255,84,104,.07);border-radius:7px;padding:11px 12px">
+        <input type="checkbox" id="ackBox" onchange="syncAck()">
+        <span>我已知悉：发布后内容立即公开可见，平台不提供"仅自己可见"，也不能撤回为草稿。</span>
+      </label>
+      <div class="hint" style="margin-top:9px" id="ackHint">未勾选时「确认并定时」不可点。确认后改动内容或时间会作废这次授权。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mConfirm')">取消</button>
+      <button class="btn primary" id="ackOk" disabled onclick="doConfirm()">确认并定时</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 新建发布草稿 ============ -->
+<div class="mask" id="mNewPlan">
+  <div class="modal" style="width:720px">
+    <div class="modal-hd"><h3>新建发布草稿</h3><button class="x-close" onclick="Shell.closeModal('mNewPlan')">×</button></div>
+    <div class="modal-bd">
+      <div class="hint" style="margin-bottom:12px">只建草稿；预检通过且人工确认后才会定时发布。</div>
+      <div class="grid g2" style="gap:0 16px">
+        <div class="field"><span class="label">内容类型<span class="req">*</span></span>
+          <select class="select"><option>视频</option><option>图文</option></select></div>
+        <div class="field"><span class="label">来源<span class="req">*</span></span>
+          <select class="select"><option>视频生产单</option><option>美图图组</option><option>手工上传</option></select></div>
+        <div class="field"><span class="label">店铺</span>
+          <input class="input" value="" data-store="alias-country" readonly></div>
+        <div class="field"><span class="label">发布账号<span class="req">*</span></span>
+          <select class="select"><option>@aurora.home.us（已授权）</option><option>@aurora.deals（已授权）</option><option>@aurora.old（已过期，不可选）</option></select></div>
+        <div class="field" style="grid-column:1/-1"><span class="label">媒体<span class="req">*</span></span>
+          <input class="input" placeholder="项目内相对路径；图文多选，首张为封面"><span class="hint">媒体必须是本机真实文件；建完先跑 12 项预检。</span></div>
+        <div class="field"><span class="label">排期时间<span class="req">*</span></span><input class="input" type="datetime-local" value="2026-12-01T09:00"></div>
+        <div class="field"><span class="label">目标时区</span><select class="select"><option>美国太平洋时间（PT）</option><option>美国东部时间（ET）</option></select></div>
+        <div class="field" style="grid-column:1/-1"><span class="label">英文文案<span class="req">*</span></span><textarea class="textarea" placeholder="视频标题 ≤2200；图文标题 ≤5000">Bring order to a 42-inch closet in one afternoon. #closetorganizer #smallspace</textarea></div>
+        <div class="field"><span class="label">话题（3–5 个）</span><input class="input" value="closetorganizer, smallspace, storagehack, homeorganization"></div>
+        <div class="field"><span class="label">音乐</span><select class="select"><option>无</option><option>自动</option><option>原创</option><option>指定曲目（从平台曲库选）</option></select></div>
+        <div class="field"><span class="label">商业披露</span><select class="select"><option>无</option><option>付费合作（平台暂不支持标注）</option></select></div>
+        <div class="field"><span class="label">AI 标签<span class="req">*</span></span><select class="select"><option>继承素材事实（AI 生成）</option><option>非 AI 生成</option></select><span class="hint warn">视频真实链路无此字段，只能写进文案；图文可传。</span></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mNewPlan')">取消</button>
+      <button class="btn primary" onclick="Shell.closeModal('mNewPlan');Shell.toast('已建草稿 P-1052；先跑 12 项预检','ok')">建草稿（不发布）</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 漏发重新排期 ============ -->
+<div class="mask" id="mReplan">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd"><h3>重新排期并发</h3><button class="x-close" onclick="Shell.closeModal('mReplan')">×</button></div>
+    <div class="modal-bd">
+      <div class="notice danger" style="margin-bottom:14px">漏发不补发：原来的黄金时段已经过去，系统不会把计划悄悄挪到别的时间发出去。</div>
+      <div class="field"><span class="label">新的排期时间<span class="req">*</span></span><input class="input" type="datetime-local" value="2026-12-01T13:00"></div>
+      <div class="field"><span class="label">目标时区</span><select class="select"><option>美国太平洋时间（PT）</option><option>美国东部时间（ET）</option></select></div>
+      <div class="hint">流程：重选时间 → 重新预检 → 重新确认 → 再进入定时。缺一步不生效。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mReplan')">取消</button>
+      <button class="btn primary" onclick="Shell.closeModal('mReplan');Shell.toast('已改排期：需重新跑预检并重新确认','warn')">改排期并重跑预检</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 回填人工结果 ============ -->
+<div class="mask" id="mBackfill">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd"><h3>回填人工结果</h3><button class="x-close" onclick="Shell.closeModal('mBackfill')">×</button></div>
+    <div class="modal-bd">
+      <div class="hint" style="margin-bottom:12px">只填表，不点最终发布；人工发完回填帖子地址与截图后才变已发布。</div>
+      <div class="field"><span class="label">人工发布后的帖子 URL / ID<span class="req">*</span></span><input class="input" placeholder="https://www.tiktok.com/@aurora.home.us/photo/…"></div>
+      <div class="field"><span class="label">截图路径</span><input class="input" placeholder="项目内相对路径，可选，但要留证"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mBackfill')">取消</button>
+      <button class="btn primary" onclick="Shell.closeModal('mBackfill');Shell.toast('人工回填已保存；不是 API 代发','ok')">回填人工结果</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+<script>
+function toggleCap(){
+  var bar = document.getElementById('capBar');
+  var btn = document.getElementById('capToggle');
+  var hidden = bar.getAttribute('data-hidden') === '1';
+  bar.querySelector('.n-title').nextSibling.textContent = hidden ? ' ① 无「仅自己可见」 ② 视频无 AI 生成标识字段 ③ 无付费合作披露参数。见计划详情「能力缺项」区。' : ' 已收起。平台三条能力缺项仍在计划详情里列出。';
+  bar.setAttribute('data-hidden', hidden ? '0' : '1');
+  btn.textContent = hidden ? '收起' : '展开';
+}
+function openPlan(id, type, state){
+  document.getElementById('planId').textContent = id;
+  var st = document.getElementById('planState');
+  st.textContent = state;
+  st.className = 'badge ' + (state === '漏发' || state === '失败' ? 'danger' : state === '已发布' ? 'ok' : state === '已授权' ? 'info' : 'warn');
+  document.getElementById('missBlock').style.display = (state === '漏发') ? 'block' : 'none';
+  Shell.openDrawer('dPlan');
+}
+function openConfirm(id){
+  document.getElementById('ackBox').checked = false;
+  syncAck();
+  Shell.openModal('mConfirm');
+}
+function syncAck(){
+  var ok = document.getElementById('ackBox').checked;
+  document.getElementById('ackOk').disabled = !ok;
+  document.getElementById('ackHint').textContent = ok
+    ? '已勾选。确认后改动内容或时间会作废这次授权。'
+    : '请先勾选已知悉，否则无法确认。';
+}
+function doConfirm(){
+  Shell.closeModal('mConfirm');
+  Shell.toast('已授权定时发布：2026-12-01 09:00（PT）。改动内容或时间会作废这次授权。','ok');
+  var t = document.querySelector('tr td.mono');
+  if (t) t.insertAdjacentHTML('afterbegin', '');
+}
+</script>
+</body>
+</html>

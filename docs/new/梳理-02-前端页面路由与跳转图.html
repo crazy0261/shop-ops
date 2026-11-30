@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>前端页面路由与跳转关联图 · 电商工作台</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --card:#ffffff; --ink:#1f2430; --muted:#6b7280; --line:#e3e7ee;
+    --blue:#2563eb; --green:#059669; --amber:#d97706; --purple:#7c3aed; --gray:#94a3b8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:28px 32px 48px;background:var(--bg);color:var(--ink);
+    font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  h1{font-size:22px;font-weight:600;margin:0 0 6px}
+  h2{font-size:16px;font-weight:600;margin:28px 0 12px}
+  p.sub{margin:0 0 20px;color:var(--muted)}
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 8px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:120px}
+  .stat b{display:block;font-size:22px;font-weight:600;line-height:1.2}
+  .stat span{font-size:12px;color:var(--muted)}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+  button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;
+    padding:6px 12px;font-size:13px;cursor:pointer}
+  button.on{background:#e8eefc;border-color:#b9cdfb;color:#1d4ed8}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0 14px}
+  .legend i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+  .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  svg{width:100%;height:auto;display:block}
+  .node rect{stroke-width:1;cursor:pointer;transition:stroke-width .12s}
+  .node text{font-size:11.5px;pointer-events:none;dominant-baseline:central}
+  .node.active rect{stroke-width:2.5}
+  .node:hover rect{stroke-width:2}
+  .edge{fill:none;stroke-width:1.1;transition:opacity .12s}
+  .lbl{font-size:10px;fill:#4b5563;pointer-events:none}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;background:#fafbfc;position:sticky;top:0}
+  tr:hover td{background:#f4f7ff}
+  .scroll{max-height:760px;overflow:auto}
+  .route-row{cursor:pointer}
+  .tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;border:1px solid}
+  .t-main{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+  .t-sub{background:#f5f3ff;border-color:#ddd6fe;color:#6d28d9}
+  .t-redir{background:#fff7ed;border-color:#fed7aa;color:#b45309}
+  .t-entry{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+  .t-deprecated{background:#f3f4f6;border-color:#d1d5db;color:#4b5563}
+  code{font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#374151}
+  .mono{font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  #detail{font-size:12.5px;line-height:1.7;color:#374151;min-height:38px}
+  #detail b{color:var(--ink)}
+  .k-nav{color:#64748b}.k-page{color:var(--blue)}.k-back{color:var(--green)}
+  .k-redirect{color:var(--amber)}.k-self{color:var(--purple)}
+</style>
+</head>
+<body>
+
+<h1>前端页面路由与跳转关联图</h1>
+<p class="sub">电商工作台 · 本机静态多页前端。数据取自 <code>app/web/pages/*.html</code>、<code>app/web/*.js</code> 与 <code>mock-data.js</code> 的逐行扫描；只统计页面级跳转，不含接口请求、资源加载、外链与锚点。生成时间 2026-11-30。</p>
+
+<div class="stats" id="stats"></div>
+
+<div class="bar" id="filters"></div>
+<div class="legend">
+  <span><i style="border-color:#94a3b8;border-top-style:dashed"></i>全局导航（顶栏 11 + 左栏 6 组，所有页面通用）</span>
+  <span><i style="border-color:#2563eb"></i>页内业务跳转</span>
+  <span><i style="border-color:#059669"></i>返回 / 回退</span>
+  <span><i style="border-color:#d97706;border-top-style:dashed"></i>重定向壳</span>
+  <span><i style="border-color:#7c3aed;border-top-style:dotted"></i>页内自跳转（切工作区）</span>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <b style="font-size:14px">跳转关联图</b>
+      <span class="note" style="margin:0">悬停节点或右侧清单行可高亮其出入边；点击可固定</span>
+    </div>
+    <div id="detail">把鼠标移到节点上，查看该路由的跳转明细。</div>
+    <svg id="graph" viewBox="0 0 830 760" role="img" aria-label="页面路由跳转关系图"></svg>
+  </div>
+
+  <div class="card">
+    <b style="font-size:14px">① 当前所有路由（26 条）</b>
+    <div class="note" style="margin-bottom:8px">首页 <code>/</code> + 25 个页面文件。点击行可定位图中节点。</div>
+    <div class="scroll">
+      <table id="routes"><thead><tr><th>#</th><th>路由</th><th>页面</th><th>类型</th><th>导航</th><th>专属出边</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</div>
+
+<h2>② 跳转关联明细</h2>
+<div class="card">
+  <div class="scroll" style="max-height:560px">
+    <table id="edges"><thead><tr><th style="width:170px">源 → 目标</th><th style="width:92px">类型</th><th>触发 / 参数</th><th style="width:230px">代码位置</th></tr></thead><tbody></tbody></table>
+  </div>
+  <p class="note">全局导航为所有页面共享的壳，不逐页重复画 26 次；图中用一个「全局导航」节点表示，清单里以「导航」列标注。外链 TikTok 商城单独列出，不计入本地路由。导出/下载类 <code>window.location.href = body.data.url</code> 指向接口或文件，不属于页面路由，已排除。</p>
+</div>
+
+<h2>③ 口径与发现</h2>
+<div class="card" style="font-size:13px;line-height:1.9">
+  <div>· 本地路由 <b>26</b> 条：首页 1 + 页面文件 25。全局导航内部入口去重 <b>14</b> 条（顶栏 11 项含 1 外链、左栏 6 组），另有 <b>1</b> 个外链 <code>https://shop.tiktok.com/us</code>。</div>
+  <div>· <b>11</b> 条路由未挂导航：6 个重定向壳 + 5 个二级页（上架编辑 / 商品编辑 / 商品详情 / 图文工作台 / 视频工作台）。<b>选品台已于 2026-11-30 补进左栏导航</b>，不再是孤岛。</div>
+  <div>· <b>6</b> 个重定向壳只保留旧深链，打开即 <code>meta refresh</code> + <code>location.replace</code> 跳到合并后的页面；<b>2</b> 个合并弃用页（图文工作台 / 视频工作台）仍可从商品档案与首页生产线进入。</div>
+  <div>· <b>选品台</b> 原有 0 入边、只能靠任务卡 / SOP 文档深链手工打开；现已补 <b>3 条真实路由跳转</b>：左栏「选品定价」(<code>nav.js</code>)、1688 货源接入页「去选品定价」(<code>货源接入.html</code>)、上架台预检「回选品定价」(<code>上架台.js</code>，价格类缺项时出现)。出边仍为「去上架台」。</div>
+  <div>· 参数携带：<code>id</code> / <code>product_id</code> 用于详情编辑，<code>ws</code> / <code>workspace_id</code> 用于演示工作区；<code>history.replaceState</code> 属地址栏改写，不产生页面跳转。</div>
+  <div>· 主干链路可走通：<code>/</code> → 商品档案 → 商品编辑 / 图文 / 美图 / 视频 → 发布工作台 ↔ 资金台账 ↔ 经营日报；选品链 <code>货源接入 → 选品台 → 上架台 → 上架编辑 → 产品发布队列 → 商品档案</code> 现可全程点击到达。</div>
+</div>
+
+<script>
+const R = [
+  {id:'nav', path:'（全局壳）', title:'全局导航', type:'nav', col:0},
+  {id:'/', path:'/', title:'运营总览', type:'entry', col:0, nav:true},
+  {id:'ext', path:'https://shop.tiktok.com/us', title:'TikTok 商城（外链）', type:'ext', col:0},
+
+  {id:'商品档案', path:'/pages/商品档案.html', title:'商品档案', type:'main', col:1, nav:true},
+  {id:'货源接入', path:'/pages/货源接入.html', title:'1688 选品台', type:'main', col:1, nav:true},
+  {id:'产品发布队列', path:'/pages/产品发布队列.html', title:'产品发布队列', type:'main', col:1, nav:true},
+  {id:'上架台', path:'/pages/上架台.html', title:'TikTok 上架', type:'main', col:1, nav:true},
+  {id:'Instagram参考库', path:'/pages/Instagram参考库.html', title:'ins 采集台 · 素材库', type:'main', col:1, nav:true},
+  {id:'TikTok采集台', path:'/pages/TikTok采集台.html', title:'TikTok 采集台 · 素材库', type:'main', col:1, nav:true},
+  {id:'美图工作室', path:'/pages/美图工作室.html', title:'美图工作室', type:'main', col:1, nav:true},
+  {id:'发布工作台', path:'/pages/发布工作台.html', title:'发布工作台', type:'main', col:1, nav:true},
+  {id:'任务中心', path:'/pages/任务中心.html', title:'任务中心', type:'main', col:1, nav:true},
+  {id:'资金台账', path:'/pages/资金台账.html', title:'资金台账', type:'main', col:1, nav:true},
+  {id:'经营日报', path:'/pages/经营日报.html', title:'经营日报', type:'main', col:1, nav:true},
+  {id:'系统', path:'/pages/系统.html', title:'系统诊断', type:'main', col:1, nav:true},
+  {id:'模型台', path:'/pages/模型台.html', title:'模型台', type:'main', col:1, nav:true},
+
+  {id:'上架编辑', path:'/pages/上架编辑.html', title:'编辑 Listing', type:'sub', col:2},
+  {id:'商品编辑', path:'/pages/商品编辑.html', title:'编辑商品', type:'sub', col:2},
+  {id:'商品详情', path:'/pages/商品详情.html', title:'商品详情', type:'sub', col:2},
+  {id:'图文工作台', path:'/pages/图文工作台.html', title:'商品图片工作台（已并入）', type:'deprecated', col:2},
+  {id:'视频工作台', path:'/pages/视频工作台.html', title:'视频生产线（已并入）', type:'deprecated', col:2},
+  {id:'选品台', path:'/pages/选品台.html', title:'选品定价', type:'sub', col:2, nav:true},
+
+  {id:'TikTok素材库', path:'/pages/TikTok素材库.html', title:'TikTok 素材库（旧）', type:'redirect', col:3},
+  {id:'ins素材库', path:'/pages/ins素材库.html', title:'ins 素材库（旧）', type:'redirect', col:3},
+  {id:'上架队列', path:'/pages/上架队列.html', title:'上架队列（旧名）', type:'redirect', col:3},
+  {id:'发布队列', path:'/pages/发布队列.html', title:'发布队列（旧名）', type:'redirect', col:3},
+  {id:'爆款图文库', path:'/pages/爆款图文库.html', title:'爆款图文库（旧）', type:'redirect', col:3},
+  {id:'爆款视频库', path:'/pages/爆款视频库.html', title:'爆款视频库（旧）', type:'redirect', col:3}
+];
+
+const NAV_TARGETS = ['/', '商品档案','货源接入','选品台','产品发布队列','上架台','Instagram参考库','TikTok采集台','美图工作室','发布工作台','任务中心','资金台账','经营日报','系统','模型台'];
+
+const E = [
+  ['/', '商品档案','page','打开商品档案 / 能力矩阵 02 / 下一步待办','index.html:37；系统总览.js:49,330'],
+  ['/', '货源接入','page','进入 1688 选品台 / 能力矩阵 01','index.html:33；系统总览.js:36'],
+  ['/', '产品发布队列','page','能力矩阵 03 / 下一步「确认待发排期」','系统总览.js:61,331'],
+  ['/', 'TikTok采集台','page','能力矩阵 04·05 / 去待判定','系统总览.js:73,85,475'],
+  ['/', '美图工作室','page','能力矩阵 06','系统总览.js:97'],
+  ['/', '发布工作台','page','发布台 / 发布日历 / 能力矩阵 07 / 下一步','index.html:78,156；系统总览.js:109,328,346'],
+  ['/', '任务中心','page','任务中心 / 全部任务 / 能力矩阵 08','index.html:129,136；系统总览.js:121'],
+  ['/', '经营日报','page','能力矩阵 09','系统总览.js:133'],
+  ['/', '系统','page','系统诊断 / 连接器与系统 / 生产线步骤','index.html:38,182；mock-data.js'],
+  ['/', '图文工作台','page','生产线步骤（快照 href）','系统总览.js:400；mock-data.js'],
+  ['/', '视频工作台','page','生产线步骤（快照 href）','系统总览.js:400；mock-data.js'],
+
+  ['商品档案','商品编辑','page','商品名 / 编辑图标 / 整行点击（?id=）','商品档案.js:389,480,580'],
+  ['商品档案','商品详情','page','旧详情页（?id=）','商品档案.js:1120'],
+  ['商品档案','图文工作台','page','去图片工作台（?product_id=）','商品档案.js:1065'],
+  ['商品档案','美图工作室','page','选这个商品做套图/视频（?product_id=）','商品档案.js:1066'],
+  ['商品档案','视频工作台','page','去视频工作台（?product_id=）','商品档案.js:1067'],
+  ['商品档案','系统','page','去连接器（平台镜像空态）','商品档案.js:803'],
+  ['商品编辑','商品档案','back','返回商品档案（4 处）','商品编辑.html:19,29,60,75'],
+  ['商品详情','商品档案','back','返回列表','商品详情.html:25'],
+  ['产品发布队列','商品档案','page','去商品档案 / 看档案（live 行）','产品发布队列.html:73；产品发布队列.js:17,43'],
+  ['上架台','上架编辑','page','生成草稿 / 打开编辑（?ws=&id=）','上架台.js:257,337'],
+  ['上架编辑','产品发布队列','back','返回产品发布队列（from=queue）','上架编辑.js:394,358'],
+  ['上架编辑','上架台','back','返回上架台','上架编辑.js:395,358'],
+  ['货源接入','选品台','page','去选品定价（?ws=g2demo）【新补】','货源接入.html:44'],
+  ['上架台','选品台','page','预检价格缺项→回选品定价（?ws=）【新补】','上架台.js:174'],
+  ['选品台','上架台','page','去上架台（?ws=&product_id=）','选品台.js:262'],
+  ['选品台','选品台','self','提示条相对链接 ?ws=g2demo','选品台.js:49'],
+  ['上架台','上架台','self','提示条相对链接 ?ws=g2demo','上架台.js:37'],
+  ['货源接入','上架编辑','page','转档成功后 700ms 跳转（?id=）','货源接入.js:1661'],
+  ['美图工作室','商品档案','page','去补档 / 去商品档案（3 处）','美图工作室.js:832,1469,2230'],
+  ['图文工作台','美图工作室','page','本页已并入（合并提示）','图文工作台.html:18'],
+  ['视频工作台','美图工作室','page','本页已并入（合并提示）','视频工作台.html:21'],
+  ['视频工作台','TikTok采集台','page','← TikTok 素材库（#library）','视频工作台.html:79'],
+  ['视频工作台','发布工作台','page','去发布工作台 →','视频工作台.html:79'],
+  ['发布工作台','视频工作台','back','← 视频生产线','发布工作台.html:115'],
+  ['发布工作台','资金台账','page','资金台账 →','发布工作台.html:115'],
+  ['资金台账','发布工作台','back','← 发布工作台（W9）','资金台账.html:28,153'],
+  ['资金台账','经营日报','page','→ 经营日报（W11）','资金台账.html:30,154'],
+  ['经营日报','发布工作台','page','发布工作台 / → 发布工作台（W9）','经营日报.html:28,116'],
+  ['经营日报','资金台账','back','← 资金台账（W10）','经营日报.html:29,115'],
+  ['TikTok采集台','爆款视频库','page','看案例 / cases 切换','TikTok采集台.js:718,1309'],
+  ['ins素材库','Instagram参考库','page','去采集台抓一批','ins素材库.js:135'],
+  ['TikTok素材库','TikTok采集台','redirect','meta refresh + location.replace（#library）','TikTok素材库.html:9,17'],
+  ['ins素材库','Instagram参考库','redirect','meta refresh + location.replace（#samples）','ins素材库.html:9,17'],
+  ['上架队列','产品发布队列','redirect','旧名重定向','上架队列.html:9,16'],
+  ['发布队列','产品发布队列','redirect','旧名重定向','发布队列.html:9,16'],
+  ['爆款图文库','Instagram参考库','redirect','已并入 ins 采集台','爆款图文库.html:9,17'],
+  ['爆款视频库','TikTok采集台','redirect','已并入 TikTok 采集台','爆款视频库.html:9,17']
+];
+
+NAV_TARGETS.forEach(t => E.push(['nav', t, 'nav', '顶栏 / 左栏统一入口（所有页面通用）', 'nav.js:9-85']));
+E.push(['nav','ext','nav','外链，新窗口打开，不计本地路由','nav.js:12']);
+
+const MAP = {}; R.forEach(r => MAP[r.id] = r);
+const COL = {0:{x:26,w:132},1:{x:206,w:162},2:{x:424,w:162},3:{x:640,w:158}};
+const H = 36;
+function layout(){
+  const cnt = {0:0,1:0,2:0,3:0};
+  R.forEach(r=>{
+    const c = COL[r.col], i = cnt[r.col]++;
+    if(r.col===0){ r.x=c.x; r.y=[40,132,214][i] || (240+i*50); }
+    else if(r.col===1){ r.x=c.x; r.y=44+i*52; }
+    else { r.x=c.x; r.y=88+i*104; }
+    r.w=c.w;
+  });
+}
+layout();
+
+const COLOR = {nav:'#94a3b8',page:'#2563eb',back:'#059669',redirect:'#d97706',self:'#7c3aed'};
+const FILL = {nav:'#ecfdf5',entry:'#ecfdf5',ext:'#f3f4f6',main:'#eff6ff',sub:'#f5f3ff',deprecated:'#f3f4f6',redirect:'#fff7ed'};
+const STROKE= {nav:'#10b981',entry:'#10b981',ext:'#9ca3af',main:'#3b82f6',sub:'#8b5cf6',deprecated:'#9ca3af',redirect:'#f59e0b'};
+const TYPE_LABEL = {nav:'全局导航',page:'业务跳转',back:'返回/回退',redirect:'重定向',self:'页内自跳'};
+const OPACITY = {nav:.16,page:.5,back:.5,redirect:.6,self:.6};
+
+function pathFor(s,t){
+  const sx=s.x+s.w, sy=s.y+H/2, tx=t.x, ty=t.y+H/2;
+  if(s.id===t.id){
+    const cx=s.x+s.w/2;
+    return `M ${s.x+s.w-24} ${s.y} C ${s.x+s.w+6} ${s.y-34}, ${s.x+18} ${s.y-34}, ${cx} ${s.y}`;
+  }
+  const bend = Math.max(28, Math.min(90, (tx-sx)/2));
+  return `M ${sx} ${sy} C ${sx+bend} ${sy}, ${tx-bend} ${ty}, ${tx} ${ty}`;
+}
+
+let svg = `<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+E.forEach((e,i)=>{
+  const s=MAP[e[0]], t=MAP[e[1]], k=e[2];
+  if(!s||!t) return;
+  const dash = k==='nav'?'4 4':k==='redirect'?'5 3':k==='self'?'2 3':'';
+  svg += `<path class="edge k-${k}" data-i="${i}" data-s="${s.id}" data-t="${t.id}" d="${pathFor(s,t)}" stroke="${COLOR[k]}" stroke-width="1.1" opacity="${OPACITY[k]}" ${dash?`stroke-dasharray="${dash}"`:''} marker-end="url(#ar)"/>`;
+});
+R.forEach(r=>{
+  const label = r.title.length>13 ? r.title.slice(0,12)+'…' : r.title;
+  svg += `<g class="node" data-id="${r.id}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${H}" rx="7" fill="${FILL[r.type]}" stroke="${STROKE[r.type]}"/><text x="${r.x+9}" y="${r.y+H/2}" fill="#1f2430">${label}</text></g>`;
+});
+svg += `<text class="lbl" x="26" y="722">列 0 · 入口 / 全局壳</text><text class="lbl" x="206" y="722">列 1 · 挂导航主页面（13）</text><text class="lbl" x="424" y="722">列 2 · 未挂导航二级页（6）</text><text class="lbl" x="640" y="722">列 3 · 重定向壳（6）</text>`;
+document.getElementById('graph').innerHTML = svg;
+
+const local = R.filter(r=>r.type!=='nav'&&r.type!=='ext');
+const navCount = R.filter(r=>r.nav).length;
+const redir = R.filter(r=>r.type==='redirect').length;
+const pageEdges = E.filter(e=>e[2]!=='nav').length;
+document.getElementById('stats').innerHTML = [
+  [local.length,'本地路由'],[navCount,'挂全局导航'],[local.length-navCount,'未挂导航'],
+  [redir,'重定向壳'],[pageEdges,'页内跳转边'],[E.length,'含导航总边数']
+].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+
+const kinds = ['nav','page','back','redirect','self'];
+let active = {nav:true,page:true,back:true,redirect:true,self:true};
+let pinned = null;
+document.getElementById('filters').innerHTML = kinds.map(k=>`<button data-k="${k}" class="on">${TYPE_LABEL[k]}</button>`).join('') + `<button id="reset" style="margin-left:8px">重置高亮</button>`;
+document.querySelectorAll('#filters button[data-k]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.k; active[k]=!active[k]; b.classList.toggle('on',active[k]); apply();
+}));
+document.getElementById('reset').addEventListener('click',()=>{pinned=null;apply();});
+
+function apply(){
+  document.querySelectorAll('.edge').forEach(el=>{
+    const k=[...el.classList].find(c=>c.startsWith('k-')).slice(2);
+    const visible=active[k];
+    let op=visible?OPACITY[k]:0;
+    let w=1.1;
+    if(pinned && (el.dataset.s===pinned||el.dataset.t===pinned)){ op=visible?.95:0; w=2; }
+    else if(pinned){ op=visible?.05:0; }
+    el.style.opacity=op; el.style.strokeWidth=w;
+  });
+  document.querySelectorAll('.node').forEach(n=>n.classList.toggle('active',n.dataset.id===pinned));
+}
+
+function focus(id){
+  pinned=id; apply();
+  const r=MAP[id];
+  if(!r) return;
+  const outs=E.filter(e=>e[0]===id&&e[2]!=='nav');
+  const ins=E.filter(e=>e[1]===id&&e[2]!=='nav');
+  const navIn=NAV_TARGETS.includes(id);
+  const fmt=a=>a.length?a.map(e=>`${e[0]} → ${e[1]}（${e[3]}）`).join('；'):'无';
+  document.getElementById('detail').innerHTML=`<b>${r.title}</b> · <code>${r.path}</code> · ${r.nav?'挂全局导航':'未挂导航'}${navIn?'':'（导航不可达）'}<br>出边 ${outs.length}：${fmt(outs)}<br>入边 ${ins.length}：${fmt(ins)}`;
+}
+function focusSoft(id){
+  document.querySelectorAll('.edge').forEach(el=>{
+    const k=[...el.classList].find(c=>c.startsWith('k-')).slice(2);
+    const on=el.dataset.s===id||el.dataset.t===id;
+    el.style.opacity=active[k]?(on?.95:.04):0;
+    el.style.strokeWidth=on?2:1.1;
+  });
+  document.querySelectorAll('.node').forEach(n=>n.classList.toggle('active',n.dataset.id===id));
+}
+document.querySelectorAll('.node').forEach(n=>{
+  n.addEventListener('mouseenter',()=>{if(!pinned)focusSoft(n.dataset.id)});
+  n.addEventListener('click',()=>focus(n.dataset.id));
+});
+document.getElementById('graph').addEventListener('mouseleave',()=>{if(!pinned)apply();});
+
+const outCount={}; E.forEach(e=>{if(e[2]!=='nav')outCount[e[0]]=(outCount[e[0]]||0)+1});
+const TYPE_TAG={entry:'t-entry',main:'t-main',sub:'t-sub',deprecated:'t-deprecated',redirect:'t-redir',nav:'t-entry',ext:'t-deprecated'};
+const TYPE_NAME={entry:'入口',main:'主页面',sub:'二级页',deprecated:'合并弃用',redirect:'重定向壳',nav:'全局壳',ext:'外链'};
+document.querySelector('#routes tbody').innerHTML = local.map((r,i)=>`<tr class="route-row" data-id="${r.id}"><td>${i+1}</td><td class="mono">${r.path.replace('/pages/','/…/')}</td><td>${r.title}</td><td><span class="tag ${TYPE_TAG[r.type]}">${TYPE_NAME[r.type]}</span></td><td>${r.nav?'是':'<span style="color:#b45309">否</span>'}</td><td>${outCount[r.id]||0}</td></tr>`).join('');
+document.querySelectorAll('.route-row').forEach(tr=>{
+  tr.addEventListener('mouseenter',()=>{if(!pinned)focusSoft(tr.dataset.id)});
+  tr.addEventListener('click',()=>{focus(tr.dataset.id);document.getElementById('graph').scrollIntoView({behavior:'smooth',block:'center'});});
+});
+
+const order={nav:0,page:1,back:2,redirect:3,self:4};
+const sorted=E.slice().sort((a,b)=>a[0].localeCompare(b[0],'zh')||order[a[2]]-order[b[2]]);
+document.querySelector('#edges tbody').innerHTML = sorted.map(e=>`<tr><td class="mono">${e[0]} → ${e[1]}</td><td class="k-${e[2]}">${TYPE_LABEL[e[2]]}</td><td>${e[3]}</td><td class="mono">${e[4]}</td></tr>`).join('');
+</script>
+</body>
+</html>
