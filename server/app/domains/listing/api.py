@@ -96,12 +96,35 @@ def queue(
     store = _uuid(store_id, "store_id")
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT * FROM lst_queue_items WHERE store_id = %s ORDER BY seq",
+            """
+            SELECT q.*, l.title AS listing_title, l.product_id
+            FROM lst_queue_items q
+            JOIN lst_listings l ON l.id = q.listing_id
+            WHERE q.store_id = %s
+            ORDER BY q.seq
+            """,
             (store,),
         )
         columns = [desc.name for desc in cur.description]
         rows = [dict(zip(columns, row)) for row in cur.fetchall()]
-    return {"items": rows, "total": len(rows)}
+    return {
+        "items": [
+            {
+                "id": str(row["id"]),
+                "listing_id": str(row["listing_id"]),
+                "listing_title": row["listing_title"],
+                "product_id": str(row["product_id"]),
+                "seq": row["seq"],
+                "status": row["status"],
+                "interval_sec": row["interval_sec"],
+                "attempts": row["attempts"],
+                "last_error": row["last_error"],
+                "lease_until": None if row["lease_until"] is None else row["lease_until"].isoformat(),
+            }
+            for row in rows
+        ],
+        "total": len(rows),
+    }
 
 
 @router.get("/{listing_id}")

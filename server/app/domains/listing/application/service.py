@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from collections.abc import Mapping
 from decimal import Decimal, InvalidOperation
@@ -257,6 +258,20 @@ def run_precheck(conn: psycopg.Connection, listing_id: uuid.UUID) -> dict:
         items=[item.__dict__ for item in result.items],
         passed=result.ready_allowed,
     )
+    summary = result.as_dict()
+    payload["last_precheck"] = {
+        "version": listing["version"],
+        "total": summary["total"],
+        "hard_fail": summary["hard_fail"],
+        "reminders": summary["reminders"],
+        "passed": summary["ready_allowed"],
+        "items": summary["items"],
+    }
+    with conn.cursor() as cur:
+        cur.execute(
+            "UPDATE lst_listings SET source_snapshot = %s::jsonb WHERE id = %s",
+            (json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str), listing_id),
+        )
     events.record(
         conn,
         name="listing.prechecked",

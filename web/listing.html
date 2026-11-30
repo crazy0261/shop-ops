@@ -3,22 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>上架编辑 · 电商工作台</title>
+<title>TikTok 上架 · 电商工作台</title>
 <link rel="stylesheet" href="assets/shell.css">
 </head>
 <body data-page="listing">
 <main class="page">
+
   <div class="page-head">
     <div>
-      <div class="eyebrow">B2B 上架与 Listing · 路由占位</div>
-      <h1 class="page-title">上架编辑</h1>
-      <p class="page-desc">22 项预检、双闸门与版本失效。</p>
+      <div class="eyebrow">W6 · TIKTOK LISTING / 上架台</div>
+      <div class="page-title">TikTok 上架</div>
+      <div class="page-desc">生成草稿 → 22 项预检 + 双闸门 → ready → 上传图片 → 提交沙箱 → 同步 TikTok 商品 ID。缺必填项不许提交；价格 / SKU / 类目 / 属性全部有落库依据。</div>
+    </div>
+    <div class="page-actions">
+      <span class="badge info">目标站点：<span data-store="country"></span> · en-US</span>
+      <span class="badge warn">沙箱模式 · 不触线上</span>
+      <button class="btn ghost" id="exportLs">导出 CSV</button>
     </div>
   </div>
-  <div class="notice warn">
-    <span class="n-title">尚未实现</span>该页对应批次（B2B 上架与 Listing）尚未交付；当前只保留路由与壳层，不展示演示数据。
+
+  <div class="card" style="margin-top:0;margin-bottom:14px">
+    <div class="card-bd" style="padding:12px 14px">
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
+        <div style="padding:8px 10px;border:1px solid var(--line-soft);border-radius:7px;background:var(--bg)">
+          <div class="mono dim" style="font-size:10px">01</div>
+          <div style="font-weight:650;font-size:12px;margin-top:2px">草稿</div>
+          <div class="mono dim" style="font-size:10.5px" id="stepDraft">—</div>
+        </div>
+        <div style="padding:8px 10px;border:1px solid var(--line-soft);border-radius:7px;background:var(--bg)">
+          <div class="mono dim" style="font-size:10px">02</div>
+          <div style="font-weight:650;font-size:12px;margin-top:2px">预检</div>
+          <div class="mono dim" style="font-size:10.5px" id="stepPre">—</div>
+        </div>
+        <div style="padding:8px 10px;border:1px solid var(--pink);border-radius:7px;background:var(--pink-soft)">
+          <div class="row" style="justify-content:space-between"><span class="mono" style="font-size:10px;color:var(--pink)">03</span><span class="badge pink">当前</span></div>
+          <div style="font-weight:700;font-size:12px;margin-top:2px">可提交</div>
+          <div class="mono" style="font-size:10.5px;color:var(--pink)" id="stepReady">—</div>
+        </div>
+        <div style="padding:8px 10px;border:1px solid var(--line-soft);border-radius:7px;background:var(--bg)">
+          <div class="mono dim" style="font-size:10px">04</div>
+          <div style="font-weight:650;font-size:12px;margin-top:2px">已提交</div>
+          <div class="mono dim" style="font-size:10.5px" id="stepSubmitted">—</div>
+        </div>
+        <div style="padding:8px 10px;border:1px solid var(--line-soft);border-radius:7px;background:var(--bg)">
+          <div class="mono dim" style="font-size:10px">05</div>
+          <div style="font-weight:650;font-size:12px;margin-top:2px">在线</div>
+          <div class="mono dim" style="font-size:10.5px" id="stepOnline">—</div>
+        </div>
+        <div style="padding:8px 10px;border:1px solid var(--line-soft);border-radius:7px;background:var(--bg)">
+          <div class="mono dim" style="font-size:10px">06</div>
+          <div style="font-weight:650;font-size:12px;margin-top:2px">被拒</div>
+          <div class="mono dim" style="font-size:10.5px" id="stepRejected">—</div>
+        </div>
+        <div style="padding:8px 10px;border:1px solid var(--line-soft);border-radius:7px;background:var(--bg)">
+          <div class="mono dim" style="font-size:10px">07</div>
+          <div style="font-weight:650;font-size:12px;margin-top:2px">暂停</div>
+          <div class="mono dim" style="font-size:10.5px" id="stepPaused">—</div>
+        </div>
+      </div>
+    </div>
   </div>
+
+  <div class="stat-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px">
+    <div class="stat"><div class="stat-k">商品</div><div class="stat-v" id="kpiProducts">—</div><div class="stat-sub" id="kpiProductsSub">—</div></div>
+    <div class="stat"><div class="stat-k">Listing</div><div class="stat-v" id="kpiListings">—</div><div class="stat-sub" id="kpiListingsSub">—</div></div>
+    <div class="stat"><div class="stat-k">可提交</div><div class="stat-v" id="kpiReady">—</div><div class="stat-sub" id="kpiReadySub">—</div></div>
+    <div class="stat"><div class="stat-k">在线</div><div class="stat-v" id="kpiOnline">—</div><div class="stat-sub" id="kpiOnlineSub">—</div></div>
+    <div class="stat"><div class="stat-k">成功率</div><div class="stat-v" id="kpiRate">—</div><div class="stat-sub" id="kpiRateSub">—</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-bd" style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+      <button class="btn sm" id="genDraft">生成草稿</button>
+      <button class="btn sm" id="precheckAll">全部预检</button>
+      <button class="btn sm" id="readyAll">通过项进 ready</button>
+      <button class="btn sm" id="submitAll">提交 ready</button>
+      <button class="btn sm" id="syncAll">同步 submitted</button>
+      <div class="hr" style="width:1px;height:24px;margin:0 3px"></div>
+      <select class="select" id="oneSelect" style="width:250px">
+        <option value="A-2402">从商品生成单条… · A-2402 亚克力三层收纳架</option>
+        <option value="A-2405">A-2405 磁吸厨房置物架（缺采购价）</option>
+        <option value="A-2408">A-2408 香薰蜡烛礼盒 4 装</option>
+        <option value="A-2410">A-2410 折叠收纳箱（新建档）</option>
+      </select>
+      <button class="btn sm ghost" id="genOne">生成单条</button>
+      <span class="hint" style="margin-left:auto">每一批都返回通过 / 失败清单；未通过预检不提交。</span>
+    </div>
+  </div>
+
+  <div class="grid g2" style="grid-template-columns:minmax(0,1.55fr) minmax(400px,.95fr);align-items:start;margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd">
+        <div class="card-title">Listing<span class="sub">本店 14 条 · 表内 8 条</span></div>
+        <div class="row end" style="margin-left:auto">
+          <span class="badge warn">图未齐 2</span>
+          <span class="badge danger">被拒 1</span>
+        </div>
+      </div>
+      <div class="card-bd" style="padding-bottom:9px">
+        <div class="row" style="margin-top:8px">
+          <select class="select" id="lsStatus" style="width:auto" onchange="filterLs()">
+            <option value="all">全部状态 · 14</option>
+            <option value="draft">草稿 · 2</option>
+            <option value="precheck">预检 · 2</option>
+            <option value="ready">可提交 · 3</option>
+            <option value="submitted">在途 · 1</option>
+            <option value="online">已上架 · 4</option>
+            <option value="rejected">被拒 · 1</option>
+            <option value="paused">暂停 · 1</option>
+          </select>
+          <input class="input" id="lsSearch" placeholder="Listing ID / 商品 / 标题 / SKU" style="width:250px" oninput="filterLs()">
+          <span class="badge info">沙箱模式</span>
+          <span class="hint">提交结果只产生 SBX 回执，不等于线上已发。</span>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl" id="lsTable">
+          <thead><tr>
+            <th style="width:72px">ID</th>
+            <th style="width:112px">商品</th>
+            <th>标题</th>
+            <th style="width:82px">状态</th>
+            <th style="width:104px">Readiness</th>
+            <th class="num" style="width:44px">图</th>
+            <th style="width:54px">更新</th>
+            <th style="width:58px">操作</th>
+          </tr></thead>
+          <tbody>
+            <tr id="lsEmpty"><td colspan="8" class="tbl-empty">还没有 Listing。先从商品生成草稿。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-ft">
+        <span class="hint">草稿只在本机；提交后进产品发布队列，由队列串行推进。</span>
+        <div class="pager" style="margin-left:auto;padding:0"><span class="pg on">1</span><span class="pg">2</span><span class="dim">共 14 条</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div class="card-hd">
+        <div class="card-title">操作台<span class="sub" id="dtSub">L-2031</span></div>
+        <span class="badge ok" id="dtStatus" style="margin-left:auto">可提交</span>
+      </div>
+      <div class="card-bd" id="dtBody"></div>
+      <div class="card-ft" id="dtActions" style="flex-wrap:wrap"></div>
+    </div>
+  </div>
+
+  <div class="notice info" style="margin-top:14px">
+    <span class="n-title">闸门</span>预检两道闸门：<b>必填闸</b>缺一项即拦住，不允许提交；<b>质量闸</b>只记提醒，不阻塞但会写进事件记录。
+    <button class="linkbtn" onclick="location.href='queue.html'">去产品发布队列</button>
+  </div>
+
 </main>
+
 <script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/listing.ts"></script>
 </body>
 </html>
