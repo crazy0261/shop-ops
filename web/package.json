@@ -1,0 +1,18 @@
+{
+  "name": "shopops-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:login": "playwright test",
+    "test:b1-pages": "playwright test tests/b1-pages.spec.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "typescript": "^5.6.0",
+    "vite": "^6.0.0"
+  }
+}

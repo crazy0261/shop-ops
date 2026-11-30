@@ -9,6 +9,9 @@ exports/
 # 凭证
 .env
 .env.local
+server/.env
+server/.env.*
+!server/.env.example
 
 # Python
 __pycache__/
@@ -23,3 +26,10 @@ __pycache__/
 
 # 运行产物
 *.log
+
+# B0 前端依赖与构建产物
+web/node_modules/
+web/dist/
+web/.vite/
+web/test-results/
+web/playwright-report/
