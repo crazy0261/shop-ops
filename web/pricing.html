@@ -8,17 +8,169 @@
 </head>
 <body data-page="pricing">
 <main class="page">
+
   <div class="page-head">
     <div>
-      <div class="eyebrow">B2 选品定价 · 路由占位</div>
-      <h1 class="page-title">选品定价</h1>
-      <p class="page-desc">成本卡、同口径排名与三词结论。</p>
+      <div class="eyebrow">W5 · SOURCE SCORING / 选品评分</div>
+      <div class="page-title">选品定价</div>
+      <div class="page-desc">先算清六项成本与保本价，再谈内容与竞争。权重固定为毛利 45 / 竞争 30 / 内容 25；缺采购价不猜价，缺市场价不判“值得做”。</div>
+    </div>
+    <div class="page-actions">
+      <select class="select" id="wsPick" style="width:auto"><option value="default">默认工作区</option></select>
+      <button class="btn primary" id="regenBtn">重新生成排名</button>
+      <button class="btn ghost" id="exportBtn">导出 CSV</button>
     </div>
   </div>
-  <div class="notice warn">
-    <span class="n-title">尚未实现</span>该页对应批次（B2 选品定价）尚未交付；当前只保留路由与壳层，不展示演示数据。
+
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-bd">
+        <div class="row" style="justify-content:space-between">
+          <span class="eyebrow" style="letter-spacing:.12em">RULE 01</span>
+          <span class="badge danger">硬规则</span>
+        </div>
+        <div style="font-weight:700;font-size:14px;margin-top:9px">采购价 — 缺采购价 → 不出分</div>
+        <div class="muted" style="font-size:12px;margin-top:5px">不猜价、不套行业均值。缺就留空，等货源补齐再重跑批次。</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-bd">
+        <div class="row" style="justify-content:space-between">
+          <span class="eyebrow" style="letter-spacing:.12em">RULE 02</span>
+          <span class="badge warn">封顶</span>
+        </div>
+        <div style="font-weight:700;font-size:14px;margin-top:9px">市场价 — 缺市场价 → 最高观察</div>
+        <div class="muted" style="font-size:12px;margin-top:5px">没有同类市场价，毛利率算不准，判定不允许升到「值得做」。</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-bd">
+        <div class="row" style="justify-content:space-between">
+          <span class="eyebrow" style="letter-spacing:.12em">RULE 03</span>
+          <span class="badge">三选一</span>
+        </div>
+        <div style="font-weight:700;font-size:14px;margin-top:9px">判定 — worth / watch / pass，只出三种结论</div>
+        <div class="muted" style="font-size:12px;margin-top:5px">硬门槛（违禁、计费重超限、类目不可售）直接不做，不进排名。</div>
+      </div>
+    </div>
   </div>
+
+  <div class="stat-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px">
+    <div class="stat"><div class="stat-k">候选商品</div><div class="stat-v" id="kpiProducts">—</div><div class="stat-sub" id="kpiProductsSub">—</div></div>
+    <div class="stat"><div class="stat-k">已评分</div><div class="stat-v" id="kpiScored">—</div><div class="stat-sub" id="kpiScoredSub">—</div></div>
+    <div class="stat"><div class="stat-k">值得做</div><div class="stat-v" style="color:var(--ok)" id="kpiWorth">—</div><div class="stat-sub">毛利 ≥55% 且数据齐</div></div>
+    <div class="stat"><div class="stat-k">观察</div><div class="stat-v" style="color:var(--warn)" id="kpiWatch">—</div><div class="stat-sub">含缺市场价 / 演示封顶</div></div>
+    <div class="stat"><div class="stat-k">不做</div><div class="stat-v" style="color:var(--ink-2)" id="kpiPass">—</div><div class="stat-sub">硬门槛 / 低分</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-bd" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <div>
+        <div class="stat-k">当前批次</div>
+        <div class="row tight" style="margin-top:5px">
+          <span class="mono" id="batchNo" style="font-weight:600">—</span>
+          <span class="badge" id="batchStatus">尚未评分</span>
+        </div>
+        <div class="dim" style="font-size:11px;margin-top:4px"><span id="batchMeta">指纹 待补</span></div>
+      </div>
+      <div class="hr" style="width:1px;height:38px;margin:0 4px"></div>
+      <div class="row tight">
+        <span class="tag">毛利 <span class="mono">45</span></span>
+        <span class="tag">竞争 <span class="mono">30</span></span>
+        <span class="tag">内容 <span class="mono">25</span></span>
+        <span class="badge muted">权重固定 · 不可调</span>
+      </div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge warn" id="badgeMissing">— 条不出分</span>
+        <span class="badge" id="badgeCapped">— 条封顶</span>
+        <span class="badge info" id="badgeDemo">演示源 — 条</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="notice warn" style="margin-top:14px">
+    <span class="n-title">数据质量</span><span id="qualityText">本批数据尚未生成。</span>
+    <button class="linkbtn" onclick="location.href='products.html'">去商品档案补数据</button>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card-hd">
+      <div class="card-title">选品排名<span class="sub">总分降序 · 同分看毛利率</span></div>
+      <div class="row end" style="margin-left:auto">
+        <span class="badge muted">显示 <span id="shownCount" class="mono">0</span> / <span id="shownTotal" class="mono">0</span></span>
+        <span class="badge warn">3 条不出分</span>
+      </div>
+    </div>
+    <div class="card-bd" style="padding-bottom:9px">
+      <div class="filters" id="pfChips">
+        <button class="chip active" data-v="all" onclick="setV(this,'all')">全部<span class="n">20</span></button>
+        <button class="chip" data-v="worth" onclick="setV(this,'worth')">值得做<span class="n">3</span></button>
+        <button class="chip" data-v="watch" onclick="setV(this,'watch')">观察<span class="n">9</span></button>
+        <button class="chip" data-v="pass" onclick="setV(this,'pass')">不做<span class="n">5</span></button>
+        <button class="chip" data-v="none" onclick="setV(this,'none')">不出分<span class="n">3</span></button>
+        <input class="input" id="pfSearch" placeholder="商品名 / ID / 类目" style="width:210px" oninput="applyFilters()">
+        <select class="select" id="pfScore" style="width:auto" onchange="applyFilters()">
+          <option value="0">总分下限 · 不限</option>
+          <option value="60">≥ 60</option>
+          <option value="70">≥ 70</option>
+        </select>
+        <label class="check" style="white-space:nowrap"><input type="checkbox" id="pfMiss" onchange="applyFilters()">只看缺数据</label>
+        <button class="btn sm ghost" onclick="resetFilters()">重置</button>
+      </div>
+      <div class="row tight" style="margin-top:8px;font-size:11px">
+        <span class="dim">图例</span>
+        <span class="badge warn">est 估算</span>
+        <span class="badge info">演示源</span>
+        <span class="badge muted">不并入总分</span>
+        <span class="dim">· 供应商五项独立展示，只用于挑供应商</span>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl" id="pfTable">
+        <thead><tr>
+          <th style="width:38px">#</th>
+          <th>商品</th>
+          <th>供应商（独立）</th>
+          <th class="num">毛利率</th>
+          <th class="num">保本</th>
+          <th class="num">市场</th>
+          <th class="num">总分</th>
+          <th>判定</th>
+          <th style="width:78px">操作</th>
+        </tr></thead>
+        <tbody>
+          <tr id="pfEmpty" style="display:none"><td colspan="9" class="tbl-empty">没有符合条件的商品。放宽总分下限，或取消「只看缺数据」。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-ft">
+      <span class="hint">供应商五项单列，不并入选品总分；总分只由毛利 / 竞争 / 内容三项加权。</span>
+      <div class="pager" style="margin-left:auto;padding:0">
+        <span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span>
+        <span class="dim">共 20 条 · 每页 9</span>
+      </div>
+    </div>
+  </div>
+
 </main>
+
+<div class="drawer-mask" id="pricingCardMask" onclick="Shell.closeDrawer('pricingCard')"></div>
+<div class="drawer" id="pricingCard">
+  <div class="drawer-hd">
+    <h3>选品卡</h3>
+    <span class="badge muted" id="pcId">A-2401</span>
+    <span class="badge" id="pcVerdict">—</span>
+    <button class="x-close" onclick="Shell.closeDrawer('pricingCard')">×</button>
+  </div>
+  <div class="drawer-bd" id="pcBody"></div>
+  <div class="drawer-ft">
+    <span class="hint" style="margin-right:auto" id="pcDisclaimer">演示数据，不构成真实选品结论</span>
+    <button class="btn ghost" onclick="Shell.closeDrawer('pricingCard')">关闭</button>
+    <a class="btn primary" id="pcGo" href="listing.html?product=A-2401">去上架台 →</a>
+  </div>
+</div>
+
 <script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/pricing.ts"></script>
 </body>
 </html>
