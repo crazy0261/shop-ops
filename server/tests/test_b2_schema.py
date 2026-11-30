@@ -199,6 +199,15 @@ def test_runs_are_unique_by_workspace_and_fingerprint(conn: psycopg.Connection) 
     _run(conn, fingerprint)
     with pytest.raises(psycopg.errors.UniqueViolation):
         _run(conn, fingerprint)
+    # 指纹只在同一工作区内唯一；另一个工作区可以有自己的同输入批次。
+    conn.rollback()
+    conn.execute(
+        """
+        INSERT INTO prc_runs (workspace_id, fingerprint, weights)
+        VALUES (%s, %s, '{"margin": 45}'::jsonb)
+        """,
+        (uuid.uuid4(), fingerprint),
+    )
 
 
 def test_decision_is_unique_per_run_and_product(conn: psycopg.Connection) -> None:
@@ -265,6 +274,39 @@ def test_decisions_are_read_only(conn: psycopg.Connection) -> None:
     decision_id = _decision(conn, run_id, _product(conn))
     with pytest.raises(psycopg.errors.RaiseException):
         conn.execute("DELETE FROM prc_decisions WHERE id = %s", (decision_id,))
+
+
+def test_market_input_ranges_are_enforced(conn: psycopg.Connection) -> None:
+    product_id = _product(conn)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(
+            "INSERT INTO prc_market_inputs (product_id, category_fee_rate) VALUES (%s, -0.5)",
+            (product_id,),
+        )
+    conn.rollback()
+    product_id = _product(conn)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(
+            "INSERT INTO prc_market_inputs (product_id, category_fee_rate) VALUES (%s, 1.0)",
+            (product_id,),
+        )
+    conn.rollback()
+    product_id = _product(conn)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(
+            "INSERT INTO prc_cost_cards (product_id, purchase) VALUES (%s, -1)",
+            (product_id,),
+        )
+
+
+def test_scored_decision_requires_verdict(conn: psycopg.Connection) -> None:
+    run_id = _run(conn)
+    product_id = _product(conn)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(
+            "INSERT INTO prc_decisions (run_id, product_id, total_score) VALUES (%s, %s, 82)",
+            (run_id, product_id),
+        )
 
 
 def test_verdict_constraint_has_documented_name(conn: psycopg.Connection) -> None:

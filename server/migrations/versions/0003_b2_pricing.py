@@ -61,6 +61,10 @@ def upgrade() -> None:
             nullable=False,
             server_default=sa.text("now()"),
         ),
+        *[
+            sa.CheckConstraint(f"{column} IS NULL OR {column} >= 0", name=f"prc_cost_cards_{column}_nonnegative")
+            for column in ("purchase", "first_leg", "last_leg", "commission", "ads", "return_loss", "billable_weight")
+        ],
     )
     # 默认卡唯一：store_id 为空时也只能有一行（PG15+ NULLS NOT DISTINCT）。
     op.execute(
@@ -105,6 +109,27 @@ def upgrade() -> None:
             sa.DateTime(timezone=True),
             nullable=False,
             server_default=sa.text("now()"),
+        ),
+        sa.CheckConstraint(
+            "market_price IS NULL OR market_price >= 0",
+            name="prc_market_inputs_market_price_nonnegative",
+        ),
+        # 费率 ≥100% 会让保本价除零；库层直接拒绝。
+        sa.CheckConstraint(
+            "category_fee_rate IS NULL OR (category_fee_rate >= 0 AND category_fee_rate < 1)",
+            name="prc_market_inputs_fee_rate_range",
+        ),
+        sa.CheckConstraint(
+            "same_sku_supply IS NULL OR same_sku_supply >= 0",
+            name="prc_market_inputs_supply_nonnegative",
+        ),
+        sa.CheckConstraint(
+            "scene_count IS NULL OR scene_count >= 0",
+            name="prc_market_inputs_scene_nonnegative",
+        ),
+        sa.CheckConstraint(
+            "visual_score IS NULL OR visual_score BETWEEN 0 AND 100",
+            name="prc_market_inputs_visual_range",
         ),
     )
     op.create_index(
@@ -167,6 +192,27 @@ def upgrade() -> None:
             server_default=sa.text("'{}'::jsonb"),
         ),
         sa.CheckConstraint(VERDICT_CHECK, name="prc_decisions_verdict_check"),
+        # 有分数必须有结论；硬门槛的 pass 可以没有分数（直接不做）。
+        sa.CheckConstraint(
+            "total_score IS NULL OR verdict IS NOT NULL",
+            name="prc_decisions_score_needs_verdict",
+        ),
+        sa.CheckConstraint(
+            "margin_score IS NULL OR margin_score BETWEEN 0 AND 45",
+            name="prc_decisions_margin_range",
+        ),
+        sa.CheckConstraint(
+            "compete_score IS NULL OR compete_score BETWEEN 0 AND 30",
+            name="prc_decisions_compete_range",
+        ),
+        sa.CheckConstraint(
+            "content_score IS NULL OR content_score BETWEEN 0 AND 25",
+            name="prc_decisions_content_range",
+        ),
+        sa.CheckConstraint(
+            "total_score IS NULL OR total_score BETWEEN 0 AND 100",
+            name="prc_decisions_total_range",
+        ),
     )
     op.create_index(
         "ux_prc_decisions_run_product",
