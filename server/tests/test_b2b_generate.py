@@ -28,6 +28,19 @@ def _store() -> str:
         return str(row[0])
 
 
+
+@pytest.fixture()
+def store() -> str:
+    store_id = _store()
+    yield store_id
+    with psycopg.connect(load_settings().app_db_dsn) as conn:
+        conn.execute(
+            "TRUNCATE lst_queue_items, lst_prechecks, lst_listing_versions, lst_listings CASCADE"
+        )
+        conn.execute("DELETE FROM cfg_stores WHERE id = %s", (store_id,))
+        conn.commit()
+
+
 def _product(client: TestClient, title: str = "Foldable Camping Chair Portable") -> str:
     categories = client.get("/api/v1/sourcing/categories").json()["items"]
     category = next(item for item in categories if item["path"] == "家居收纳")
@@ -71,8 +84,7 @@ def _valid_changes(payload: dict) -> dict:
     }
 
 
-def test_generate_is_idempotent_per_store_product(api_client: TestClient) -> None:
-    store = _store()
+def test_generate_is_idempotent_per_store_product(api_client: TestClient, store: str) -> None:
     product = _product(api_client)
     first = api_client.post(
         "/api/v1/listings", json={"store_id": store, "product_id": product}
@@ -91,9 +103,8 @@ def test_generate_is_idempotent_per_store_product(api_client: TestClient) -> Non
 
 
 def test_generation_gate_records_violations_but_saves_draft(
-    api_client: TestClient,
+    api_client: TestClient, store: str
 ) -> None:
-    store = _store()
     product = _product(api_client, title="Best 100% Camping Chair")
     response = api_client.post(
         "/api/v1/listings", json={"store_id": store, "product_id": product}
@@ -103,8 +114,7 @@ def test_generation_gate_records_violations_but_saves_draft(
     assert response.json()["payload"]["gate_violations"]
 
 
-def test_version_bump_invalidates_old_precheck(api_client: TestClient) -> None:
-    store = _store()
+def test_version_bump_invalidates_old_precheck(api_client: TestClient, store: str) -> None:
     product = _product(api_client)
     listing = api_client.post(
         "/api/v1/listings", json={"store_id": store, "product_id": product}
@@ -156,8 +166,7 @@ def test_version_bump_invalidates_old_precheck(api_client: TestClient) -> None:
     assert synced.json()["status"] == "online"
 
 
-def test_submit_rejects_non_ready(api_client: TestClient) -> None:
-    store = _store()
+def test_submit_rejects_non_ready(api_client: TestClient, store: str) -> None:
     product = _product(api_client)
     listing = api_client.post(
         "/api/v1/listings", json={"store_id": store, "product_id": product}
