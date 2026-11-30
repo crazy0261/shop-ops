@@ -35,7 +35,7 @@ if (root !== null) {
     button.disabled = true
     try {
       await login(input.value)
-      window.location.assign('/')
+      window.location.assign('/index.html')
     } catch (caught) {
       // 口令错误要留在本页显示后端文案，不能按 401 跳转。
       error.textContent = caught instanceof ApiError ? caught.body.message : '登录失败，请重试'
