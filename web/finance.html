@@ -8,17 +8,155 @@
 </head>
 <body data-page="finance">
 <main class="page">
+
   <div class="page-head">
     <div>
-      <div class="eyebrow">B5 资金 · 路由占位</div>
+      <div class="eyebrow">W10 · Finance Ledger</div>
       <h1 class="page-title">资金台账</h1>
-      <p class="page-desc">结算单、发生日汇率与四类对账。</p>
+      <p class="page-desc">万里汇沙箱只读、批次成本卡、结算对账、发生日汇率；账要能逐笔点回原始流水。</p>
+      <p class="page-desc" style="margin-top:6px">
+        当前店铺：<b style="color:var(--cyan)" id="finStore">未选择店铺</b>
+        <span class="dim">（本版不做跨店合并，需要的请切店分别看）</span>
+      </p>
+    </div>
+    <div class="page-actions">
+      <div class="tabs" style="border:none">
+        <a class="tab" href="publish.html">发布工作台</a>
+        <a class="tab active" href="finance.html">资金台账</a>
+        <a class="tab" href="report.html">经营日报</a>
+      </div>
     </div>
   </div>
-  <div class="notice warn">
-    <span class="n-title">尚未实现</span>该页对应批次（B5 资金）尚未交付；当前只保留路由与壳层，不展示演示数据。
+
+  <div class="notice info">
+    <b>WORLDFIRST SANDBOX</b>　只读余额 / 可用额度 / 对账单与明细 / 汇率；支付密码、提现、支付凭证一律不碰、不入库。
   </div>
+
+  <div class="stat-grid" style="margin-bottom:14px">
+    <div class="stat"><div class="stat-k">资金通道</div><div class="stat-v" style="font-size:16px;font-family:inherit">只读沙箱</div><div class="stat-sub">WorldFirst Sandbox</div></div>
+    <div class="stat"><div class="stat-k">美元余额</div><div class="stat-v" id="statBalance">待补</div><div class="stat-sub">未接真实凭据，不伪造余额</div></div>
+    <div class="stat"><div class="stat-k">可用额度</div><div class="stat-v" id="statQuota">待补</div><div class="stat-sub">沙箱不可提现</div></div>
+    <div class="stat"><div class="stat-k">最近对账</div><div class="stat-v" id="statReconcile">—</div><div class="stat-sub" id="statReconcileSub">还没有对账</div></div>
+  </div>
+
+  <div class="notice warn">
+    <b>GMV Max 归因含自然单，非纯付费 ROAS。</b>ad_gmv 只作广告报表参考，不计入利润表收入。
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">利润表<span class="sub">结算口径 · 按发生日汇率</span></div>
+      <div class="row end" style="margin-left:auto">
+        <input class="input" type="month" style="width:150px" id="pnlPeriod">
+        <button class="btn sm" onclick="reloadPnl()">重算</button>
+        <button class="btn sm ghost" onclick="exportCsv('pnl')">导出利润表 CSV</button>
+      </div>
+    </div>
+    <div class="card-bd">
+      <div class="stat-grid" style="margin-bottom:12px">
+        <div class="stat" style="background:#16161A"><div class="stat-k">收入（结算口径）</div><div class="stat-v" id="pnlRevenue" style="font-size:19px">—</div><div class="stat-sub">结算净额 · 不含 ad_gmv</div></div>
+        <div class="stat" style="background:#16161A"><div class="stat-k">落地成本</div><div class="stat-v" id="pnlLanded" style="font-size:19px">—</div><div class="stat-sub">按发生日择批次卡</div></div>
+        <div class="stat" style="background:#16161A"><div class="stat-k">平台费 + 退款 + 广告</div><div class="stat-v" id="pnlFees" style="font-size:19px">—</div><div class="stat-sub">按发生日汇率</div></div>
+        <div class="stat" style="background:#16161A"><div class="stat-k">利润</div><div class="stat-v" id="pnlProfit" style="font-size:19px;color:#79E3A9">—</div><div class="stat-sub">任一项缺失标「不完整」</div></div>
+      </div>
+      <div class="hint" id="pnlFormula" style="margin-bottom:10px">利润 = 结算净额 − 落地成本 − 广告花费；平台费与退款已包含在结算净额中。</div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>分区</th><th>单据·批次</th><th>日期</th><th class="num">原币</th><th class="num">平台费</th><th class="num">汇率</th><th class="num">人民币</th><th>溯源</th></tr></thead>
+          <tbody id="pnlRows"><tr><td colspan="8" class="tbl-empty">还没有结算单</td></tr></tbody>
+        </table>
+      </div>
+      <div class="notice warn" id="pnlGaps" style="margin-top:10px;display:none"></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">成本卡<span class="sub">落地成本 = 采购 + 头程 + 包装；派生值不可手写</span></div></div>
+      <div class="card-bd">
+        <div class="grid g2" style="gap:0 14px">
+          <div class="field"><span class="label">商品</span><select class="select" id="ccProduct"><option value="">先建商品档案</option></select></div>
+          <div class="field"><span class="label">批次号</span><input class="input" id="ccBatch" placeholder="如 B2026-11-B"></div>
+          <div class="field"><span class="label">生效日期</span><input class="input" type="date" id="ccDate"></div>
+          <div class="field"><span class="label">采购成本 CNY</span><input class="input mono" id="ccPurchase" placeholder="28.60"></div>
+          <div class="field"><span class="label">头程 CNY</span><input class="input mono" id="ccFirst" placeholder="6.20"></div>
+          <div class="field"><span class="label">包装 CNY</span><input class="input mono" id="ccPacking" placeholder="1.40"></div>
+        </div>
+        <button class="btn primary" onclick="saveCostCard()">保存成本卡</button>
+        <div class="hint" style="margin-top:8px">缺采购 / 头程 / 包装任一项 → 该卡不可用于利润计算，页面标「数据缺失」。</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">现有批次</div></div>
+      <div class="card-bd flush">
+        <table class="tbl">
+          <thead><tr><th>商品</th><th>批次</th><th>生效</th><th class="num">采购</th><th class="num">头程</th><th class="num">包装</th><th class="num">落地成本</th></tr></thead>
+          <tbody id="ccRows"><tr><td colspan="7" class="tbl-empty">还没有成本卡</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">对账<span class="sub">口径：金额一致且日期差 ≤1 天；手续费差单独列</span></div>
+      <div class="row end" style="margin-left:auto">
+        <button class="btn sm" onclick="runReconcile()">跑对账</button>
+        <button class="btn sm ghost" onclick="exportCsv('reconcile')">导出对账明细 CSV</button>
+      </div>
+    </div>
+    <div class="card-bd">
+      <div class="row" style="margin-bottom:10px" id="reconSummary">
+        <span class="badge muted">还没有对账</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>类型</th><th>结算单</th><th class="num">金额</th><th>日期</th><th class="num">差额</th><th>原因</th><th>怎么办</th></tr></thead>
+          <tbody id="reconDiffRows"><tr><td colspan="7" class="tbl-empty">还没有对账</td></tr></tbody>
+        </table>
+      </div>
+      <div class="hr"></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>明细</th><th>结算单</th><th>发生日</th><th class="num">单据净额</th><th>入账</th><th class="num">差额</th><th>结果</th></tr></thead>
+          <tbody id="reconDetailRows"><tr><td colspan="7" class="tbl-empty">还没有对账</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">万里汇沙箱</div><span class="badge muted" style="margin-left:auto">只读</span></div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:84px minmax(0,1fr)">
+          <dt>模式</dt><dd>Sandbox</dd>
+          <dt>Provider</dt><dd>WorldFirst</dd>
+          <dt>只读方法</dt><dd>余额 / 额度 / 对账单 / 明细 / 汇率</dd>
+          <dt>禁止</dt><dd>提现 / 支付 / 改密码 / 存支付凭证</dd>
+          <dt>下一步</dt><dd>接真实账户前，先在本页核对三笔</dd>
+        </div>
+        <div class="notice warn" style="margin-top:11px">余额与额度均为沙箱演示，不可用于真实提现或支付。凭证不入库；资金账户只有非敏感字段。</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">汇率<span class="sub">按发生日汇率，禁止用当前汇率回算历史</span></div></div>
+      <div class="card-bd">
+        <div class="row" style="margin-bottom:10px">
+          <input class="input" type="date" style="width:150px" id="fxDate">
+          <input class="input mono" style="width:110px" id="fxRate" placeholder="7.12">
+          <button class="btn sm" onclick="saveFx()">补录 USD→CNY</button>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>币种</th><th>日期</th><th class="num">→ CNY</th><th>来源</th></tr></thead>
+          <tbody id="fxRows"><tr><td colspan="4" class="tbl-empty">还没有汇率</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
 </main>
 <script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/finance.ts"></script>
 </body>
 </html>

@@ -3,22 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>模型台 · 电商工作台</title>
+<title>模型调用记录 · 电商工作台</title>
 <link rel="stylesheet" href="assets/shell.css">
 </head>
 <body data-page="models">
 <main class="page">
+
   <div class="page-head">
     <div>
-      <div class="eyebrow">B9 平台与模型 · 路由占位</div>
-      <h1 class="page-title">模型台</h1>
-      <p class="page-desc">主备调用记录与 MOCK 标记。</p>
+      <div class="eyebrow">MODELS · READ ONLY</div>
+      <h1 class="page-title">模型调用记录</h1>
+      <p class="page-desc">全量 · 只读 · 记录由后台任务自动写入。不提供「运行一次」或调试入口；只存摘要与哈希，不存完整提示词与密钥。</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn ghost" href="system.html">系统诊断</a>
+      <button class="btn ghost" onclick="exportCalls()">导出账单 CSV</button>
     </div>
   </div>
-  <div class="notice warn">
-    <span class="n-title">尚未实现</span>该页对应批次（B9 平台与模型）尚未交付；当前只保留路由与壳层，不展示演示数据。
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">调用记录<span class="sub">命中 <b id="mcnt">0</b> 条</span></div>
+      <div class="row end" style="margin-left:auto">
+        <select class="select" id="mfAbility" style="width:150px"><option value="">全部能力</option></select>
+        <select class="select" id="mfStatus" style="width:130px">
+          <option value="">全部结果</option><option value="success">成功</option>
+          <option value="failed">失败</option><option value="manual">转人工</option><option value="mock">模拟</option>
+        </select>
+        <select class="select" id="mfStore" style="width:150px"><option value="">全部店铺</option></select>
+        <select class="select" id="mfSize" style="width:110px"><option>50</option><option>100</option><option>200</option></select>
+        <input class="input" id="mfKw" placeholder="按模型名、能力搜索" style="width:190px">
+      </div>
+    </div>
+    <div class="card-bd flush">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>时间</th><th>能力</th><th>模型</th><th>主备</th><th>切换原因</th><th>结果</th><th class="num">延迟</th><th class="num">费用</th><th>操作</th>
+          </tr></thead>
+          <tbody id="modelRows"><tr><td colspan="9" class="tbl-empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card-ft"><span class="hint" id="mPageInfo">—</span></div>
+    </div>
   </div>
+
+  <div class="notice info">
+    <b>MOCK · 演示</b>　没有模型密钥时返回结构一致的 mock 结果，费用 0；不是真实调用，不能当作已调通。
+  </div>
+
 </main>
 <script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/models.ts"></script>
 </body>
 </html>

@@ -157,12 +157,16 @@ def test_account_auth_status_is_three_valued(conn: psycopg.Connection) -> None:
 
 
 def test_plugins_are_three_and_not_deletable(conn: psycopg.Connection) -> None:
+    # 三条插件是全局固定行；服务启动时已确保存在，这里幂等补种。
     for kind in PLUGIN_KINDS:
-        conn.execute("INSERT INTO cfg_plugins (kind) VALUES (%s)", (kind,))
+        conn.execute(
+            "INSERT INTO cfg_plugins (kind) VALUES (%s) ON CONFLICT (kind) DO NOTHING",
+            (kind,),
+        )
+    conn.commit()
     with pytest.raises(psycopg.errors.UniqueViolation):
         conn.execute("INSERT INTO cfg_plugins (kind) VALUES ('ali1688')")
     conn.rollback()
-    conn.execute("INSERT INTO cfg_plugins (kind) VALUES ('ali1688')")
     plugin_id = conn.execute("SELECT id FROM cfg_plugins LIMIT 1").fetchone()[0]
     with pytest.raises(psycopg.errors.RaiseException):
         conn.execute("DELETE FROM cfg_plugins WHERE id = %s", (plugin_id,))

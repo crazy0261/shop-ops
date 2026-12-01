@@ -15,7 +15,7 @@ APPENDIX_A_COLUMNS = {
     "plt_model_calls": {
         "id", "store_id", "capability", "model", "vendor", "is_primary",
         "switch_reason", "request_digest", "response_digest", "status",
-        "latency_ms", "cost_cents", "created_at",
+        "latency_ms", "cost_cents", "created_at", "request_summary", "response_summary",
     },
     "plt_connectors": {
         "id", "kind", "status", "capabilities", "last_ok_at", "last_error",
@@ -233,7 +233,8 @@ def test_call_status_and_cost_bounds(conn: psycopg.Connection) -> None:
 def test_connectors_are_three_states_and_unique(conn: psycopg.Connection) -> None:
     for index, kind in enumerate(CONNECTOR_KINDS):
         conn.execute(
-            "INSERT INTO plt_connectors (kind, status) VALUES (%s, %s)",
+            "INSERT INTO plt_connectors (kind, status) VALUES (%s, %s) "
+            "ON CONFLICT (kind) DO UPDATE SET status = EXCLUDED.status",
             (kind, CONNECTOR_STATUSES[index % len(CONNECTOR_STATUSES)]),
         )
     with pytest.raises(psycopg.errors.UniqueViolation):

@@ -8,17 +8,73 @@
 </head>
 <body data-page="tasks">
 <main class="page">
+
   <div class="page-head">
     <div>
-      <div class="eyebrow">B6 横切 · 路由占位</div>
+      <div class="eyebrow">TASKS · 单进程 Worker</div>
       <h1 class="page-title">任务中心</h1>
-      <p class="page-desc">六态任务、租约心跳与三类缺口。</p>
+      <p class="page-desc">core_tasks + worker：pending → running → done / failed；租约心跳、回收 3 次进死信；重启把 running 标 interrupted，确认后人工重排。</p>
+    </div>
+    <div class="page-actions">
+      <span class="badge ok"><span class="dot"></span>Worker 运行中</span>
+      <span class="badge muted">每 3s 自动刷新</span>
+      <button class="btn ghost" onclick="exportCsv()">导出 CSV</button>
     </div>
   </div>
-  <div class="notice warn">
-    <span class="n-title">尚未实现</span>该页对应批次（B6 横切）尚未交付；当前只保留路由与壳层，不展示演示数据。
+
+  <div class="notice info">
+    <span class="n-title">v0.2</span>定时扫描与 30 秒调度不进人工队列、不占重试次数；本页不提供「新建任务」调试入口（D10 Q-02）。
   </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">任务列表<span class="sub" id="taskSummary">—</span></div>
+      <div class="filters" id="statusChips" style="margin-left:auto">
+        <button class="chip active" data-status="">全部 <span class="n" id="n-all">0</span></button>
+        <button class="chip" data-status="pending">pending <span class="n" id="n-pending">0</span></button>
+        <button class="chip" data-status="running">running <span class="n" id="n-running">0</span></button>
+        <button class="chip" data-status="done">done <span class="n" id="n-done">0</span></button>
+        <button class="chip" data-status="failed">failed <span class="n" id="n-failed">0</span></button>
+        <button class="chip" data-status="interrupted">interrupted <span class="n" id="n-interrupted">0</span></button>
+        <button class="chip" data-status="cancelled">cancelled <span class="n" id="n-cancelled">0</span></button>
+        <button class="chip" data-status="dead">dead <span class="n" id="n-dead">0</span></button>
+      </div>
+    </div>
+    <div class="card-bd flush">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>ID</th><th>类型</th><th>状态</th><th>尝试</th><th>创建</th><th>更新</th><th>载荷</th><th>操作</th>
+          </tr></thead>
+          <tbody id="taskRows"><tr><td colspan="8" class="tbl-empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card-ft"><span class="hint">发布类任务失败即失败，不自动重试；回收次数与尝试次数分开计数。</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">数据缺口<span class="sub">三类统一登记，不报警、不阻断</span></div></div>
+    <div class="card-bd">
+      <div class="grid g3" style="gap:12px">
+        <div class="card" style="margin-top:0">
+          <div class="card-hd" style="padding:9px 12px"><div class="card-title" style="font-size:12px">指标缺口 <span class="badge warn" id="gapMetricCount">0</span></div></div>
+          <div class="card-bd" id="gapMetric" style="font-size:11.5px;color:var(--ink-2)">—</div>
+        </div>
+        <div class="card" style="margin-top:0">
+          <div class="card-hd" style="padding:9px 12px"><div class="card-title" style="font-size:12px">字段待补 <span class="badge warn" id="gapFieldCount">0</span></div></div>
+          <div class="card-bd" id="gapField" style="font-size:11.5px;color:var(--ink-2)">—</div>
+        </div>
+        <div class="card" style="margin-top:0">
+          <div class="card-hd" style="padding:9px 12px"><div class="card-title" style="font-size:12px">能力缺项 <span class="badge muted" id="gapCapabilityCount">0</span></div></div>
+          <div class="card-bd" id="gapCapability" style="font-size:11.5px;color:var(--ink-2)">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </main>
 <script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/tasks.ts"></script>
 </body>
 </html>

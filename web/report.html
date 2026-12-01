@@ -8,17 +8,118 @@
 </head>
 <body data-page="report">
 <main class="page">
+
   <div class="page-head">
     <div>
-      <div class="eyebrow">B5 经营洞察 · 路由占位</div>
+      <div class="eyebrow">W11 · Daily Brief</div>
       <h1 class="page-title">经营日报</h1>
-      <p class="page-desc">T-1 日报、同口径环比与七条诊断。</p>
+      <p class="page-desc">T-1 指标、异常诊断、今日三件事；每条结论都能点回 ins_metrics 原始行。</p>
+      <p class="page-desc" style="margin-top:6px">当前店铺：<b style="color:var(--cyan)" id="rptStore">未选择店铺</b>　<span class="dim">日报按店铺出，一店一份</span></p>
+    </div>
+    <div class="page-actions">
+      <div class="tabs" style="border:none">
+        <a class="tab" href="publish.html">发布工作台</a>
+        <a class="tab" href="finance.html">资金台账</a>
+        <a class="tab active" href="report.html">经营日报</a>
+      </div>
     </div>
   </div>
-  <div class="notice warn">
-    <span class="n-title">尚未实现</span>该页对应批次（B5 经营洞察）尚未交付；当前只保留路由与壳层，不展示演示数据。
+
+  <div class="notice info">
+    <b>SANDBOX METRICS</b>　抓不到就留空并标「数据缺失」，不估算；所有指标均标注来源与抓取时间。
   </div>
+
+  <div class="stat-grid" style="margin-bottom:14px">
+    <div class="stat"><div class="stat-k">T-1 GMV</div><div class="stat-v" id="kpiGmvTop">—</div><div class="stat-sub" id="kpiGmvSub">—</div></div>
+    <div class="stat"><div class="stat-k">订单</div><div class="stat-v" id="kpiOrdersTop">—</div><div class="stat-sub" id="kpiOrdersSub">—</div></div>
+    <div class="stat"><div class="stat-k">曝光</div><div class="stat-v" id="kpiViewsTop">—</div><div class="stat-sub" id="kpiViewsSub">—</div></div>
+    <div class="stat"><div class="stat-k">广告花费</div><div class="stat-v" id="kpiSpendTop">—</div><div class="stat-sub" id="kpiSpendSub">归因 GMV 只作参考</div></div>
+  </div>
+
+  <div class="notice warn">
+    <b>GMV Max 归因含自然单，非纯付费 ROAS。</b>不得把 ad_gmv 当广告纯增量或写进利润表收入。
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">T-1 日报<span class="sub" id="rptDateLabel">—</span></div>
+      <div class="row end" style="margin-left:auto">
+        <input class="input" type="date" style="width:150px" id="rptDate">
+        <button class="btn sm" onclick="loadReport()">看日报</button>
+        <button class="btn sm ghost" onclick="regenerate()">重算 T-1</button>
+        <button class="btn sm ghost" onclick="exportCsv('report')">导出日报 CSV</button>
+      </div>
+    </div>
+    <div class="card-bd">
+      <div class="notice danger" id="noDataBar" style="display:none"></div>
+      <div class="grid g5" id="kpiCards" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px"></div>
+      <table class="tbl">
+        <thead><tr><th>指标</th><th class="num">T-1</th><th class="num">前 7 日均值</th><th class="num">变化</th><th class="num">基线天数</th></tr></thead>
+        <tbody id="compareRows"><tr><td colspan="5" class="tbl-empty">还没有日报</td></tr></tbody>
+      </table>
+      <div class="hint" style="margin-top:8px">环比只在「T-1 有值的同一批商品」上算；基线期缺值天数不进分母；缺值显示「缺失」，不补 0。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">诊断与溯源<span class="sub">每条建议都带「哪个数、对比哪个基线、变化多少、源数据行 id」</span></div></div>
+    <div class="card-bd flush">
+      <table class="tbl">
+        <thead><tr><th style="width:52px">级别</th><th>诊断</th><th>说明</th><th>指标依据</th><th>源数据</th><th>操作</th></tr></thead>
+        <tbody id="diagRows"><tr><td colspan="6" class="tbl-empty">还没有诊断</td></tr></tbody>
+      </table>
+      <div style="padding:12px 16px;border-top:1px solid var(--line-soft)" id="traceBox">
+        <div class="hint" id="traceHint">点「看源数据」展开当前行与基线行</div>
+        <div class="tbl-wrap" id="traceWrap" style="display:none">
+          <table class="tbl">
+            <thead><tr><th>角色</th><th>日期</th><th>商品</th><th class="num">曝光</th><th class="num">订单</th><th class="num">GMV</th><th class="num">广告花费</th><th class="num">归因 GMV</th><th>源行</th></tr></thead>
+            <tbody id="traceRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">今日三件事<span class="sub">按严重度排序 · 不足三条就少给</span></div></div>
+    <div class="card-bd flush">
+      <table class="tbl">
+        <thead><tr><th style="width:34px">#</th><th>动作</th><th>责任</th><th>为什么</th><th>指标依据</th><th>溯源</th></tr></thead>
+        <tbody id="thingRows"><tr><td colspan="6" class="tbl-empty">还没有日报</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">商品与数据缺口</div><span class="badge muted" id="gapCount" style="margin-left:auto">缺口 0 条</span></div>
+      <div class="card-bd">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>商品</th><th class="num">GMV</th><th class="num">订单</th><th>原始行</th></tr></thead>
+            <tbody id="productRows"><tr><td colspan="4" class="tbl-empty">还没有 T-1 指标</td></tr></tbody>
+          </table>
+        </div>
+        <div class="notice warn" id="gapBox" style="margin-top:10px;display:none"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">指标明细<span class="sub">最近 7 天 · 按商品×天逐行</span></div>
+        <button class="btn sm ghost" style="margin-left:auto" onclick="exportCsv('metrics')">导出明细 CSV</button>
+      </div>
+      <div class="card-bd flush">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>日期</th><th>商品</th><th class="num">GMV</th><th class="num">订单</th><th class="num">曝光</th><th class="num">广告花费</th></tr></thead>
+            <tbody id="metricRows"><tr><td colspan="6" class="tbl-empty">还没有指标</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </main>
 <script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/report.ts"></script>
 </body>
 </html>

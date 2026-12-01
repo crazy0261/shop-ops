@@ -2,6 +2,14 @@ import { execFileSync } from 'node:child_process'
 import { expect, test } from '@playwright/test'
 import { readServerEnv } from './env'
 
+const CLEAN_SQL =
+  'TRUNCATE prc_decisions, prc_runs, prc_market_inputs, prc_cost_cards, prd_field_evidence, prd_variants, prd_assets, prd_products CASCADE'
+
+test.beforeAll(() => {
+  const dsn = readServerEnv().APP_DB_DSN
+  execFileSync('psql', [dsn, '-v', 'ON_ERROR_STOP=1', '-c', CLEAN_SQL], { stdio: 'pipe' })
+})
+
 test.afterAll(() => {
   const dsn = readServerEnv().APP_DB_DSN
   execFileSync(
@@ -11,7 +19,7 @@ test.afterAll(() => {
       '-v',
       'ON_ERROR_STOP=1',
       '-c',
-      'TRUNCATE prc_decisions, prc_runs, prc_market_inputs, prc_cost_cards, prd_field_evidence, prd_variants, prd_assets, prd_products CASCADE',
+      CLEAN_SQL,
     ],
     { stdio: 'pipe' },
   )

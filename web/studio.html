@@ -8,17 +8,250 @@
 </head>
 <body data-page="studio">
 <main class="page">
-  <div class="page-head">
+
+  <section class="page-head">
     <div>
-      <div class="eyebrow">B3 内容生产 · 路由占位</div>
-      <h1 class="page-title">美图工作室</h1>
-      <p class="page-desc">图组生产、六项 QA 与视频八段。</p>
+      <div class="eyebrow">美图工作室 · CONTENT STUDIO</div>
+      <h1 class="page-title" style="font-size:26px">让商品图与短视频，好看又能卖</h1>
+      <p class="page-desc">图片生产与视频创作合并成一条线：先出图，再过 QA，再进图组；视频走八段状态机，回传才放行。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn ghost sm" onclick="checkDK()">DesignKit 检查</button>
+      <button class="btn" onclick="Shell.openModal('m-newtask')">新建任务</button>
+      <button class="btn" onclick="batchGen()">批量生成</button>
+      <a class="btn ghost" href="https://www.designkit.cn/" target="_blank" rel="noopener">外链 DesignKit ↗</a>
+    </div>
+  </section>
+
+  <div style="display:grid;grid-template-columns:188px minmax(0,1fr);gap:14px;align-items:start">
+
+    <aside class="card" style="margin-top:0">
+      <div class="card-hd" style="padding:10px 12px"><div class="card-title" style="font-size:12px">内容生产</div></div>
+      <div class="card-bd flush" style="padding:6px">
+        <div class="nav-item active" data-sec="home" style="padding:8px 10px;font-size:12.5px">首页</div>
+        <div class="nav-item" data-sec="tasks" style="padding:8px 10px;font-size:12.5px">设计任务</div>
+        <div class="nav-item" data-sec="suite" style="padding:8px 10px;font-size:12.5px">商品套图</div>
+        <div class="nav-item" data-sec="aplus" style="padding:8px 10px;font-size:12.5px">A+详情</div>
+        <div class="nav-item" data-sec="clone" style="padding:8px 10px;font-size:12.5px">爆款复刻</div>
+        <div class="nav-item" data-sec="post" style="padding:8px 10px;font-size:12.5px">带货图文</div>
+        <div class="nav-item" data-sec="video" style="padding:8px 10px;font-size:12.5px">视频创作</div>
+        <div class="nav-item" data-sec="image" style="padding:8px 10px;font-size:12.5px">图像处理</div>
+        <div class="nav-item" data-sec="assets" style="padding:8px 10px;font-size:12.5px">资产库</div>
+      </div>
+      <div class="card-ft" style="display:block">
+        <div class="label" style="margin-bottom:6px">DesignKit 最近任务</div>
+        <div class="hint" style="line-height:1.8">未连接 DesignKit；终端登录后刷新。工作台不保存访问密钥。</div>
+      </div>
+    </aside>
+
+    <div style="display:grid;gap:14px">
+
+      <div class="card" style="margin-top:0">
+        <div class="card-hd">
+          <div class="card-title">工具与步骤<span class="sub">当前工具：<b id="curTool">商品套图</b></span></div>
+          <span class="badge info" id="studioStageBadge" style="margin-left:auto">停在 01</span>
+        </div>
+        <div class="card-bd">
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px">
+            <div class="dim" style="border:1px solid var(--line-soft);border-radius:7px;padding:6px 7px;background:#17171B" onclick="stepTip(1)"><div class="mono" style="font-size:9.5px">01</div><div style="font-size:11px;font-weight:600">选商品</div></div>
+            <div class="dim" style="border:1px solid var(--line-soft);border-radius:7px;padding:6px 7px;background:#17171B" onclick="stepTip(2)"><div class="mono" style="font-size:9.5px">02</div><div style="font-size:11px;font-weight:600">选底图</div></div>
+            <div class="dim" style="border:1px solid var(--line-soft);border-radius:7px;padding:6px 7px;background:#17171B" onclick="stepTip(3)"><div class="mono" style="font-size:9.5px">03</div><div style="font-size:11px;font-weight:600">生成设置</div></div>
+            <div class="dim" style="border:1px solid var(--line-soft);border-radius:7px;padding:6px 7px;background:#17171B" onclick="stepTip(4)"><div class="mono" style="font-size:9.5px">04</div><div style="font-size:11px;font-weight:600">卖点&amp;要求</div></div>
+            <div class="dim" style="border:1px solid var(--line-soft);border-radius:7px;padding:6px 7px;background:#17171B" onclick="stepTip(5)"><div class="mono" style="font-size:9.5px">05</div><div style="font-size:11px;font-weight:600">包含模块</div></div>
+          </div>
+
+          <div class="grid g2" style="gap:10px">
+            <div class="field">
+              <label class="label">01 选商品<span class="req">*</span></label>
+              <select class="select" id="studioProduct" onchange="pickProduct()"><option value="">从商品档案选择商品</option></select>
+              <div class="hint">只从这里带事实；缺失字段标「待补」，不编。</div>
+            </div>
+            <div class="field">
+              <label class="label">03 生成设置</label>
+              <div class="row tight" style="margin-top:6px"><span class="badge muted">比例 1:1</span><span class="badge muted" id="threadState">风格线程待绑定</span></div>
+              <div class="hint">商品 × 账号固定；档案更新后线程 stale，必须重绑。</div>
+            </div>
+          </div>
+
+          <div class="label" style="margin-bottom:6px">04 商品卖点 <span class="dim" style="font-weight:400">（只写档案事实，缺就报缺）</span></div>
+          <div class="row tight" id="studioFacts" style="margin-bottom:10px"><span class="hint">先选商品</span></div>
+          <div class="field">
+            <label class="label">生成要求</label>
+            <textarea class="textarea" id="genReq" style="min-height:66px" placeholder="英文；写清语言、卖点、禁区；不要出现价格、折扣与绝对化用语。"></textarea>
+            <div class="hint">底图一生一次；未配模型密钥只出占位，占位不能 QA、不能进组。</div>
+          </div>
+          <label class="check" style="margin-bottom:10px"><input type="checkbox" id="aiDisclose" checked disabled> AI 生成必须披露（画面角标 + 文案声明）</label>
+          <div class="row">
+            <button class="btn primary sm" id="genBtn" onclick="generateSet()" disabled>开始生成</button>
+            <button class="btn ghost sm" onclick="stepTip(5)">下一步：包含模块</button>
+            <span class="hint" id="genHint">先选商品并建图组，才能提交生成。</span>
+          </div>
+
+          <div class="hr"></div>
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <div class="label" style="margin:0">工具库<span class="dim" style="font-weight:400"> · 5 个已接入 / 1 个待补</span></div>
+            <span class="hint">选中后用上方步骤继续</span>
+          </div>
+          <div class="grid g2" style="gap:8px">
+            <div class="mx" data-tool="商品套图" data-ratio="1:1" onclick="pickTool(this)" style="padding:9px 10px;cursor:pointer"><div class="mx-hd" style="font-size:12px">商品套图<span class="badge ok" style="margin-left:auto">1:1</span></div><div class="mx-desc" style="min-height:0;font-size:11px">白底 + 场景 + 细节，一套 6 张</div><div class="row tight"><span class="badge info">已接入</span></div></div>
+            <div class="mx" data-tool="A+/详情页" data-ratio="16:9" onclick="pickTool(this)" style="padding:9px 10px;cursor:pointer"><div class="mx-hd" style="font-size:12px">A+ / 详情页<span class="badge ok" style="margin-left:auto">16:9</span></div><div class="mx-desc" style="min-height:0;font-size:11px">长图模块串起来，适合详情页</div><div class="row tight"><span class="badge info">已接入</span></div></div>
+            <div class="mx" data-tool="爆款图复刻" data-ratio="1:1" onclick="pickTool(this)" style="padding:9px 10px;cursor:pointer"><div class="mx-hd" style="font-size:12px">爆款图复刻<span class="badge ok" style="margin-left:auto">1:1</span></div><div class="mx-desc" style="min-height:0;font-size:11px">参考图只拆结构，不直接发布</div><div class="row tight"><span class="badge info">已接入</span></div></div>
+            <div class="mx" data-tool="带货图文" data-ratio="4:5" onclick="pickTool(this)" style="padding:9px 10px;cursor:pointer"><div class="mx-hd" style="font-size:12px">带货图文<span class="badge ok" style="margin-left:auto">4:5</span></div><div class="mx-desc" style="min-height:0;font-size:11px">图组直接进发布工作台</div><div class="row tight"><span class="badge info">已接入</span></div></div>
+            <div class="mx" data-tool="带货短视频" data-ratio="9:16" onclick="pickTool(this)" style="padding:9px 10px;cursor:pointer"><div class="mx-hd" style="font-size:12px">带货短视频<span class="badge ok" style="margin-left:auto">9:16</span></div><div class="mx-desc" style="min-height:0;font-size:11px">八段状态机，回传校验才放行</div><div class="row tight"><span class="badge info">已接入</span><span class="badge muted">视频</span></div></div>
+            <div class="mx" onclick="Shell.toast('360° 旋转视频：待补，等模型与转台素材就位再接','warn')" style="padding:9px 10px;opacity:.7;cursor:not-allowed"><div class="mx-hd" style="font-size:12px">360° 旋转视频<span class="badge muted" style="margin-left:auto">待补</span></div><div class="mx-desc" style="min-height:0;font-size:11px">需要多角度实拍或转台素材</div><div class="row tight"><span class="badge warn">未接入</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0">
+        <div class="card-hd">
+          <div class="card-title">画布与图组<span class="sub" id="setSummary">未建图组</span></div>
+          <div class="row end" style="margin-left:auto">
+            <span class="badge" id="setBadge">—</span>
+            <button class="btn sm" onclick="openBuildSet()">把已选成品建成图组</button>
+            <button class="btn sm primary" onclick="openHandoff()">交接发布到 TikTok</button>
+          </div>
+        </div>
+        <div class="card-bd">
+          <div class="label" style="margin-bottom:6px">商品素材 <span class="dim" style="font-weight:400">（勾选 ≥2 张，六项 QA 全过才能进组）</span></div>
+          <div class="grid g4" id="studioAssets" style="gap:10px"><div class="empty" style="grid-column:1/-1">先选商品</div></div>
+          <div class="hr"></div>
+          <div class="label" style="margin-bottom:6px">图组成品</div>
+          <div class="grid g4" id="studioSetAssets" style="gap:10px"><div class="empty" style="grid-column:1/-1">还没有图组</div></div>
+          <div class="hint" id="handoffHint" style="margin-top:8px">交接的五条置灰条件由后端返回；缺店铺 / 版权 / QA 时按钮置灰。</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0" id="videoCard">
+        <div class="card-hd">
+          <div class="card-title">视频八段<span class="sub" id="videoSummary">未建生产单</span></div>
+          <div class="row end" style="margin-left:auto">
+            <button class="btn sm" onclick="createProduction()">建视频生产单</button>
+            <button class="btn sm" onclick="openVideoHandoff()">交接视频</button>
+          </div>
+        </div>
+        <div class="card-bd">
+          <div class="row tight" id="videoStages"></div>
+          <div class="hr"></div>
+          <div id="videoPanel"><div class="empty">先建生产单：方向 → 提示词 → 质检 → 生成 → 回传 → 诊断 → 发布</div></div>
+          <div class="hr"></div>
+          <div class="label" style="margin-bottom:6px">八段轨迹</div>
+          <div id="videoTrace"><div class="hint">暂无事件</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0">
+        <div class="card-hd"><div class="card-title">DesignKit<span class="sub">外部设计任务</span></div></div>
+        <div class="card-bd"><div class="notice warn" style="margin:0"><span class="n-title">未连接</span>DesignKit 未登录：在终端执行登录命令后刷新；工作台不保存访问密钥。</div></div>
+      </div>
+
     </div>
   </div>
-  <div class="notice warn">
-    <span class="n-title">尚未实现</span>该页对应批次（B3 内容生产）尚未交付；当前只保留路由与壳层，不展示演示数据。
-  </div>
 </main>
+
+<div class="mask" id="m-handoff">
+  <div class="modal" style="width:520px">
+    <div class="modal-hd"><h3>交接发布到 TikTok</h3><button class="x-close" onclick="Shell.closeModal('m-handoff')">×</button></div>
+    <div class="modal-bd">
+      <div class="kv" style="grid-template-columns:84px minmax(0,1fr);font-size:12.5px">
+        <dt>当前店铺</dt><dd id="handoffStore">未选择店铺</dd>
+        <dt>交接通道</dt><dd id="handoffChannel">图文白名单未开通时走浏览器交接单</dd>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label class="label">发布账号<span class="req">*</span></label>
+        <input class="input" id="handoffAcc" placeholder="填发布账号 ID（发布账号配置在配置管理）">
+        <div class="hint">交接只生成计划草稿，不跑预检、不占配额、不发布。</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-handoff')">取消</button>
+      <button class="btn primary" onclick="createPlan()">生成计划草稿</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="m-qa">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd"><h3>六项 QA · 已选 <span id="qaAsset" class="mono" style="font-size:13px">0</span> 张</h3><button class="x-close" onclick="Shell.closeModal('m-qa')">×</button></div>
+    <div class="modal-bd">
+      <div class="grid g2" style="gap:8px 18px">
+        <label class="check"><input type="checkbox" data-qa="subject"> 主体正确</label>
+        <label class="check"><input type="checkbox" data-qa="size_ratio"> 尺寸比例</label>
+        <label class="check"><input type="checkbox" data-qa="text"> 文字无错</label>
+        <label class="check"><input type="checkbox" data-qa="material"> 材质可信</label>
+        <label class="check"><input type="checkbox" data-qa="compliance"> 合规无违禁</label>
+        <label class="check"><input type="checkbox" data-qa="product_match"> 与商品一致</label>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label class="label">复核人<span class="req">*</span></label>
+        <input class="input" id="qaReviewer" placeholder="填真实姓名，AI 不能代签">
+      </div>
+      <div class="hint warn">缺一项或复核人留空，不能进组；占位图不显示 QA 通过。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-qa')">取消</button>
+      <button class="btn primary" onclick="submitQA()">提交 QA</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="m-editgroup">
+  <div class="modal" style="width:520px">
+    <div class="modal-hd"><h3>建组 · 确认版权</h3><button class="x-close" onclick="Shell.closeModal('m-editgroup')">×</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label class="label">版权<span class="req">*</span></label>
+        <select class="select" id="gbAuth" onchange="document.getElementById('gbNoteHint').style.display=(this.value==='authorized'||this.value==='own')?'block':'none'">
+          <option value="">未确认</option>
+          <option value="own">自有</option>
+          <option value="authorized">已授权</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label">备注<span class="req">*</span></label>
+        <textarea class="textarea" id="gbNote" placeholder="自有拍摄说明 / 授权来源、范围、到期时间…"></textarea>
+        <div class="hint warn" id="gbNoteHint">选「自有 / 已授权」必须写备注，否则存不了。</div>
+      </div>
+      <div class="hint">≥2 张过 QA + 版权确认才能建组；占位图一律不能进组。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-editgroup')">取消</button>
+      <button class="btn primary" onclick="saveGroup()">保存并建组</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="m-newtask">
+  <div class="modal" style="width:520px">
+    <div class="modal-hd"><h3>新建任务</h3><button class="x-close" onclick="Shell.closeModal('m-newtask')">×</button></div>
+    <div class="modal-bd">
+      <div class="notice warn" style="margin:0"><span class="n-title">未接入</span>DesignKit 任务需要终端登录；工作台不伪造已提交。图组生产先用「把已选成品建成图组」。</div>
+    </div>
+    <div class="modal-ft"><button class="btn primary" onclick="Shell.closeModal('m-newtask')">知道了</button></div>
+  </div>
+</div>
+
+<div class="mask" id="m-vhandoff">
+  <div class="modal" style="width:520px">
+    <div class="modal-hd"><h3>交接视频到发布工作台</h3><button class="x-close" onclick="Shell.closeModal('m-vhandoff')">×</button></div>
+    <div class="modal-bd">
+      <div class="kv" style="grid-template-columns:84px minmax(0,1fr);font-size:12.5px">
+        <dt>当前店铺</dt><dd id="vHandoffStore">未选择店铺</dd>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label class="label">发布账号<span class="req">*</span></label>
+        <input class="input" id="vHandoffAcc" placeholder="填发布账号 ID">
+        <div class="hint">诊断通过后才能交接；只生成计划草稿，不发布。</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-vhandoff')">取消</button>
+      <button class="btn primary" onclick="createVideoPlan()">生成计划草稿</button>
+    </div>
+  </div>
+</div>
+
 <script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/studio.ts"></script>
 </body>
 </html>

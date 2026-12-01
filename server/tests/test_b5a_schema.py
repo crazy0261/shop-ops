@@ -28,7 +28,7 @@ APPENDIX_A_COLUMNS = {
     },
     "fin_reconcile_runs": {
         "id", "store_id", "period", "total_count", "matched_count",
-        "diff_counts", "created_at",
+        "diff_counts", "created_at", "details",
     },
     "fin_fx_rates": {
         "id", "base_currency", "quote_currency", "rate_date", "rate", "source",

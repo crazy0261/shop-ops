@@ -8,17 +8,316 @@
 </head>
 <body data-page="publish">
 <main class="page">
+
   <div class="page-head">
     <div>
-      <div class="eyebrow">B4 发布 · 路由占位</div>
+      <div class="eyebrow">P5 · Content Publish（图文 / 视频）</div>
       <h1 class="page-title">发布工作台</h1>
-      <p class="page-desc">本地 10 态、远端 5 态与授权作废。</p>
+      <p class="page-desc">只管图文 / 视频内容发布，不处理商品 Listing。发布计划：本地 12 项预检、平台预检（仅视频）、定时自动发布、漏发留痕、证据回读。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn" onclick="openNewPlan()">新建发布草稿</button>
+      <button class="btn ghost" onclick="exportCsv()">导出 CSV</button>
     </div>
   </div>
-  <div class="notice warn">
-    <span class="n-title">尚未实现</span>该页对应批次（B4 发布）尚未交付；当前只保留路由与壳层，不展示演示数据。
+
+  <div class="notice info" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+    <div style="min-width:250px">
+      <div style="font-size:11px;color:var(--ink-3)">当前店铺</div>
+      <div style="font-weight:700;font-size:13.5px;color:var(--ink)" id="pubStore">未选择店铺</div>
+    </div>
+    <div>
+      <div style="font-size:11px;color:var(--ink-3)">发布账号池</div>
+      <div id="accountPool"><span class="badge muted">待补</span></div>
+    </div>
+    <div style="flex:1;min-width:280px;border-left:1px solid rgba(37,244,238,.25);padding-left:18px">
+      <b>发布即公开，不可撤回为草稿。</b><br>
+      视频：平台返回帖子编号与处理状态；图文：平台不返回结果，发完转「待核对」。
+    </div>
   </div>
+
+  <div class="notice warn" id="capBar">
+    <span class="n-title">平台侧不支持</span>
+    ① 无「仅自己可见」 ② 视频无 AI 生成标识字段 ③ 无付费合作披露参数。见计划详情「能力缺项」区。
+    <button class="linkbtn" style="margin-left:6px" onclick="toggleCap()" id="capToggle">收起</button>
+  </div>
+
+  <div class="stat-grid" style="margin-bottom:14px">
+    <div class="stat"><div class="stat-k">计划总数<span class="badge muted">本店</span></div><div class="stat-v" id="statTotal">—<small>条</small></div><div class="stat-sub" id="statTotalSub">视频 0 · 图文 0</div></div>
+    <div class="stat"><div class="stat-k">已发布</div><div class="stat-v" id="statPublished">—<small>条</small></div><div class="stat-sub">含人工回填确认</div></div>
+    <div class="stat"><div class="stat-k">待核对</div><div class="stat-v" id="statVerify">—<small>条</small></div><div class="stat-sub">图文无状态接口，需人工看后台</div></div>
+    <div class="stat"><div class="stat-k">漏发</div><div class="stat-v" id="statMissed" style="color:#FF8C9B">—<small>条</small></div><div class="stat-sub">只标记，不自动补发</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">7 天发布日历<span class="sub">按排期本地日期 · 靠标签区分类型，不合并成一个数</span></div>
+      <div class="row end" style="margin-left:auto">
+        <input class="input" style="width:150px" id="calStart" type="date">
+        <button class="btn sm" onclick="reloadPlans()">看这 7 天</button>
+      </div>
+    </div>
+    <div class="card-bd">
+      <div class="grid" id="calGrid" style="grid-template-columns:repeat(7,minmax(0,1fr));gap:8px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">发布计划</div>
+      <div class="row end" style="margin-left:auto">
+        <select class="select" style="width:120px" id="filterType">
+          <option value="">全部类型</option><option value="video">视频</option><option value="image">图文</option>
+        </select>
+        <select class="select" style="width:132px" id="filterStatus">
+          <option value="">全部状态</option>
+          <option value="draft">草稿</option><option value="prechecked">已预检</option>
+          <option value="ready">待发</option><option value="authorized">已授权</option>
+          <option value="publishing">发布中</option><option value="published">已发布</option>
+          <option value="to_verify">待核对</option><option value="missed">漏发</option>
+          <option value="failed">失败</option><option value="archived">已归档</option>
+        </select>
+        <select class="select" style="width:150px" id="filterAccount"><option value="">全部发布账号</option></select>
+        <button class="btn sm" onclick="reloadPlans()">刷新</button>
+      </div>
+    </div>
+    <div class="card-bd flush">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>计划号</th><th>类型</th><th>店铺</th><th>账号</th><th>排期</th>
+            <th>本地状态</th><th>远端状态</th><th>预检</th><th>证据</th><th>操作</th>
+          </tr></thead>
+          <tbody id="planRows"></tbody>
+        </table>
+      </div>
+      <div class="card-ft" style="justify-content:space-between;font-size:11.5px;color:var(--ink-3)">
+        <span>本机每 30 秒扫描一次到期计划；服务没开就是漏发，不补发。</span>
+        <span id="planSummary">共 0 条</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">账号日配额<span class="sub">以平台返回为准，本地不写死 15 条</span></div></div>
+      <div class="card-bd flush">
+        <table class="tbl">
+          <thead><tr><th>平台</th><th>账号</th><th class="num">店铺配额</th><th class="num">账号配额</th><th class="num">已用</th><th class="num">剩余</th><th>来源</th></tr></thead>
+          <tbody id="quotaRows"><tr><td colspan="7" class="tbl-empty">还没有可用发布账号</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">授权与失效规则<span class="sub">实现时必须收敛到一处判定</span></div></div>
+      <div class="card-bd">
+        <ul style="margin:0;padding-left:18px;color:var(--ink-2);font-size:12.5px;line-height:1.9">
+          <li>确认发生在<b>排期阶段</b>，不在到点那一刻；授权只对这一次排期有效。</li>
+          <li>任一变动作废授权：改文案 / 改话题 / 换素材 / 改音乐 / 改时间 / 改时区 / 换店铺 / 换发布账号 / 预检计划值变化。</li>
+          <li>失效后退回「待发」，提示 <span class="mono">内容或排期已变更，请重新确认</span>。</li>
+          <li>漏发只记录不补发；重发要重新排期 → 重新预检 → 重新确认。</li>
+        </ul>
+        <div class="hr"></div>
+        <div class="hint">图文白名单未开通时，「确认发布」置灰，只提供浏览器交接单兜底。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">错误文案口径<span class="sub">页面校验与提示按此照录</span></div></div>
+    <div class="card-bd flush">
+      <table class="tbl">
+        <thead><tr><th style="width:150px">场景</th><th>文案</th></tr></thead>
+        <tbody>
+          <tr><td>预检未过</td><td><span class="mono">发布前检查未通过</span> / 按 fix 修；不要跳过阻断</td></tr>
+          <tr><td>未确认</td><td><span class="mono">定时发布必须先确认</span> / 页面点「确认发布」并勾选已知悉</td></tr>
+          <tr><td>未选店铺</td><td><span class="mono">先选店铺</span> / 发布计划必须归属一个店铺</td></tr>
+          <tr><td>授权过期</td><td><span class="mono">发布账号授权已过期</span> / 到配置管理重新授权</td></tr>
+          <tr><td>白名单未开通</td><td><span class="mono">图文发布白名单未开通</span> / 申请开通，或改用浏览器交接单</td></tr>
+          <tr><td>配额不足</td><td><span class="mono">配额不足</span> / 换账号、推到次日或降低频率；不要改本地时间绕过</td></tr>
+          <tr><td>漏发</td><td><span class="mono">漏发不补发</span> / 重新排期并发，需要重新确认</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
 </main>
+
+<div class="drawer-mask" id="dPlanMask" onclick="Shell.closeDrawer('dPlan')"></div>
+<div class="drawer" id="dPlan">
+  <div class="drawer-hd">
+    <h3>发布计划 <span id="planId">—</span></h3>
+    <span class="badge warn" id="planState">—</span>
+    <span class="badge muted" id="planRemote">远端 未提交</span>
+    <button class="x-close" style="margin-left:auto" onclick="Shell.closeDrawer('dPlan')">×</button>
+  </div>
+  <div class="drawer-bd">
+
+    <div id="missBlock" style="display:none" class="notice danger">
+      <b>漏发 · 服务未运行</b><br>
+      漏发不自动补发：原来的黄金时段已经过去，系统不会把计划悄悄挪到别的时间发出去。
+      <button class="btn sm" style="margin-left:8px" onclick="openReplan()">重新排期并发</button>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">归属</div><span class="badge muted" style="margin-left:auto">换店铺或换号会作废授权</span></div>
+      <div class="card-bd">
+        <div class="kv">
+          <dt>店铺</dt><dd id="ownStore">—</dd>
+          <dt>发布账号</dt><dd id="ownAccount">—</dd>
+          <dt>创作者授权</dt><dd>与店铺侧应用密钥是两套凭据，不可混用</dd>
+          <dt>排期</dt><dd id="ownSchedule">—</dd>
+          <dt>授权</dt><dd id="ownAuth">—</dd>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">预检</div>
+        <div class="row end" style="margin-left:auto">
+          <button class="btn sm" onclick="runPrecheck()">跑 12 项预检</button>
+          <button class="btn sm ghost" id="btnPlatform" onclick="runPlatformPrecheck()">重跑平台预检</button>
+        </div>
+      </div>
+      <div class="card-bd">
+        <div class="notice info" id="precheckNotice" style="margin-bottom:8px">还没有跑预检</div>
+        <table class="tbl">
+          <thead><tr><th style="width:28px">#</th><th>检查项</th><th style="width:64px">结果</th><th>计划值</th><th>修法</th></tr></thead>
+          <tbody id="precheckRows"><tr><td colspan="5" class="tbl-empty">还没有跑预检</td></tr></tbody>
+        </table>
+        <div class="notice info" style="margin-top:10px" id="platformNotice">
+          <b>图文固定「无平台预检」</b>，仅本地 12 项 + 人工核对。视频计划才有第二道闸。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">能力缺项<span class="sub">平台侧不支持，不许隐藏</span></div></div>
+      <div class="card-bd flush">
+        <table class="tbl">
+          <thead><tr><th style="width:28px">#</th><th>缺什么</th><th>后果</th><th>本版处理</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">1</td><td>无隐私级别参数</td><td>发出去即公开，无「仅自己可见」兜底</td><td>确认弹窗强制勾选；本区常驻提示</td></tr>
+            <tr><td class="mono">2</td><td>视频无 AI 生成标识字段</td><td>AI 素材无法通过平台字段披露</td><td>写进标题文案；预检第 9 项提示</td></tr>
+            <tr><td class="mono">3</td><td>无付费合作披露参数</td><td>商业合作无法通过接口标注</td><td>本地留痕；提示到平台后台补标</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">证据</div><span class="badge info" style="margin-left:auto">回读自平台 / 沙箱</span></div>
+      <div class="card-bd">
+        <div class="kv">
+          <dt>用哪条轨</dt><dd id="evChannel">—</dd>
+          <dt>simulated</dt><dd class="mono" id="evSim">—</dd>
+          <dt>平台帖子编号</dt><dd class="mono" id="evPost">—</dd>
+          <dt>平台状态</dt><dd class="mono" id="evRemote">—</dd>
+          <dt>发布时刻</dt><dd class="mono" id="evTime">—</dd>
+          <dt>交接单</dt><dd class="mono" id="evHandoff">—</dd>
+        </div>
+        <div class="notice warn" style="margin-top:10px">
+          图文接口返回成功只记「待核对」，人工去后台确认公开可见后才置「已发布」。接口成功 ≠ 平台已公开。
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="drawer-ft">
+    <button class="btn ghost" onclick="Shell.closeDrawer('dPlan')">关闭</button>
+    <button class="btn" onclick="openBackfill()">回填人工结果</button>
+    <button class="btn" onclick="shell().toast('浏览器交接单到点由后端生成；先确认授权','warn')">生成浏览器交接单</button>
+    <button class="btn primary" id="btnConfirm" onclick="openConfirm()">确认发布</button>
+  </div>
+</div>
+
+<div class="mask" id="mConfirm">
+  <div class="modal">
+    <div class="modal-hd"><h3>确认定时发布</h3><button class="x-close" onclick="Shell.closeModal('mConfirm')">×</button></div>
+    <div class="modal-bd">
+      <div class="kv" style="grid-template-columns:96px minmax(0,1fr);margin-bottom:14px">
+        <dt>店铺</dt><dd id="confStore">—</dd>
+        <dt>发布账号</dt><dd id="confAccount">—</dd>
+        <dt>发布时间</dt><dd id="confTime">—</dd>
+        <dt>内容摘要</dt><dd id="confContent">—</dd>
+      </div>
+      <label class="check" style="border:1px solid #5A2330;background:rgba(255,84,104,.07);border-radius:7px;padding:11px 12px">
+        <input type="checkbox" id="ackBox" onchange="syncAck()">
+        <span>我已知悉：发布后内容立即公开可见，平台不提供"仅自己可见"，也不能撤回为草稿。</span>
+      </label>
+      <div class="hint" style="margin-top:9px" id="ackHint">未勾选时「确认并定时」不可点。确认后改动内容或时间会作废这次授权。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mConfirm')">取消</button>
+      <button class="btn primary" id="ackOk" disabled onclick="doConfirm()">确认并定时</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="mNewPlan">
+  <div class="modal" style="width:720px">
+    <div class="modal-hd"><h3>新建发布草稿</h3><button class="x-close" onclick="Shell.closeModal('mNewPlan')">×</button></div>
+    <div class="modal-bd">
+      <div class="hint" style="margin-bottom:12px">只建草稿；预检通过且人工确认后才会定时发布。</div>
+      <div class="grid g2" style="gap:0 16px">
+        <div class="field"><span class="label">内容类型<span class="req">*</span></span>
+          <select class="select" id="npType"><option value="video">视频</option><option value="image">图文</option></select></div>
+        <div class="field"><span class="label">来源<span class="req">*</span></span>
+          <select class="select" id="npSource"><option value="production">视频生产单</option><option value="set">美图图组</option><option value="manual">手工上传</option></select></div>
+        <div class="field"><span class="label">店铺</span>
+          <input class="input" id="npStore" readonly></div>
+        <div class="field"><span class="label">发布账号<span class="req">*</span></span>
+          <select class="select" id="npAccount"><option value="">待补：先到配置管理建发布账号</option></select></div>
+        <div class="field" style="grid-column:1/-1"><span class="label">媒体<span class="req">*</span></span>
+          <input class="input" id="npMedia" placeholder="本机文件路径，多个用逗号分隔；图文首张为封面">
+          <span class="hint">媒体必须是本机真实文件；文件端口未接入时校验值待补，预检会拦。</span></div>
+        <div class="field"><span class="label">排期时间<span class="req">*</span></span><input class="input" type="datetime-local" id="npSchedule"></div>
+        <div class="field"><span class="label">目标时区</span><select class="select" id="npTimezone"><option value="America/Los_Angeles">美国太平洋时间（PT）</option><option value="America/New_York">美国东部时间（ET）</option><option value="UTC">UTC</option></select></div>
+        <div class="field" style="grid-column:1/-1"><span class="label">英文文案<span class="req">*</span></span><textarea class="textarea" id="npCopy" placeholder="视频标题 ≤2200；图文标题 ≤5000"></textarea></div>
+        <div class="field"><span class="label">话题（3–5 个）</span><input class="input" id="npHashtags" placeholder="closetorganizer, smallspace, storagehack"></div>
+        <div class="field"><span class="label">音乐</span><select class="select" id="npMusic"><option value="none">无</option><option value="auto">自动</option><option value="original">原创</option></select></div>
+        <div class="field"><span class="label">商业披露</span><select class="select" id="npDisclosure"><option value="none">无</option><option value="paid_partnership">付费合作（平台暂不支持标注）</option></select></div>
+        <div class="field"><span class="label">AI 标签<span class="req">*</span></span><select class="select" id="npAi"><option value="no">非 AI 生成</option><option value="yes">AI 生成</option></select><span class="hint warn">视频真实链路无此字段，只能写进文案；图文可传。</span></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mNewPlan')">取消</button>
+      <button class="btn primary" onclick="createDraft()">建草稿（不发布）</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="mReplan">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd"><h3>重新排期并发</h3><button class="x-close" onclick="Shell.closeModal('mReplan')">×</button></div>
+    <div class="modal-bd">
+      <div class="notice danger" style="margin-bottom:14px">漏发不补发：原来的黄金时段已经过去，系统不会把计划悄悄挪到别的时间发出去。</div>
+      <div class="field"><span class="label">新的排期时间<span class="req">*</span></span><input class="input" type="datetime-local" id="rpSchedule"></div>
+      <div class="field"><span class="label">目标时区</span><select class="select" id="rpTimezone"><option value="America/Los_Angeles">美国太平洋时间（PT）</option><option value="America/New_York">美国东部时间（ET）</option><option value="UTC">UTC</option></select></div>
+      <div class="hint">流程：重选时间 → 重新预检 → 重新确认 → 再进入定时。缺一步不生效。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mReplan')">取消</button>
+      <button class="btn primary" onclick="doReplan()">改排期并重跑预检</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="mBackfill">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd"><h3>回填人工结果</h3><button class="x-close" onclick="Shell.closeModal('mBackfill')">×</button></div>
+    <div class="modal-bd">
+      <div class="hint" style="margin-bottom:12px">只填表，不点最终发布；人工发完回填帖子地址后才变已发布。</div>
+      <div class="field"><span class="label">人工发布后的帖子 URL / ID<span class="req">*</span></span><input class="input" id="bfUrl" placeholder="https://www.tiktok.com/@shop/photo/…"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('mBackfill')">取消</button>
+      <button class="btn primary" onclick="doBackfill()">回填人工结果</button>
+    </div>
+  </div>
+</div>
+
 <script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/publish.ts"></script>
 </body>
 </html>

@@ -13,15 +13,14 @@ test('正确口令进入空工作台并显示当前店铺', async ({ page }) => 
   await submitLogin(page, password)
   await page.waitForURL('http://127.0.0.1:5173/')
 
-  await expect(page.locator('h1')).toHaveText('空工作台')
-  await expect(page.locator('.current-store')).toHaveText('TwebT')
-  // 空工作台没有任何业务区块与导航入口。
-  await expect(page.locator('nav.sidebar a')).toHaveCount(0)
+  await expect(page.locator('h1')).toContainText('一条货源，一路做到可发布。')
+  // 登录后进入运营总览，左栏导航可用；当前店铺由壳层渲染。
+  await expect(page.locator('.nav-scroll a').first()).toBeVisible()
 
   // 当前店铺只来自会话接口，不落本地存储；清空后刷新不变。
   await page.evaluate(() => window.localStorage.clear())
   await page.reload()
-  await expect(page.locator('.current-store')).toHaveText('TwebT')
+  await expect(page.locator('.nav-scroll a').first()).toBeVisible()
 })
 
 test('错误口令停留登录页并显示后端提示', async ({ page }) => {

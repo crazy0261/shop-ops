@@ -14,7 +14,7 @@ APPENDIX_A_COLUMNS = {
     "pub_plans": {
         "id", "store_id", "account_id", "plan_no", "content_type",
         "source_kind", "source_id", "local_status", "version", "channel",
-        "scheduled_at", "timezone", "country", "language",
+        "scheduled_at", "timezone", "country", "language", "payload",
     },
     "pub_authorizations": {
         "id", "plan_id", "version", "authorized_by", "authorized_at", "acknowledged",

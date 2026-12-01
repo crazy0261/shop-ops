@@ -21,7 +21,7 @@ APPENDIX_A_COLUMNS = {
     },
     "cnt_sets": {
         "id", "product_id", "store_id", "status", "style_thread_id",
-        "qa_passed_count", "created_at",
+        "qa_passed_count", "created_at", "copyright", "copyright_note",
     },
     "cnt_set_assets": {
         "id", "set_id", "file_id", "role", "qa", "parent_asset_id",

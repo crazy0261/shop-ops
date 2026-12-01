@@ -3,22 +3,212 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TikTok 采集 · 素材 · 电商工作台</title>
+<title>TikTok 采集台 · 电商工作台</title>
 <link rel="stylesheet" href="assets/shell.css">
 </head>
 <body data-page="collect-tiktok">
 <main class="page">
-  <div class="page-head">
+
+  <section class="page-head">
     <div>
-      <div class="eyebrow">B3 内容生产 · 路由占位</div>
-      <h1 class="page-title">TikTok 采集 · 素材</h1>
-      <p class="page-desc">公开视频采集与快照收件箱。</p>
+      <div class="eyebrow">TIKTOK COLLECT · SNAPSHOT &amp; LIBRARY</div>
+      <h1 class="page-title">TikTok 采集台</h1>
+      <p class="page-desc">采集条目与封面素材库合并在这一页：公开快照入库只存元数据与封面，不补 0、不下载原片；看完素材再回采集收件箱扩量。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn primary" onclick="Shell.openModal('m-import')">导入快照</button>
+      <button class="btn" disabled title="当前版本未接入单链接采集；请使用快照导入">单链接 · 未接入</button>
+      <div class="row tight">
+        <span class="dim" style="font-size:11.5px">视图</span>
+        <button class="chip active" data-tkview="card" onclick="setTkView('card')">卡片</button>
+        <button class="chip" data-tkview="table" onclick="setTkView('table')">表格</button>
+      </div>
+      <button class="btn ghost sm" onclick="exportCsv()">导出 CSV</button>
+    </div>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px">
+    <div class="stat"><div class="stat-k">采集条目</div><div class="stat-v" id="tkTotal">—<small>条</small></div><div class="stat-sub" id="tkTotalSub">—</div></div>
+    <div class="stat"><div class="stat-k">保留</div><div class="stat-v" id="tkKept">—<small>条</small></div><div class="stat-sub">判重 + 配额后保留</div></div>
+    <div class="stat"><div class="stat-k">封面覆盖</div><div class="stat-v" id="tkCover">—<small>/—</small></div><div class="stat-sub">本地封面 · 不补占位图</div></div>
+    <div class="stat"><div class="stat-k">缺封面</div><div class="stat-v" id="tkNoCover">—<small>条</small></div><div class="stat-sub">缺封面按实留白</div></div>
+    <div class="stat"><div class="stat-k">判重命中</div><div class="stat-v" id="tkDuplicate">—</div><div class="stat-sub" id="tkCountsSub">保留 / 判重 / 配额 / 降级</div></div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card-bd" style="padding:12px 16px">
+      <div class="row" style="gap:10px;flex-wrap:nowrap">
+        <div style="flex:1;min-width:0;position:relative">
+          <input class="input" id="tkSearch" placeholder="搜索视频标题、作者、商品、类目、hashtag" style="padding-right:46px">
+          <span class="mono" style="position:absolute;right:12px;top:9px;font-size:10.5px;color:var(--ink-3);border:1px solid var(--line);border-radius:3px;padding:0 5px;line-height:16px">/</span>
+        </div>
+        <span class="hint nowrap">按 <span class="mono">/</span> 直接搜</span>
+      </div>
+      <div class="filters" style="margin-top:10px">
+        <button class="chip active" data-f="all">全部</button>
+        <button class="chip" data-f="kept">保留</button>
+        <button class="chip" data-f="quota_dropped">配额剔除</button>
+        <button class="chip" data-f="duplicate">重复</button>
+        <button class="chip" data-f="missing_cover">缺封面</button>
+        <button class="chip" data-f="has_cover">有封面</button>
+        <button class="chip" data-f="has_goods">有商品卡</button>
+        <span class="hint" id="tkShown" style="margin-left:auto">显示 0 条</span>
+      </div>
     </div>
   </div>
-  <div class="notice warn">
-    <span class="n-title">尚未实现</span>该页对应批次（B3 内容生产）尚未交付；当前只保留路由与壳层，不展示演示数据。
-  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="tabs" style="padding:0 10px">
+      <button class="tab active" data-tab="tk" data-paneid="items">采集条目<span class="n" id="tkCountItems">—</span></button>
+      <button class="tab" data-tab="tk" data-paneid="library">素材库<span class="n" id="tkCountLibrary">—</span></button>
+      <button class="tab" data-tab="tk" data-paneid="keywords">关键词组<span class="n">0</span></button>
+      <button class="tab" data-tab="tk" data-paneid="inbox">快照收件箱<span class="n">0</span></button>
+    </div>
+
+    <!-- 采集条目 -->
+    <div data-pane-group="tk" data-pane="items">
+      <div id="tkTableView">
+      <div class="tbl-wrap">
+        <table class="tbl" id="tkTable">
+          <thead><tr><th>视频</th><th>作者</th><th>类目 · 商品</th><th class="num">播放 · 赞</th><th class="num">互动率</th><th>状态</th><th>发布</th></tr></thead>
+          <tbody id="tkRows"></tbody>
+        </table>
+      </div>
+      <div class="card-ft">
+        <span class="hint">「缺封面 / 临时首帧」是入库时的来源标记；缺封面显示「缺封面」，不补占位图。</span>
+      </div>
+      </div>
+
+      <div id="tkCardView" style="display:none">
+        <div class="card-bd">
+          <div class="grid g4" id="tkCards" style="gap:10px"></div>
+          <div class="hint" style="margin-top:10px">卡片视图只显示封面、标题与三项指标；缺封面「不补占位图 / SNAPSHOT ONLY」。</div>
+        </div>
+      </div>
+
+      <div class="pager"><span id="tkPager">共 0 条</span></div>
+    </div>
+
+    <!-- 素材库 -->
+    <div class="card-bd" data-pane-group="tk" data-pane="library" style="display:none">
+      <div class="notice info" style="margin-bottom:12px">
+        <span class="n-title">素材库</span>采集条目里已下载到本地的封面都在这一屏；点开看大图，原片去 TikTok，只做学习参考。
+      </div>
+      <div class="grid g4" id="tkLibrary" style="gap:10px"></div>
+      <div class="hint" style="margin-top:10px">缺图不补占位图；点开大图只做识别，不当官方封面或发布素材。</div>
+    </div>
+
+    <!-- 关键词组 -->
+    <div data-pane-group="tk" data-pane="keywords" style="display:none">
+      <div class="card-bd" style="padding:12px 16px;display:flex;align-items:center;gap:10px">
+        <span class="hint">按关键词分组跑轮次；本版未建关键词表，先显示空态，不写演示数据。</span>
+        <button class="btn sm" style="margin-left:auto" onclick="Shell.openModal('m-kw')">＋ 新建关键词组</button>
+      </div>
+      <div class="card-bd"><div class="empty">暂无关键词组</div></div>
+    </div>
+
+    <!-- 快照收件箱 -->
+    <div class="card-bd" data-pane-group="tk" data-pane="inbox" style="display:none">
+      <div class="notice info">
+        <span class="n-title">收件箱</span>本版只支持浏览器选择 JSON 导入；导入前不写库，失败记录不补 0。
+      </div>
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div class="row" style="gap:10px">
+          <b>快照文件</b>
+          <span class="badge muted" id="tkInboxHint">未选择文件</span>
+        </div>
+        <div class="row tight">
+          <button class="btn sm ghost" onclick="rerunDedupe()">重跑去重</button>
+          <button class="btn sm primary" onclick="Shell.openModal('m-import')">导入快照</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>文件</th><th>大小</th><th>状态</th><th>修改时间</th><th>说明</th><th></th></tr></thead>
+          <tbody id="tkInboxRows"><tr><td colspan="6" class="tbl-empty">还没有导入过快照</td></tr></tbody>
+        </table>
+      </div>
+      <div class="hint" style="margin-top:10px">再次导入同一文件按编号更新原记录，不新增行；导入结果给四类计数。</div>
+    </div>
+
 </main>
+
+<!-- 导入快照 -->
+<div class="mask" id="m-import">
+  <div class="modal" style="width:660px">
+    <div class="modal-hd"><h3>导入快照</h3><button class="x-close" onclick="Shell.closeModal('m-import')">×</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label class="label">选择快照文件<span class="req">*</span></label>
+        <input class="input" type="file" id="importFile" accept=".json,application/json">
+        <div class="hint">支持 JSON 数组或 {"items": [...]}；只存元数据与封面，不下载原片。</div>
+      </div>
+      <div class="grid g2" style="gap:10px">
+        <div class="field">
+          <label class="label">关键词（可选）</label>
+          <input class="input" id="importKw" placeholder="只用于归组，不覆盖快照内字段">
+        </div>
+        <div class="field">
+          <label class="label">只导前 N 条（0 = 全部）</label>
+          <input class="input mono" id="importLimit" value="0">
+        </div>
+      </div>
+      <div class="notice" style="margin:0">导入后先看四类计数：保留 / 判重命中 / 配额剔除 / 降级（缺指纹）。缺封面不补占位图。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-import')">取消</button>
+      <button class="btn primary" onclick="doImport()">开始导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新建关键词组 -->
+<div class="mask" id="m-kw">
+  <div class="modal" style="width:520px">
+    <div class="modal-hd"><h3>新建关键词组</h3><button class="x-close" onclick="Shell.closeModal('m-kw')">×</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label class="label">组名<span class="req">*</span></label>
+        <input class="input" id="kwName" placeholder="例如：露营收纳 0714">
+      </div>
+      <div class="field">
+        <label class="label">关键词<span class="req">*</span></label>
+        <textarea class="textarea" id="kwList" placeholder="逗号或换行分隔，最多 30 个&#10;例如：camping storage, gear box, car organizer"></textarea>
+        <div class="hint">最多 30 个；中文、英文都可，系统不做翻译。</div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label class="label">单关键词目标</label>
+        <input class="input mono" value="300">
+        <div class="hint">默认 300；没有采集的轮次显示「待采」。</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="Shell.closeModal('m-kw')">取消</button>
+      <button class="btn primary" onclick="createKw()">创建关键词组</button>
+    </div>
+  </div>
+</div>
+
+<!-- 大图观看 -->
+<div class="mask" id="m-lightbox">
+  <div class="modal" style="width:720px">
+    <div class="modal-hd"><h3 id="lbTitle">封面 01</h3><span class="badge muted" id="lbCount" style="margin-left:6px">1 / 8</span><button class="x-close" onclick="Shell.closeModal('m-lightbox')">×</button></div>
+    <div class="modal-bd" style="display:grid;place-items:center;gap:12px">
+      <div id="lbStage" style="width:300px;height:400px;background:#242429;border:1px solid #33333C;border-radius:8px;display:grid;place-items:center;font-size:11px;color:#8B8B96;text-align:center;line-height:1.8">缺封面<br><span id="lbSize">—</span></div>
+      <div class="row" style="justify-content:center;gap:10px">
+        <span class="dim mono" id="lbMeta" style="font-size:11px">—</span>
+        <span class="badge muted">仅学习参考</span>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" onclick="lbStep(-1)">上一张</button>
+      <button class="btn ghost" onclick="lbStep(1)">下一张</button>
+      <button class="btn" onclick="Shell.closeModal('m-lightbox')">关闭</button>
+    </div>
+  </div>
+</div>
+
 <script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/collect-tiktok.ts"></script>
 </body>
 </html>

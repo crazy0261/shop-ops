@@ -14,10 +14,18 @@ from app.config import ConfigError, Settings, load_settings
 
 def require_settings() -> Settings | None:
     try:
-        return load_settings()
+        settings = load_settings()
     except ConfigError as exc:
         print(exc, file=sys.stderr)
         return None
+    from app.core import crypto
+
+    try:
+        crypto.require_ready()
+    except crypto.CryptoUnavailable as exc:
+        print(f"crypto.unavailable: {exc}", file=sys.stderr)
+        return None
+    return settings
 
 
 def database_name(settings: Settings) -> str | None:
@@ -35,11 +43,14 @@ def announce(role: str, db_name: str) -> None:
 
 
 def serve_queue(role: str, db_name: str, dsn: str) -> int:
-    """B0 worker：领取任务后立即标记完成；真正的任务处理在各域接入。"""
-    from app.core import queue
+    """B6C worker：租约领取 + 心跳续租 + 处理器路由 + 失败不重试。"""
+    import threading
+
+    from app.core import handlers, queue
 
     announce(role, db_name)
     worker_id = f"{role}:{os.getpid()}"
+    lease_seconds = 60
     running = True
 
     def _stop(signum: int, _frame: object) -> None:
@@ -55,11 +66,45 @@ def serve_queue(role: str, db_name: str, dsn: str) -> int:
         try:
             conn = queue.connect(dsn)
             try:
-                task = queue.claim_one(conn, worker_id=worker_id, lease_seconds=5)
+                task = queue.claim_one(conn, worker_id=worker_id, lease_seconds=lease_seconds)
                 if task is not None:
                     claimed = True
                     print(f"role={role} claimed task={task['id']}", flush=True)
-                    queue.complete(conn, task["id"])
+                    stop_heartbeat = threading.Event()
+
+                    def _heartbeat(task_id=task["id"], stop=stop_heartbeat) -> None:
+                        beat = queue.connect(dsn)
+                        try:
+                            while not stop.wait(lease_seconds / 3):
+                                if not queue.renew_lease(
+                                    beat,
+                                    task_id,
+                                    worker_id=worker_id,
+                                    lease_seconds=lease_seconds,
+                                ):
+                                    break
+                                beat.commit()
+                        finally:
+                            beat.close()
+
+                    thread = threading.Thread(target=_heartbeat, daemon=True)
+                    thread.start()
+                    try:
+                        handler = handlers.HANDLERS.get(task["kind"])
+                        if handler is None:
+                            raise LookupError(f"未注册的任务类型：{task['kind']}")
+                        handler(conn, task)
+                        queue.complete(conn, task["id"])
+                    except Exception as exc:  # noqa: BLE001 - 失败原因要落库
+                        queue.fail_task(
+                            conn,
+                            task["id"],
+                            error_kind=type(exc).__name__,
+                            message=str(exc),
+                        )
+                    finally:
+                        stop_heartbeat.set()
+                        thread.join(timeout=1)
                 conn.commit()
             finally:
                 conn.close()
