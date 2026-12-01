@@ -11,7 +11,7 @@ async function submitLogin(page: Page, value: string): Promise<void> {
 
 test('正确口令进入空工作台并显示当前店铺', async ({ page }) => {
   await submitLogin(page, password)
-  await page.waitForURL('http://127.0.0.1:5173/')
+  await page.waitForURL('http://127.0.0.1:5173/index.html')
 
   await expect(page.locator('h1')).toContainText('一条货源，一路做到可发布。')
   // 登录后进入运营总览，左栏导航可用；当前店铺由壳层渲染。
