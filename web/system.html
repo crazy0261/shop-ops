@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系统诊断 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="system">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">SYSTEM · DIAGNOSTICS</div>
+      <h1 class="page-title">系统诊断</h1>
+      <p class="page-desc">运行状态与事件日志。排查本机为什么不干活时看这一页；配置去「配置管理」。本页只读，不提供编辑入口。</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn ghost" href="stores.html">去配置管理</a>
+      <a class="btn ghost" href="models.html">模型调用记录</a>
+      <button class="btn" onclick="loadDiagnostics()">刷新</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">Worker 与模型通道<span class="sub">本进程 · 只读</span></div>
+    </div>
+    <div class="card-bd">
+      <div class="stat-grid" style="margin-bottom:12px">
+        <div class="stat"><div class="stat-k">Worker</div><div class="stat-v" id="sysWorker" style="font-size:16px;font-family:inherit">—</div><div class="stat-sub" id="sysWorkerSub">—</div></div>
+        <div class="stat"><div class="stat-k">模型通道</div><div class="stat-v" id="sysModel" style="font-size:16px;font-family:inherit">—</div><div class="stat-sub">无密钥只出 mock</div></div>
+        <div class="stat"><div class="stat-k">数据库</div><div class="stat-v" id="sysDb" style="font-size:16px;font-family:inherit">—</div><div class="stat-sub" id="sysDbSub">—</div></div>
+        <div class="stat"><div class="stat-k">健康快照</div><div class="stat-v" id="sysCaptured" style="font-size:16px;font-family:inherit">—</div><div class="stat-sub">调度定时采集，不是打开页面才采</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>维度</th><th>状态</th><th>说明</th><th>开始时间</th><th class="num">持续（分钟）</th></tr></thead>
+          <tbody id="healthRows"><tr><td colspan="5" class="tbl-empty">还没有健康快照</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">事件日志（最近 50 条）<span class="sub">只追加不修改 · 按时间倒序</span></div>
+      <div class="row end" style="margin-left:auto">
+        <input class="input mono" id="evKw" placeholder="按事件名过滤" style="width:220px">
+        <span class="hint" id="evCount">—</span>
+        <button class="btn sm ghost" onclick="exportEvents()">导出 CSV</button>
+      </div>
+    </div>
+    <div class="card-bd flush">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>时间</th><th>事件</th><th>对象</th><th>投递</th></tr></thead>
+          <tbody id="evRows"><tr><td colspan="4" class="tbl-empty">还没有事件</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card-ft"><span class="hint">事件与业务同事务落库；投递失败可重放，记录不可改删。</span></div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:14px">
+    <a class="card" style="margin-top:0" href="stores.html"><div class="card-bd"><div class="card-title">店铺配置 →</div><div class="hint">增改停用店、发布账号与凭据掩码</div></div></a>
+    <a class="card" style="margin-top:0" href="plugins.html"><div class="card-bd"><div class="card-title">插件配置 →</div><div class="hint">1688 / 达人精灵 / DesignKit 三条固定</div></div></a>
+    <a class="card" style="margin-top:0" href="models.html"><div class="card-bd"><div class="card-title">模型调用记录 →</div><div class="hint">只读记录；没有「运行一次」</div></div></a>
+  </div>
+
+  <div class="hint" style="margin-top:12px">凭证与店铺在「配置管理」维护；模型配置在项目配置文件里改；本页只看运行状态。</div>
+
+</main>
+<script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/system.ts"></script>
+</body>
+</html>

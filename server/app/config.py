@@ -38,7 +38,8 @@ class Settings(BaseSettings):
     @classmethod
     def _master_key_is_32_bytes(cls, value: str) -> str:
         try:
-            raw = base64.b64decode(value, validate=True)
+            # 同时接受标准与 URL-safe 字母表（Fernet.generate_key 生成后者）。
+            raw = base64.b64decode(value, altchars=b"-_", validate=True)
         except ValueError as exc:  # pragma: no cover - 消息随 base64 实现变化
             raise ValueError("APP_MASTER_KEY 不是合法 base64") from exc
         if len(raw) != 32:

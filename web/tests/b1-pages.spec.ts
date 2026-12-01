@@ -19,6 +19,21 @@ async function createProduct(
   return (await response.json()).id as string
 }
 
+test.beforeAll(() => {
+  const dsn = readServerEnv().APP_DB_DSN
+  execFileSync(
+    'psql',
+    [
+      dsn,
+      '-v',
+      'ON_ERROR_STOP=1',
+      '-c',
+      'TRUNCATE prd_variants, prd_assets, prd_field_evidence, prd_products, src_candidates, src_import_batches, src_suppliers CASCADE',
+    ],
+    { stdio: 'pipe' },
+  )
+})
+
 test.beforeAll(async ({ request }) => {
   const categories = await (await request.get('/api/v1/sourcing/categories')).json()
   const household = categories.items.find(

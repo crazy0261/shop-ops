@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>发布账号 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="store-accounts">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">配置管理 · CREATOR ACCOUNTS</div>
+      <h1 class="page-title" id="acctTitle">发布账号</h1>
+      <p class="page-desc">发布账号挂店；走创作者授权，与店铺凭据是两套凭据，不可混用。</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn ghost" href="stores.html">返回店铺配置</a>
+      <button class="btn primary" onclick="openAccountDrawer()">新增发布账号</button>
+    </div>
+  </div>
+
+  <div class="notice info">
+    <b>授权三态</b>　未授权 / 已授权 / 已过期；过期不是删除，账号与历史发布记录必须保留。
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">发布账号<span class="sub" id="acctSummary">—</span></div>
+      <button class="btn sm" style="margin-left:auto" onclick="loadAccounts()">刷新</button>
+    </div>
+    <div class="card-bd flush">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>平台号</th><th>显示名</th><th>授权状态</th><th class="num">日配额</th><th>凭据</th><th>操作</th></tr></thead>
+          <tbody id="acctRows"><tr><td colspan="6" class="tbl-empty">还没有发布账号</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card-ft"><span class="hint">配额以平台返回为准；平台没给显示「待补」，不写死 15/8。</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">发布约束<span class="sub">本店</span></div></div>
+    <div class="card-bd">
+      <ul style="margin:0;padding-left:18px;color:var(--ink-2);font-size:12.5px;line-height:1.9">
+        <li>平台号必须以 <span class="mono">@</span> 开头；同店同平台号唯一（忽略大小写）。</li>
+        <li>发布计划必须指明用哪个账号；未授权 / 已过期的账号不能用于发布。</li>
+        <li>店铺令牌不得用于发内容；创作者授权单独保存。</li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+
+<div class="drawer-mask" id="acctDrawerMask" onclick="Shell.closeDrawer('acctDrawer')"></div>
+<aside class="drawer" id="acctDrawer" style="width:560px">
+  <div class="drawer-hd">
+    <div><h3>新增发布账号</h3><div class="hint" style="margin-top:4px">平台号以 @ 开头；授权令牌加密保存，只显掩码。</div></div>
+    <button class="x-close" style="margin-left:auto" onclick="Shell.closeDrawer('acctDrawer')">×</button>
+  </div>
+  <div class="drawer-bd">
+    <div class="field"><span class="label">平台号<span class="req">*</span></span><input class="input mono" id="acHandle" placeholder="@aurora.new"></div>
+    <div class="field"><span class="label">显示名</span><input class="input" id="acName" placeholder="如 Aurora New"></div>
+    <div class="field"><span class="label">授权状态</span><select class="select" id="acStatus"><option value="not_authorized">未授权</option><option value="authorized">已授权</option><option value="expired">已过期</option></select></div>
+    <div class="field"><span class="label">创作者令牌</span><input class="input mono" id="acToken" type="password" autocomplete="new-password" placeholder="cr_xxxxxxxx"><span class="hint">加密入库；页面只显掩码。</span></div>
+  </div>
+  <div class="drawer-ft">
+    <button class="btn ghost" onclick="Shell.closeDrawer('acctDrawer')">取消</button>
+    <button class="btn primary" onclick="saveAccount()">保存</button>
+  </div>
+</aside>
+
+<script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/store-accounts.ts"></script>
+</body>
+</html>

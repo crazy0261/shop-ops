@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录页视觉探索 · TikTok 主题 × 科技感 · ShopOps</title>
+<!--
+  设计假设 / Assumptions
+  - 这是 ShopOps 电商工作台的入口页，唯一任务是「输入口令 → 进入控制台」；不增加注册、找回等分支。
+  - 受众是每天使用后台的运营人员：电脑前 1 米距离，深色环境，偏好密度克制、状态清晰。
+  - 视觉温度：冷静 + 兴奋。用 TikTok 黑底与红/青双色做「信号」语言，不做紫粉渐变、不做霓虹堆砌。
+  - 现有设计上下文：app/ui-v0.2/assets/shell.css 的色值（#0F0F11 / #1A1A1E / #FE2C55 / #25F4EE）与 13.5px 系统字族。
+  - TikTok 音符标识为 Wikimedia Commons 的真实 SVG 文件，未手绘、未改形。
+  - 表单交互为原型演示：不接后端，不产生真实登录态。
+
+  未解问题 / Open questions
+  - 是否需要保留原页面的「口令」文案，还是换成「访问口令」？这里先用「访问口令」。
+  - 成功后跳转到哪个页面由现有代码决定，原型只演示状态，不预埋路由。
+-->
+<style>
+:root{
+  --bg:#0F0F11;
+  --bg-deep:#08080A;
+  --panel:#1A1A1E;
+  --panel-2:#222228;
+  --line:#33333C;
+  --line-soft:#282830;
+  --ink:#F3F3F5;
+  --ink-2:#ADADB8;
+  --ink-3:#8B8B96;
+  --pink:#FE2C55;
+  --pink-deep:#D91E45;
+  --cyan:#25F4EE;
+  --cyan-deep:#0BB8B3;
+  --ok:#2FD47F;
+  --radius:10px;
+  --mono:"SF Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg-deep);
+  color:var(--ink);
+  font:400 13.5px/1.6 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit}
+img{display:block}
+
+/* ---------- 原型控制条（非产品界面） ---------- */
+.prototype-bar{
+  position:fixed;z-index:100;inset:0 0 auto 0;height:46px;
+  display:flex;align-items:center;gap:14px;padding:0 18px;
+  background:rgba(8,8,10,.94);border-bottom:1px solid var(--line);
+  backdrop-filter:blur(12px);
+}
+.pb-title{font:600 10.5px/1 var(--mono);letter-spacing:.14em;color:var(--ink-2);white-space:nowrap}
+.pb-title b{color:var(--cyan);font-weight:600}
+.pb-spacer{flex:1}
+.pb-switch{display:flex;gap:4px;padding:3px;background:#141418;border:1px solid var(--line-soft);border-radius:8px}
+.pb-switch button{
+  border:0;background:transparent;color:var(--ink-3);cursor:pointer;
+  font:500 10.5px/1 var(--mono);letter-spacing:.04em;
+  padding:7px 11px;border-radius:6px;white-space:nowrap;
+}
+.pb-switch button:hover{color:var(--ink)}
+.pb-switch button[aria-pressed="true"]{background:var(--pink-soft,rgba(254,44,85,.14));color:#fff;box-shadow:inset 0 0 0 1px rgba(254,44,85,.45)}
+.pb-hint{font:10px/1 var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ---------- 舞台 ---------- */
+.stage{min-height:100vh;padding-top:46px;position:relative}
+.variant{display:none;min-height:calc(100vh - 46px);position:relative;isolation:isolate}
+.variant.is-active{display:block}
+
+/* ---------- 共用登录表单 ---------- */
+.auth-form{display:grid;gap:14px;margin:0}
+.field-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.field-label{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink-2)}
+.field-code{font:10px/1 var(--mono);letter-spacing:.1em;color:var(--ink-3)}
+.input-shell{position:relative}
+.lock-ic{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
+.auth-input{
+  width:100%;height:52px;background:#111114;border:1px solid var(--line);border-radius:var(--radius);
+  color:var(--ink);font-size:14px;padding:0 76px 0 42px;outline:none;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.auth-input::placeholder{color:#6A6A75}
+.auth-input:hover{border-color:#454550}
+.auth-input:focus{border-color:var(--cyan-deep);background:#131316;box-shadow:0 0 0 3px rgba(37,244,238,.10),0 0 26px rgba(37,244,238,.07)}
+.auth-input[aria-invalid="true"]{border-color:var(--pink);box-shadow:0 0 0 3px rgba(254,44,85,.12)}
+.toggle-pass{
+  position:absolute;right:9px;top:50%;transform:translateY(-50%);
+  border:1px solid var(--line-soft);background:#19191D;border-radius:6px;
+  color:var(--ink-2);font:500 10.5px/1 var(--mono);letter-spacing:.04em;
+  padding:7px 9px;cursor:pointer;
+}
+.toggle-pass:hover{border-color:#4A4A55;color:var(--ink)}
+.toggle-pass:focus-visible,.primary-btn:focus-visible,.pb-switch button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.primary-btn{
+  height:50px;width:100%;border:0;border-radius:var(--radius);cursor:pointer;
+  background:var(--pink);color:#fff;font-weight:700;font-size:14px;letter-spacing:.03em;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 10px 26px rgba(254,44,85,.20),inset 0 1px 0 rgba(255,255,255,.16);
+  transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.primary-btn:hover{background:var(--pink-deep);transform:translateY(-1px);box-shadow:0 14px 30px rgba(254,44,85,.26),3px 3px 0 rgba(37,244,238,.30)}
+.primary-btn:active{transform:translateY(0)}
+.primary-btn:disabled{opacity:.65;cursor:default;transform:none}
+.primary-btn .arrow{font:400 16px/1 var(--mono);opacity:.85}
+.auth-error{
+  margin:0;padding:9px 11px;border:1px solid rgba(254,44,85,.4);border-radius:8px;
+  background:rgba(254,44,85,.09);color:#FF8BA3;font-size:12px;
+}
+.auth-error[hidden]{display:none}
+.demo-note{margin:0;font:10px/1.5 var(--mono);letter-spacing:.02em;color:var(--ink-3)}
+
+/* ---------- A · 信号闸门 ---------- */
+.variant-a{display:none;place-items:center;padding:54px 24px 72px}
+.variant-a.is-active{display:grid}
+.variant-a::before{
+  content:"";position:absolute;inset:0;z-index:-2;
+  background:
+    linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px) 0 0/46px 46px,
+    linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px) 0 0/46px 46px;
+  mask-image:radial-gradient(ellipse 62% 60% at 50% 46%,#000 0%,transparent 78%);
+}
+.variant-a::after{
+  content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(560px 320px at 22% 24%,rgba(254,44,85,.10),transparent 70%),
+    radial-gradient(540px 340px at 78% 74%,rgba(37,244,238,.08),transparent 70%);
+}
+.a-center{width:min(100%,458px)}
+.a-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px;padding-left:2px}
+.a-brand img{width:27px;height:31px;filter:drop-shadow(0 0 12px rgba(254,44,85,.35))}
+.a-brand .name{font-weight:750;font-size:14px;letter-spacing:.04em}
+.a-brand .sep{width:1px;height:15px;background:var(--line)}
+.a-brand .sub{font:10px/1 var(--mono);letter-spacing:.14em;color:var(--ink-3)}
+.a-card{
+  position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:32px 32px 26px;box-shadow:0 28px 70px rgba(0,0,0,.55);
+}
+.a-card::before{
+  content:"";position:absolute;top:-1px;left:32px;width:64px;height:2px;
+  background:linear-gradient(90deg,var(--pink) 0%,var(--pink) 48%,var(--cyan) 52%,var(--cyan) 100%);
+}
+.a-card::after{
+  content:"";position:absolute;right:-1px;bottom:20px;width:2px;height:52px;
+  background:linear-gradient(180deg,transparent,rgba(37,244,238,.55),transparent);
+}
+.eyebrow{font:10px/1.4 var(--mono);letter-spacing:.17em;color:var(--ink-3);text-transform:uppercase}
+.a-head{margin-bottom:26px}
+.a-head h1{font-size:30px;line-height:1.25;letter-spacing:-.02em;margin:10px 0 8px;font-weight:750}
+.a-head p{margin:0;color:var(--ink-2);font-size:12.5px}
+.a-foot{
+  margin-top:22px;padding-top:16px;border-top:1px solid var(--line-soft);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;
+  border:1px solid var(--line-soft);color:var(--ink-3);font:9.5px/1 var(--mono);letter-spacing:.06em;
+}
+.chip .dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px rgba(37,244,238,.6)}
+.chip.red .dot{background:var(--pink);box-shadow:0 0 8px rgba(254,44,85,.6)}
+.a-under{margin-top:16px;text-align:center;font:10px/1.5 var(--mono);letter-spacing:.08em;color:#5F5F6A}
+
+/* ---------- B · 双域控制台 ---------- */
+.variant-b{display:none}
+.variant-b.is-active{display:block}
+.split{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(420px,.92fr);min-height:calc(100vh - 46px)}
+.split-left{
+  position:relative;overflow:hidden;padding:44px 56px;display:flex;flex-direction:column;
+  background:var(--bg);
+}
+.split-left::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px) 0 0/56px 56px,
+             linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px) 0 0/56px 56px;
+  mask-image:linear-gradient(90deg,#000,transparent 85%);
+}
+.split-left::after{
+  content:"";position:absolute;width:620px;height:620px;border-radius:50%;left:-220px;bottom:-320px;
+  background:
+    radial-gradient(circle at 42% 42%,rgba(254,44,85,.15),transparent 66%),
+    radial-gradient(circle at 72% 22%,rgba(37,244,238,.10),transparent 60%);
+}
+.b-brand{position:relative;display:flex;align-items:center;gap:12px}
+.b-brand img{width:30px;height:34px}
+.b-brand .name{font-weight:750;font-size:14px;letter-spacing:.05em}
+.b-brand .sep{width:1px;height:16px;background:var(--line)}
+.b-brand .sub{font:10px/1 var(--mono);letter-spacing:.14em;color:var(--ink-3)}
+.b-hero{position:relative;margin:auto 0;padding:64px 0 54px;max-width:620px}
+.b-hero h1{font-size:clamp(38px,4.1vw,60px);line-height:1.18;letter-spacing:-.035em;margin:18px 0 18px;font-weight:760}
+.b-hero h1 em{font-style:normal;color:var(--cyan);text-shadow:2px 2px 0 rgba(254,44,85,.55)}
+.b-hero p{margin:0;max-width:470px;color:var(--ink-2);font-size:13px;line-height:1.9}
+.b-pipeline{display:flex;align-items:center;gap:10px;margin-top:36px;flex-wrap:wrap}
+.b-pipeline span{font:10px/1 var(--mono);letter-spacing:.1em;color:var(--ink-3);border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+.b-pipeline i{width:12px;height:1px;background:var(--line);display:block}
+.b-foot{position:relative;display:flex;gap:20px;font:10px/1 var(--mono);letter-spacing:.1em;color:#5F5F6A}
+.split-right{
+  position:relative;background:var(--bg-deep);border-left:1px solid var(--line-soft);
+  display:grid;place-items:center;padding:56px 48px;
+}
+.split-right::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(520px 420px at 60% 40%,rgba(37,244,238,.055),transparent 72%),
+             radial-gradient(420px 360px at 20% 90%,rgba(254,44,85,.06),transparent 72%);
+  pointer-events:none;
+}
+.right-meta{position:absolute;top:22px;right:28px;font:10px/1 var(--mono);color:var(--ink-3);letter-spacing:.12em}
+.b-form-wrap{position:relative;width:min(100%,382px)}
+.b-form-wrap .eyebrow{margin-bottom:10px}
+.b-form-wrap h2{font-size:24px;letter-spacing:-.02em;margin:0 0 8px;font-weight:730}
+.b-form-wrap .intro{margin:0 0 28px;color:var(--ink-2);font-size:12.5px}
+.b-form-wrap .rule{height:1px;background:linear-gradient(90deg,var(--pink),var(--line),transparent);margin:24px 0 16px}
+
+/* ---------- C · 沉浸信号 ---------- */
+.variant-c{display:none;place-items:center;padding:54px 24px 72px;overflow:hidden}
+.variant-c.is-active{display:grid}
+.aurora{position:absolute;inset:0;z-index:-2;overflow:hidden}
+.aurora i{position:absolute;display:block;border-radius:50%;filter:blur(86px);opacity:.55}
+.aurora .p{width:640px;height:520px;left:calc(50% - 620px);top:calc(50% - 360px);background:rgba(254,44,85,.34);animation:drift1 13s ease-in-out infinite alternate}
+.aurora .c{width:680px;height:560px;left:calc(50% + 40px);top:calc(50% - 120px);background:rgba(37,244,238,.24);animation:drift2 16s ease-in-out infinite alternate}
+.aurora::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px) 0 0/40px 40px,
+             linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px) 0 0/40px 40px;
+  mask-image:radial-gradient(ellipse 55% 60% at 50% 50%,#000,transparent 80%);
+}
+@keyframes drift1{to{transform:translate(90px,60px) scale(1.1)}}
+@keyframes drift2{to{transform:translate(-80px,-50px) scale(1.08)}}
+.c-orbit{
+  position:absolute;width:660px;height:660px;border-radius:50%;z-index:-1;pointer-events:none;
+  border:1px solid rgba(37,244,238,.10);
+  box-shadow:0 0 0 70px rgba(254,44,85,.025),0 0 0 140px rgba(37,244,238,.018),inset 0 0 120px rgba(254,44,85,.04);
+}
+.c-center{width:min(100%,440px);position:relative}
+.c-mark{display:flex;justify-content:center;margin-bottom:22px;position:relative}
+.c-mark img{
+  width:46px;height:52px;
+  filter:drop-shadow(-5px 0 0 rgba(37,244,238,.38)) drop-shadow(5px 0 0 rgba(254,44,85,.38)) drop-shadow(0 0 22px rgba(254,44,85,.28));
+}
+.glass{
+  position:relative;background:rgba(20,20,24,.76);backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:34px 32px 28px;
+  box-shadow:0 30px 90px rgba(0,0,0,.62),0 0 0 1px rgba(254,44,85,.06);
+}
+.glass::before{
+  content:"";position:absolute;left:50%;top:-1px;transform:translateX(-50%);
+  width:140px;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),var(--pink),transparent);
+}
+.c-head{text-align:center;margin-bottom:26px}
+.c-head h1{font-size:28px;letter-spacing:-.02em;margin:10px 0 7px;font-weight:750}
+.c-head p{margin:0;color:var(--ink-2);font-size:12.5px}
+.c-foot{display:flex;justify-content:center;gap:8px;margin-top:22px}
+.c-label{position:absolute;font:9.5px/1 var(--mono);letter-spacing:.14em;color:rgba(243,243,245,.32);white-space:nowrap}
+.c-label.l1{left:-168px;top:96px}
+.c-label.l2{right:-176px;top:180px}
+.c-label.l3{left:-140px;bottom:96px}
+
+@media (max-width:1024px){
+  .split{grid-template-columns:1fr}
+  .split-left{min-height:auto;padding:36px 32px 30px}
+  .b-hero{padding:44px 0 34px;margin:0}
+  .split-right{min-height:620px;padding:48px 24px}
+}
+@media (max-width:640px){
+  .prototype-bar{height:auto;min-height:46px;flex-wrap:wrap;padding:8px 12px;gap:8px}
+  .pb-title{font-size:9px}
+  .pb-hint{display:none}
+  .pb-switch button{padding:6px 7px;font-size:9.5px}
+  .stage{padding-top:72px}
+  .variant{min-height:calc(100vh - 72px)}
+  .a-card,.glass{padding:26px 22px 22px}
+  .a-head h1,.c-head h1{font-size:26px}
+  .split-left{padding:32px 22px 26px}
+  .c-label{display:none}
+  .c-orbit{width:440px;height:440px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="prototype-bar" role="toolbar" aria-label="设计方案切换">
+  <div class="pb-title"><b>DESIGN PROTOTYPE</b> · 登录页视觉探索</div>
+  <div class="pb-spacer"></div>
+  <div class="pb-switch" role="group" aria-label="选择设计方案">
+    <button type="button" data-go="a" aria-pressed="true">01 信号闸门</button>
+    <button type="button" data-go="b" aria-pressed="false">02 双域控制台</button>
+    <button type="button" data-go="c" aria-pressed="false">03 沉浸信号</button>
+  </div>
+  <div class="pb-hint">点击可切换 · 表单为演示交互</div>
+</div>
+
+<main class="stage">
+
+  <!-- A · 信号闸门 -->
+  <section class="variant variant-a is-active" data-panel="a" aria-label="方案一：信号闸门">
+    <div class="a-center">
+      <div class="a-brand">
+        <img src="./assets/tiktok-logo.svg" alt="TikTok 标识">
+        <span class="name">SHOPOPS</span>
+        <span class="sep"></span>
+        <span class="sub">COMMERCE CONTROL</span>
+      </div>
+      <div class="a-card">
+        <div class="a-head">
+          <div class="eyebrow">Secure access · 01</div>
+          <h1>进入工作台</h1>
+          <p>输入访问口令，继续进入电商运营控制台。</p>
+        </div>
+        <form class="auth-form" novalidate>
+          <div>
+            <div class="field-top"><label class="field-label" for="pw-a">访问口令</label><span class="field-code">PASSWORD</span></div>
+            <div class="input-shell">
+              <svg class="lock-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5.4 7V4.8a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.3"/></svg>
+              <input class="auth-input" id="pw-a" name="password" type="password" autocomplete="current-password" placeholder="请输入访问口令" required>
+              <button class="toggle-pass" type="button" aria-label="显示口令" aria-pressed="false">显示</button>
+            </div>
+          </div>
+          <p class="auth-error" role="alert" hidden></p>
+          <button class="primary-btn" type="submit"><span>进入控制台</span><span class="arrow">→</span></button>
+          <p class="demo-note">原型演示 · 未连接登录服务</p>
+        </form>
+        <div class="a-foot">
+          <span class="chip"><span class="dot"></span>LOCAL ACCESS</span>
+          <span class="chip red"><span class="dot"></span>PASSWORD AUTH</span>
+          <span class="chip">SHOPS AS ANCHOR</span>
+        </div>
+      </div>
+      <div class="a-under">ONE SHOP · ONE COUNTRY / NO MIXED PUBLISHING</div>
+    </div>
+  </section>
+
+  <!-- B · 双域控制台 -->
+  <section class="variant variant-b" data-panel="b" aria-label="方案二：双域控制台">
+    <div class="split">
+      <div class="split-left">
+        <div class="b-brand">
+          <img src="./assets/tiktok-logo.svg" alt="TikTok 标识">
+          <span class="name">TIKTOK COMMERCE</span><span class="sep"></span><span class="sub">SHOPOPS / WORKSPACE</span>
+        </div>
+        <div class="b-hero">
+          <div class="eyebrow">One console · full chain</div>
+          <h1>让每一条链路，<br><em>都有归属。</em></h1>
+          <p>从选品到复盘，店铺是贯穿始终的归属维度。一个口令，进入同一张运营控制台。</p>
+          <div class="b-pipeline"><span>选品</span><i></i><span>上架</span><i></i><span>发布</span><i></i><span>资金</span><i></i><span>复盘</span></div>
+        </div>
+        <div class="b-foot"><span>15 MODULES</span><span>9 DOMAINS</span><span>RULE-BASED DECISIONS</span></div>
+      </div>
+      <div class="split-right">
+        <div class="right-meta">LOCAL · PASSWORD AUTH</div>
+        <div class="b-form-wrap">
+          <div class="eyebrow">Secure access · 02</div>
+          <h2>欢迎回来</h2>
+          <p class="intro">使用工作台口令进入控制台。</p>
+          <form class="auth-form" novalidate>
+            <div>
+              <div class="field-top"><label class="field-label" for="pw-b">访问口令</label><span class="field-code">PASSWORD</span></div>
+              <div class="input-shell">
+                <svg class="lock-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5.4 7V4.8a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.3"/></svg>
+                <input class="auth-input" id="pw-b" name="password" type="password" autocomplete="current-password" placeholder="请输入访问口令" required>
+                <button class="toggle-pass" type="button" aria-label="显示口令" aria-pressed="false">显示</button>
+              </div>
+            </div>
+            <p class="auth-error" role="alert" hidden></p>
+            <button class="primary-btn" type="submit"><span>进入控制台</span><span class="arrow">→</span></button>
+            <p class="demo-note">原型演示 · 未连接登录服务</p>
+          </form>
+          <div class="rule"></div>
+          <div class="eyebrow">SHOPOPS / V0.2 · LOCAL ENVIRONMENT</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C · 沉浸信号 -->
+  <section class="variant variant-c" data-panel="c" aria-label="方案三：沉浸信号">
+    <div class="aurora"><i class="p"></i><i class="c"></i></div>
+    <div class="c-orbit"></div>
+    <div class="c-center">
+      <div class="c-label l1">SIGNAL / LOCKED</div>
+      <div class="c-label l2">CHANNEL / TIKTOK</div>
+      <div class="c-label l3">LOCAL / READY</div>
+      <div class="c-mark"><img src="./assets/tiktok-logo.svg" alt="TikTok 标识"></div>
+      <div class="glass">
+        <div class="c-head">
+          <div class="eyebrow">Secure access · 03</div>
+          <h1>进入工作台</h1>
+          <p>输入访问口令，连接你的运营控制台。</p>
+        </div>
+        <form class="auth-form" novalidate>
+          <div>
+            <div class="field-top"><label class="field-label" for="pw-c">访问口令</label><span class="field-code">PASSWORD</span></div>
+            <div class="input-shell">
+              <svg class="lock-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5.4 7V4.8a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.3"/></svg>
+              <input class="auth-input" id="pw-c" name="password" type="password" autocomplete="current-password" placeholder="请输入访问口令" required>
+              <button class="toggle-pass" type="button" aria-label="显示口令" aria-pressed="false">显示</button>
+            </div>
+          </div>
+          <p class="auth-error" role="alert" hidden></p>
+          <button class="primary-btn" type="submit"><span>进入控制台</span><span class="arrow">→</span></button>
+          <p class="demo-note">原型演示 · 未连接登录服务</p>
+        </form>
+        <div class="c-foot"><span class="chip"><span class="dot"></span>READY</span><span class="chip red"><span class="dot"></span>LOCAL</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-go]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[data-panel]'));
+
+  function show(key){
+    buttons.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-go') === key)); });
+    panels.forEach(function(p){ p.classList.toggle('is-active', p.getAttribute('data-panel') === key); });
+  }
+  buttons.forEach(function(b){ b.addEventListener('click', function(){ show(b.getAttribute('data-go')); }); });
+
+  document.querySelectorAll('.auth-form').forEach(function(form){
+    var input = form.querySelector('.auth-input');
+    var toggle = form.querySelector('.toggle-pass');
+    var err = form.querySelector('.auth-error');
+    var btn = form.querySelector('.primary-btn');
+    var label = btn.querySelector('span');
+
+    toggle.addEventListener('click', function(){
+      var visible = input.type === 'password';
+      input.type = visible ? 'text' : 'password';
+      toggle.textContent = visible ? '隐藏' : '显示';
+      toggle.setAttribute('aria-label', visible ? '隐藏口令' : '显示口令');
+      toggle.setAttribute('aria-pressed', String(visible));
+      input.focus();
+    });
+
+    input.addEventListener('input', function(){
+      err.hidden = true;
+      input.removeAttribute('aria-invalid');
+    });
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      err.hidden = true;
+      input.removeAttribute('aria-invalid');
+      if(!input.value.trim()){
+        input.setAttribute('aria-invalid','true');
+        err.textContent = '请输入访问口令';
+        err.hidden = false;
+        input.focus();
+        return;
+      }
+      btn.disabled = true;
+      label.textContent = '验证中…';
+      window.setTimeout(function(){
+        btn.disabled = false;
+        label.textContent = '进入控制台';
+        err.textContent = '原型演示：未连接登录服务，这里将显示后端返回的口令错误文案。';
+        err.hidden = false;
+      }, 620);
+    });
+  });
+})();
+</script>
+</body>
+</html>

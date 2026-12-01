@@ -30,7 +30,8 @@ def clean_b1() -> None:
     with psycopg.connect(load_settings().app_db_dsn) as conn:
         conn.execute(
             """
-            TRUNCATE prc_decisions, prc_runs, prc_market_inputs, prc_cost_cards,
+            TRUNCATE lst_queue_items, lst_prechecks, lst_listing_versions, lst_listings,
+                     prc_decisions, prc_runs, prc_market_inputs, prc_cost_cards,
                      prd_variants, prd_assets, prd_field_evidence, prd_products,
                      src_candidates, src_import_batches, src_suppliers
             CASCADE

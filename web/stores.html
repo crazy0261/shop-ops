@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>店铺配置 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="stores">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">配置管理 · STORES</div>
+      <h1 class="page-title">店铺配置</h1>
+      <p class="page-desc">一店一国；别名全库唯一；应用密钥与应用密码加密保存，页面只显示掩码，不提供查看明文。</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn ghost" href="plugins.html">插件配置</a>
+      <button class="btn primary" onclick="openStoreDrawer()">新增店铺</button>
+    </div>
+  </div>
+
+  <div class="notice info">
+    <b>加密与打码</b>　凭据由后端加密入库；列表只显掩码；编辑时密钥留空表示不修改，轮换不回显旧值。
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">店铺列表<span class="sub" id="storeSummary">—</span></div>
+      <div class="row end" style="margin-left:auto">
+        <button class="btn sm ghost" onclick="exportStores()">导出 CSV</button>
+        <button class="btn sm" onclick="loadStores()">刷新</button>
+      </div>
+    </div>
+    <div class="card-bd" style="padding:12px 16px">
+      <div class="row" style="gap:10px;flex-wrap:wrap">
+        <input class="input" id="kw" placeholder="搜索店铺名称、别名或国家" style="width:262px">
+        <select class="select" id="st" style="width:120px">
+          <option value="">全部状态</option><option value="enabled">启用</option><option value="disabled">停用</option>
+        </select>
+        <span class="hint">筛选结果 <b id="cnt">0</b> 家</span>
+      </div>
+    </div>
+    <div class="card-bd flush">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>店铺</th><th>别名</th><th>国家</th><th>状态</th><th class="num">账号</th><th>凭据</th><th>操作</th></tr></thead>
+          <tbody id="storeRows"><tr><td colspan="7" class="tbl-empty">还没有店铺</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card-ft"><span class="hint">停用后这家店不出现在右上角选择器，历史数据仍可查询。</span></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">删除与停用<span class="sub">规则固定，页面不提供例外</span></div></div>
+      <div class="card-bd">
+        <ul style="margin:0;padding-left:18px;color:var(--ink-2);font-size:12.5px;line-height:1.9">
+          <li>有 Listing / 发布计划 / 资金记录 / 指标或日报的店：只能停用，不能删除。</li>
+          <li>空店可删除；删除不级联到其他店。</li>
+          <li>测试店不可删除，只能停用。</li>
+          <li>删除判定由后端一次算清，页面只渲染结果。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">凭据与授权<span class="sub">两套凭据不混用</span></div></div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:96px minmax(0,1fr)">
+          <dt>店铺凭据</dt><dd>AppKey / AppSecret，管店铺侧能力，发不了内容</dd>
+          <dt>创作者凭据</dt><dd>挂在发布账号下，管内容发布</dd>
+          <dt>只写不读</dt><dd>接口不支持读取明文；需要时重新授权换新凭据</dd>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="drawer-mask" id="storeDrawerMask" onclick="Shell.closeDrawer('storeDrawer')"></div>
+<aside class="drawer" id="storeDrawer" style="width:560px">
+  <div class="drawer-hd">
+    <div>
+      <h3 id="sdTitle">新增店铺</h3>
+      <div class="hint" id="sdSub" style="margin-top:4px">保存后出现在右上角选择器；密钥只写不读。</div>
+    </div>
+    <button class="x-close" style="margin-left:auto" onclick="Shell.closeDrawer('storeDrawer')">×</button>
+  </div>
+  <div class="drawer-bd">
+    <div class="grid g2" style="gap:0 14px">
+      <div class="field"><span class="label">店铺名称<span class="req">*</span></span><input class="input" id="sdName" placeholder="平台正式店名"></div>
+      <div class="field"><span class="label">别名<span class="req">*</span></span><input class="input" id="sdAlias" maxlength="12" placeholder="如 US-主力店"><span class="hint" id="aliasHint">≤12 字，全库唯一（含停用店）。</span></div>
+      <div class="field"><span class="label">国家<span class="req">*</span></span><input class="input" id="sdCountry" placeholder="如 US / UK"></div>
+      <div class="field"><span class="label">状态</span><select class="select" id="sdStatus"><option value="enabled">启用</option><option value="disabled">停用</option></select></div>
+    </div>
+    <div class="field"><span class="label">授权地址<span class="req">*</span></span><input class="input mono" id="sdAuth" style="font-size:11.5px" placeholder="https://shop.tiktok.com/authorize?...&state=..."><span class="hint">必须是合法的 http/https 链接。</span></div>
+    <div class="grid g2" style="gap:0 14px">
+      <div class="field"><span class="label" id="sdKeyLabel">应用密钥<span class="req">*</span></span><input class="input mono" id="sdKey" type="password" autocomplete="new-password" placeholder="tk_xxxxxxxx"><span class="hint" id="sdKeyHint">新建必填；编辑留空表示不修改。</span></div>
+      <div class="field"><span class="label" id="sdSecretLabel">应用密码<span class="req">*</span></span><input class="input mono" id="sdSecret" type="password" autocomplete="new-password" placeholder="••••••••"><span class="hint" id="sdSecretHint">加密入库；页面只显掩码。</span></div>
+    </div>
+    <div class="notice warn" id="sdBiz" style="display:none;margin:0">
+      <b>已有业务数据</b>　这家店只能停用，不能删除。<span id="sdBizBody"></span>
+    </div>
+  </div>
+  <div class="drawer-ft">
+    <button class="btn ghost" onclick="Shell.closeDrawer('storeDrawer')">取消</button>
+    <button class="btn primary" onclick="saveStore()">保存</button>
+  </div>
+</aside>
+
+<script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/stores.ts"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>插件配置 · 电商工作台</title>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body data-page="plugins">
+<main class="page">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">配置管理 · PLUGINS</div>
+      <h1 class="page-title">插件配置</h1>
+      <p class="page-desc">三条固定插件：1688 开放平台、达人精灵、DesignKit。只可新增与修改，不可删除；字段按版本固定。</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn ghost" href="stores.html">店铺配置</a>
+      <button class="btn primary" onclick="loadPlugins()">刷新</button>
+    </div>
+  </div>
+
+  <div class="notice info">
+    <b>凭据只写不读</b>　密钥加密入库，列表只显掩码；测试连接失败原样显示平台错误，不翻译、不吞错。
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">已接入插件<span class="sub">3 个 · 清单固定 · 每条插件只能有一条配置</span></div></div>
+    <div class="card-bd flush">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>插件</th><th>状态</th><th>描述</th><th>最近测试</th><th>操作</th></tr></thead>
+          <tbody id="pluginRows"><tr><td colspan="5" class="tbl-empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card-ft"><span class="hint">三条配满后不提供第四条；字段白名单外的字段会被后端拒绝。</span></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">配置边界</div></div>
+      <div class="card-bd">
+        <ul style="margin:0;padding-left:18px;color:var(--ink-2);font-size:12.5px;line-height:1.9">
+          <li>1688：AppKey / AppSecret / 授权地址 / 网关，只读买家侧能力。</li>
+          <li>达人精灵：账号与导出快照目录；其余字段官方清单未提供，标待补。</li>
+          <li>DesignKit：终端登录；工作台不保存访问密钥。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-hd"><div class="card-title">凭证存放</div></div>
+      <div class="card-bd">
+        <div class="kv" style="grid-template-columns:96px minmax(0,1fr)">
+          <dt>加密</dt><dd>主密钥只从环境注入；密文入库</dd>
+          <dt>掩码</dt><dd>由后端生成并存储，页面不算掩码</dd>
+          <dt>审计</dt><dd>每次读取凭据留痕，只记对象不记值</dd>
+        </div>
+        <div class="notice warn" style="margin-top:10px">导出只含掩码；不提供「查看明文」或「复制明文」入口。</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="drawer-mask" id="pluginDrawerMask" onclick="Shell.closeDrawer('pluginDrawer')"></div>
+<aside class="drawer" id="pluginDrawer" style="width:620px">
+  <div class="drawer-hd">
+    <div><h3 id="plTitle">插件配置</h3><div class="hint" id="plSub" style="margin-top:4px">字段按版本固定，白名单外字段会被拒绝。</div></div>
+    <button class="x-close" style="margin-left:auto" onclick="Shell.closeDrawer('pluginDrawer')">×</button>
+  </div>
+  <div class="drawer-bd">
+    <div id="plFields"></div>
+    <div class="notice warn" id="plTestResult" style="display:none;margin:0"></div>
+  </div>
+  <div class="drawer-ft">
+    <button class="btn ghost" onclick="Shell.closeDrawer('pluginDrawer')">取消</button>
+    <button class="btn" onclick="testPlugin()">测试连接</button>
+    <button class="btn primary" onclick="savePlugin()">保存</button>
+  </div>
+</aside>
+
+<script src="assets/shell.js"></script>
+<script type="module" src="/src/pages/plugins.ts"></script>
+</body>
+</html>
