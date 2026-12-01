@@ -1,46 +1,51 @@
 import { ApiError, login } from '../api/client'
 
-const root = document.querySelector<HTMLDivElement>('#app')
+const form = document.querySelector<HTMLFormElement>('#login-form')
+const input = document.querySelector<HTMLInputElement>('#password')
+const button = document.querySelector<HTMLButtonElement>('button[type="submit"]')
+const label = document.querySelector<HTMLElement>('#login-submit-label')
+const error = document.querySelector<HTMLElement>('#login-error')
+const toggle = document.querySelector<HTMLButtonElement>('#toggle-password')
 
-if (root !== null) {
-  const form = document.createElement('form')
-  form.id = 'login-form'
+if (form !== null && input !== null && button !== null && label !== null && error !== null && toggle !== null) {
+  toggle.addEventListener('click', () => {
+    const visible = input.type === 'password'
+    input.type = visible ? 'text' : 'password'
+    toggle.textContent = visible ? '隐藏' : '显示'
+    toggle.setAttribute('aria-label', visible ? '隐藏口令' : '显示口令')
+    toggle.setAttribute('aria-pressed', String(visible))
+    input.focus()
+  })
 
-  const label = document.createElement('label')
-  label.htmlFor = 'password'
-  label.textContent = '口令'
-
-  const input = document.createElement('input')
-  input.id = 'password'
-  input.name = 'password'
-  input.type = 'password'
-  input.autocomplete = 'current-password'
-  input.required = true
-
-  const button = document.createElement('button')
-  button.type = 'submit'
-  button.textContent = '登录'
-
-  const error = document.createElement('p')
-  error.id = 'login-error'
-  error.setAttribute('role', 'alert')
-  error.hidden = true
-
-  form.append(label, input, button, error)
-  root.append(form)
+  input.addEventListener('input', () => {
+    error.hidden = true
+    input.removeAttribute('aria-invalid')
+  })
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
     error.hidden = true
+    input.removeAttribute('aria-invalid')
+
+    if (input.value.length === 0) {
+      input.setAttribute('aria-invalid', 'true')
+      error.textContent = '请输入访问口令'
+      error.hidden = false
+      input.focus()
+      return
+    }
+
     button.disabled = true
+    label.textContent = '验证中…'
     try {
       await login(input.value)
-      window.location.assign('/index.html')
+      window.location.assign('/')
     } catch (caught) {
       // 口令错误要留在本页显示后端文案，不能按 401 跳转。
       error.textContent = caught instanceof ApiError ? caught.body.message : '登录失败，请重试'
       error.hidden = false
       button.disabled = false
+      label.textContent = '进入电商工作台'
     }
   })
 }
